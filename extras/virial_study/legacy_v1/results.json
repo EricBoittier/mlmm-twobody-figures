@@ -7,11 +7,13 @@
    "SE_P_at": 7.691699183277345,
    "P_mol": -1656.9671851419657,
    "SE_P_mol": 25.169450676580585,
-   "dP": 1127.0903231003663,
-   "SE_dP": 17.533548506804443,
    "n_frames": 20,
-   "dP_min": 927.3205194249734,
-   "dP_max": 1198.8232287488731
+   "dP_at_minus_mol": 1127.0903231003663,
+   "SE_dP_at_minus_mol": 17.533548506804443,
+   "dP_at_minus_mol_min": 927.3205194249734,
+   "dP_at_minus_mol_max": 1198.8232287488731,
+   "dP_mol_minus_at": -1127.0903231003663,
+   "SE_dP_mol_minus_at": 17.533548506804443
   },
   {
    "term": "coul_taper",
@@ -20,11 +22,13 @@
    "SE_P_at": 12.109578936276984,
    "P_mol": -1807.0367964822046,
    "SE_P_mol": 29.567937739729576,
-   "dP": 1174.7186785946838,
-   "SE_dP": 18.676678034940384,
    "n_frames": 20,
-   "dP_min": 963.6687486031758,
-   "dP_max": 1247.4298829702975
+   "dP_at_minus_mol": 1174.7186785946838,
+   "SE_dP_at_minus_mol": 18.676678034940384,
+   "dP_at_minus_mol_min": 963.6687486031758,
+   "dP_at_minus_mol_max": 1247.4298829702975,
+   "dP_mol_minus_at": -1174.7186785946838,
+   "SE_dP_mol_minus_at": 18.676678034940384
   },
   {
    "term": "tail_ewald_minus_taper",
@@ -33,11 +37,13 @@
    "SE_P_at": 6.536182376442922,
    "P_mol": 150.06961134023862,
    "SE_P_mol": 6.9052260479500625,
-   "dP": -47.62835549431773,
-   "SE_dP": 2.408099056486986,
    "n_frames": 20,
-   "dP_min": -71.29884712584408,
-   "dP_max": -32.434985432911105
+   "dP_at_minus_mol": -47.62835549431773,
+   "SE_dP_at_minus_mol": 2.408099056486986,
+   "dP_at_minus_mol_min": -71.29884712584408,
+   "dP_at_minus_mol_max": -32.434985432911105,
+   "dP_mol_minus_at": 47.62835549431773,
+   "SE_dP_mol_minus_at": 2.408099056486986
   },
   {
    "term": "coul_prodweight",
@@ -46,11 +52,13 @@
    "SE_P_at": 18.5737923221201,
    "P_mol": 59.94102171836579,
    "SE_P_mol": 17.63587633885557,
-   "dP": 769.6930555022586,
-   "SE_dP": 13.87605730116351,
    "n_frames": 20,
-   "dP_min": 615.6396326886512,
-   "dP_max": 838.5007913717265
+   "dP_at_minus_mol": 769.6930555022586,
+   "SE_dP_at_minus_mol": 13.87605730116351,
+   "dP_at_minus_mol_min": 615.6396326886512,
+   "dP_at_minus_mol_max": 838.5007913717265,
+   "dP_mol_minus_at": -769.6930555022586,
+   "SE_dP_mol_minus_at": 13.87605730116351
   },
   {
    "term": "lj_prodweight",
@@ -59,11 +67,13 @@
    "SE_P_at": 16.12231293367797,
    "P_mol": 667.9130626567983,
    "SE_P_mol": 31.24874279873307,
-   "dP": -673.5420288914803,
-   "SE_dP": 19.048869707403007,
    "n_frames": 20,
-   "dP_min": -805.0108998437444,
-   "dP_max": -507.3893275435109
+   "dP_at_minus_mol": -673.5420288914803,
+   "SE_dP_at_minus_mol": 19.048869707403007,
+   "dP_at_minus_mol_min": -805.0108998437444,
+   "dP_at_minus_mol_max": -507.3893275435109,
+   "dP_mol_minus_at": 673.5420288914803,
+   "SE_dP_mol_minus_at": 19.048869707403007
   },
   {
    "term": "coul_ewald",
@@ -72,11 +82,13 @@
    "SE_P_at": 0.7590222172898689,
    "P_mol": -194.21321407080072,
    "SE_P_mol": 2.453891822654433,
-   "dP": 129.02918622921095,
-   "SE_dP": 1.711647066471186,
    "n_frames": 20,
-   "dP_min": 111.42415286821782,
-   "dP_max": 138.36359294147536
+   "dP_at_minus_mol": 129.02918622921095,
+   "SE_dP_at_minus_mol": 1.711647066471186,
+   "dP_at_minus_mol_min": 111.42415286821782,
+   "dP_at_minus_mol_max": 138.36359294147536,
+   "dP_mol_minus_at": -129.02918622921095,
+   "SE_dP_mol_minus_at": 1.711647066471186
   },
   {
    "term": "coul_taper",
@@ -85,11 +97,13 @@
    "SE_P_at": 1.1815148500797914,
    "P_mol": -203.0028943974674,
    "SE_P_mol": 2.660280763582006,
-   "dP": 129.02840313019178,
-   "SE_dP": 1.618943262524786,
    "n_frames": 20,
-   "dP_min": 113.56118162102852,
-   "dP_max": 139.3627486815231
+   "dP_at_minus_mol": 129.02840313019178,
+   "SE_dP_at_minus_mol": 1.618943262524786,
+   "dP_at_minus_mol_min": 113.56118162102852,
+   "dP_at_minus_mol_max": 139.3627486815231,
+   "dP_mol_minus_at": -129.02840313019178,
+   "SE_dP_mol_minus_at": 1.618943262524786
   },
   {
    "term": "tail_ewald_minus_taper",
@@ -98,11 +112,13 @@
    "SE_P_at": 0.6921011863495486,
    "P_mol": 8.789680326666675,
    "SE_P_mol": 0.6995528676027313,
-   "dP": 0.0007830990191710185,
-   "SE_dP": 0.3314943649480664,
    "n_frames": 20,
-   "dP_min": -2.38220833534357,
-   "dP_max": 3.1358830130649835
+   "dP_at_minus_mol": 0.0007830990191710185,
+   "SE_dP_at_minus_mol": 0.3314943649480664,
+   "dP_at_minus_mol_min": -2.38220833534357,
+   "dP_at_minus_mol_max": 3.1358830130649835,
+   "dP_mol_minus_at": -0.0007830990191710185,
+   "SE_dP_mol_minus_at": 0.3314943649480664
   },
   {
    "term": "coul_prodweight",
@@ -111,11 +127,13 @@
    "SE_P_at": 2.478258994829468,
    "P_mol": 89.4124106257107,
    "SE_P_mol": 2.706441768431259,
-   "dP": 20.40368766932046,
-   "SE_dP": 1.0340210639551684,
    "n_frames": 20,
-   "dP_min": 12.401351475073696,
-   "dP_max": 26.5812254702156
+   "dP_at_minus_mol": 20.40368766932046,
+   "SE_dP_at_minus_mol": 1.0340210639551684,
+   "dP_at_minus_mol_min": 12.401351475073696,
+   "dP_at_minus_mol_max": 26.5812254702156,
+   "dP_mol_minus_at": -20.40368766932046,
+   "SE_dP_mol_minus_at": 1.0340210639551684
   },
   {
    "term": "lj_prodweight",
@@ -124,11 +142,13 @@
    "SE_P_at": 16.76015753743224,
    "P_mol": -61.69376865459009,
    "SE_P_mol": 22.45250018457204,
-   "dP": -217.44407053415276,
-   "SE_dP": 7.649103569824969,
    "n_frames": 20,
-   "dP_min": -284.2901793644326,
-   "dP_max": -144.46193351998585
+   "dP_at_minus_mol": -217.44407053415276,
+   "SE_dP_at_minus_mol": 7.649103569824969,
+   "dP_at_minus_mol_min": -284.2901793644326,
+   "dP_at_minus_mol_max": -144.46193351998585,
+   "dP_mol_minus_at": 217.44407053415276,
+   "SE_dP_mol_minus_at": 7.649103569824969
   }
  ],
  "fd_check": {
@@ -628,5 +648,6 @@
     "lj_prodweight.mol.P_atm": -46.38706627664599
    }
   ]
- }
+ },
+ "_note": "LEGACY v1 (superseded): dP columns relabeled 18 Nov: dP_at_minus_mol = P_atomic - P_molecular (as originally computed), dP_mol_minus_at = P_molecular - P_atomic. DCM rows used a taper width of 4.5 A instead of the production 5.0 A (cutoff 10.5 instead of 11): see the new package."
 }

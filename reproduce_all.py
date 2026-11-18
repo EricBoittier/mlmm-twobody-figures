@@ -16,6 +16,10 @@ fig07_kow_lj fig09_dcmnet figS01_cost_cutoff figS02_force_parity figS03_rotation
 figS06_msd figS07_site_rdfs figS08_ir_full figS09_ir_window figS10_mp2_transfer figS12_manybody figS13_lj_tuning
 figS14_conservation_aco figS14_conservation_dcm""".split()   # figS11_defects is also written but is not in the manuscript
 
+# Extras (NOT manuscript figures): the virial study (atomic vs molecular strain derivative of the ML/MM energy), drawn from extras/virial_study/data/ only.
+EXTRAS = [("extras/virial_study/plot_virial.py", [])]
+EXTRAS_EXPECTED = "virial_a_delta_terms virial_b_distance_resolved_R virial_b2_distance_resolved_atom_r virial_c_wR_vs_pair virial_d_pressure_budget".split()
+
 def main():
     out = REPO / "out"; out.mkdir(exist_ok=True)
     for f in out.glob("*.pdf"): f.unlink()
@@ -27,10 +31,18 @@ def main():
         (out / (script[:-3] + ("_" + args[0] if args else "") + ".log")).write_text(r.stdout)
         print(f"{script:42s} {" ".join(args):5s} exit {r.returncode}  {time.time()-t:5.1f} s")
         if r.returncode: print(r.stdout[-2000:])
+    for script, args in EXTRAS:
+        t = time.time()
+        r = subprocess.run([sys.executable, str(REPO / script)] + args, cwd=REPO, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        (out / (Path(script).stem + ".log")).write_text(r.stdout)
+        print(f"{script:42s} exit {r.returncode}  {time.time()-t:5.1f} s  (extras)")
+        if r.returncode: print(r.stdout[-2000:])
     missing = [n for n in EXPECTED if not (out / (n + ".pdf")).is_file() or (out / (n + ".pdf")).stat().st_size < 1000]
     print(f"{len(EXPECTED) - len(missing)}/{len(EXPECTED)} figures present in out/")
-    if missing:
-        print("MISSING:", " ".join(missing)); sys.exit(1)
+    missing_x = [n for n in EXTRAS_EXPECTED if not (out / (n + ".pdf")).is_file() or (out / (n + ".pdf")).stat().st_size < 1000]
+    print(f"{len(EXTRAS_EXPECTED) - len(missing_x)}/{len(EXTRAS_EXPECTED)} extras figures present in out/")
+    if missing or missing_x:
+        print("MISSING:", " ".join(missing + missing_x)); sys.exit(1)
 
 if __name__ == "__main__":
     main()

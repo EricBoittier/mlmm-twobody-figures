@@ -52,6 +52,22 @@ All outputs are `out/<file>.pdf`.
 Not in the manuscript but written/available: `figS11_defects` (made by `make_figs_si.py S11`, panel b is a DUMMY; the section it belongs to was removed from `v0.tex`);
 `fig01_partitioning`, `fig04_validation` and `figures/unused/*` of the manuscript repo (superseded, not reproduced here).
 
+## Extras (not manuscript figures)
+`extras/virial_study/` (private-repo extra, not part of the 23 manuscript figures): the term-by-term atomic vs molecular (centroid) strain-virial study of the ML/MM hybrid energy, acetone and DCM,
+with its raw per-frame results, tables, closure tests and six figures. Everything is redrawn from `extras/virial_study/data/` by `python extras/virial_study/plot_virial.py`; `reproduce_all.py` runs it after the manuscript figures
+(`out/virial_*.pdf`; reported separately, the 23 manuscript figures are unchanged). Start with `extras/virial_study/README.md`.
+
+| extra fig. | file | script | data (under `extras/virial_study/data/`) | status |
+|---|---|---|---|---|
+| virial a | virial_a_delta_terms | `extras/virial_study/plot_virial.py` | decomposition_table.csv, terms_per_frame.csv | real (20 frames per liquid) |
+| virial b | virial_b_distance_resolved_R | same | bins_R.csv | real |
+| virial b2 | virial_b2_distance_resolved_atom_r | same | bins_r.csv | real |
+| virial c | virial_c_wR_vs_pair | same | decomposition_table.csv | real |
+| virial d | virial_d_pressure_budget | same | decomposition_table.csv | real; kinetic = equipartition and logged atomic value, centroid kinetic not measurable |
+| virial e | virial_e_per_pair | same | pairs_{aco,dcm}.npz | real |
+
+Provenance of the extras data (compute script `extras/virial_study/virial_hybrid.py`, cluster paths as environment variables) is in `extras/virial_study/MANIFEST.csv`.
+
 ## What cannot be reproduced from saved data (and why)
 - Raster POV-Ray renderings (Fig. 1d, 3d, 4a, 7a, S1 a/d) are included as saved PNGs; the 3-D box/solute structures were rendered on the cluster and are not regenerated here.
 - Schematic elements drawn in code (Fig. 2a, parts of Fig. 6) carry no data.

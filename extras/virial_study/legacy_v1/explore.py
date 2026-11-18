@@ -1,3 +1,4 @@
+# LEGACY v1: dP column renamed dP_mol_minus_at_atm (it was always mol - atomic in this file)
 """Local explorer for the atomic- vs molecular-virial pressure study (18 Nov 2026).
 Usage: python explore.py            -> shows 3 figures (needs numpy, pandas, matplotlib)
        python explore.py --save     -> writes PNGs next to this file
@@ -26,7 +27,7 @@ ax[1].set_ylabel('P / atm'); ax[1].set_title('Mean pressure per term (20 frames)
 fig1.tight_layout()
 fig2, a2 = plt.subplots(figsize=(6, 4))
 for term in d.term.unique():
-    s = d[d.term == term]; a2.scatter(s.frame + (s.mol == 'dcm') * 0.0, s.dP_atm, s=14, label=term)
+    s = d[d.term == term]; a2.scatter(s.frame + (s.mol == 'dcm') * 0.0, s.dP_mol_minus_at_atm, s=14, label=term)
 a2.set_xlabel('frame'); a2.set_ylabel('P_mol - P_at / atm'); a2.legend(fontsize=7); a2.set_title('Molecular minus atomic, per frame')
 fig2.tight_layout()
 fd = (d.at_P_atm - d.at_P_fd_atm).abs().max(); fdm = (d.mol_P_atm - d.mol_P_fd_atm).abs().max()

@@ -1,0 +1,11 @@
+fig,panel,file,status,source_path_or_generator,notes
+virial_a,a-b,figures/virial_a_delta_terms.{pdf,png},real,data/decomposition_table.csv + data/terms_per_frame.csv (made by aggregate_v2.py from data/frames/*.json),"delta(dE/ds) mol - at; tapered Coulomb, tail (+pieces), production Coulomb/LJ/net; acetone and DCM; 20 frames each"
+virial_b,all,figures/virial_b_distance_resolved_R.{pdf,png},real,data/bins_R.csv,"per 0.5 A bin and cumulative vs centroid distance; hand-off and taper end marked"
+virial_b2,all,figures/virial_b2_distance_resolved_atom_r.{pdf,png},real,data/bins_r.csv,"pair (1/r) part vs atom-atom distance; weight part not attributable to atom pairs"
+virial_c,a-b,figures/virial_c_wR_vs_pair.{pdf,png},real,data/decomposition_table.csv,"w(R) weight part vs pair part per term"
+virial_d,all,figures/virial_d_pressure_budget.{pdf,png},real,data/decomposition_table.csv,"pressure budget; kinetic = equipartition (hatched) and the atomic value from the logged DYNA kinetic energy (diamond); centroid kinetic not measurable"
+virial_e,all,figures/virial_e_per_pair.{pdf,png},real,data/pairs_{aco,dcm}.npz,"per molecule pair gap vs centroid distance (20 000 random pairs drawn, seed 0)"
+data,-,data/frames/L1_*.json,real,virial_hybrid.py layer 1 (production calculator; float64 CPU),"raw per-frame results; 40 files"
+data,-,data/frames/L2_*.json + bins_*.npz,real,virial_hybrid.py layer 2 (pair-resolved kernel + Ewald),"raw per-frame results; 40 + 40 files"
+data,-,data/logged_virial_crosscheck.csv,real,DYNA log (VIRI/PRESSI/Ekin) of the production NpT runs vs recomputed values,"acetone agrees to 0.012 kcal/mol; DCM does not (open question in README.md)"
+legacy,-,legacy_v1/*,superseded,v1 numerics (first package),"DCM taper width wrong (4.5 instead of 5.0); dP columns relabelled dP_at_minus_mol / dP_mol_minus_at"
