@@ -6,7 +6,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent
 JOBS = [  # script, args
     ("make_figs_pbc_charges_ir.py", []), ("make_figs_dcm_aco.py", []), ("make_fig06_water_methanol_octanol.py", []),
-    ("make_fig07_simple.py", []), ("make_figS14_conservation.py", []),
+    ("make_fig07_simple.py", []), ("make_figS14_conservation.py", []), ("make_figS_dmc.py", []),
 ]
 # SI figures: one process per figure, except S06+S10+S11 which share a process. S06 imports acodcm_helpers, whose rcParams side effect
 # (inherited from the original analysis module) also styles S10 and S11 in the published PDFs; the other SI figures are unaffected.

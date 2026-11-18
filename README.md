@@ -38,6 +38,7 @@ All outputs are `out/<file>.pdf`.
 | S3 | si:fig:rotation | figS03_rotation_maps | `make_figs_si.py S03` | analysis/acodcm_figs/data/scan_*_dimer_{y,z}.npz | real |
 | S4 | si:fig:mp2 | figS10_mp2_transfer | `make_figs_si.py S10` | training/acodcm_mp2/results/*.npz; handoff/pbc_mlmm/results/s7/*.npz | real |
 | S5 | si:fig:stress | figS04_stress_fd | `make_figs_si.py S04` | handoff/pbc_mlmm/results/s1_raw/pbc_*_pet_{f32,f64}.json | real (one frame per liquid) |
+| S-DMC | si:fig:dmc-conv | figS_dmc_convergence | `make_figS_dmc.py` | figdata/dmc/conv_table_final.csv (provenance: figdata/dmc/README.md) | real; DCM population/dt runs pending at snapshot |
 | S6 | si:fig:guard | figS05_virial_guard | `make_figs_si.py S05` | handoff/pbc_mlmm/results/s1_raw/viri_forensics_runs.json | real |
 | S7, S8 | si:fig:cons, si:fig:cons2 | figS14_conservation_dcm, figS14_conservation_aco | `make_figS14_conservation.py` | analysis/conservation_fp64/data/{inventory.json,series/*.npz} | real, CHARMM/MLpot runs only (JAX-MD series withdrawn, see below; script from the conservation analysis directory; also writes the drift table to out/) |
 | S9 | si:fig:engines | fig03_engines | `make_figs_si.py fig03` | analysis/engine_parity/data/sp_*.npz (forces only); analysis/acodcm_store/thermo/dcm_nve_long.npz | **partial**: (b) pressure and (d) speed panels use numbers typed into the script from the SI tables (per-frame pressures and the benchmark logs were not saved); (c) shows the 1 ns CHARMM NVE run only (the JAX-MD NVE curve was withdrawn, see below) |
