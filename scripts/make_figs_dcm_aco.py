@@ -80,7 +80,8 @@ def density(ax,f,exp,exp_lab,disc,ylim):
         ax.text(0.98, 0.02+i*0.072, txt, transform=ax.transAxes, ha='right', va='bottom', fontsize=6.2, color=ink,
                 bbox=box, zorder=6)
     xe={}
-    if f=='dcm_a_density.csv':
+    # FIG_SHOW_ENGINES=1 adds the JAX-MD N1 and i-PI density lines (default 0: validated lines only; JAX-MD N1 is not stationary)
+    if f=='dcm_a_density.csv' and os.environ.get('FIG_SHOW_ENGINES','0')=='1':
         xe['jaxmd']=extra_engine(ax,'dcm_a_density_jaxmd.csv','jaxmd',JX,'-','JAX-MD',exp,slot=0)
         xe['ipi_cl']=extra_engine(ax,'dcm_a_density_ipi.csv','ipi_cl',IP,':','i-PI cl.',exp,disc=50.0,slot=1,minlen=30.0)
         xe['ipi_pg4']=extra_engine(ax,'dcm_a_density_ipi.csv','ipi_pg4',IP,'-.','i-PI P=4',exp,disc=50.0,slot=2,minlen=30.0)
