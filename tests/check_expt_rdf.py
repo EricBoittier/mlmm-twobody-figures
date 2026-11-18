@@ -18,7 +18,12 @@ def check(p):
     r = [x[0] for x in R]; g = [x[1] for x in R]
     if any(b <= a for a, b in zip(r, r[1:])): errs.append("r not strictly increasing")
     if r and (min(r) < 0 or max(r) > 15): errs.append("r outside [0, 15] A")
-    if r and (min(r) > 2.0 or max(r) < 12.0): errs.append("must cover at least 2-12 A (the plotted window)")
+    # Do not require r to start at 2: intermolecular g is zero below the closest approach,
+    # and the README forbids padding with zeros. C-C is published out to 12 A; the H-Cl
+    # and Cl-Cl axes of Fig. 4 end at 8 A.
+    need = {"dcm_cc": 11.5}.get(p.stem, 7.5)
+    if r and max(r) < need:
+        errs.append(f"r ends at {max(r):.2f} A; this curve must reach {need:g} A")
     if g and min(g) < 0: errs.append("g < 0")
     return errs
 def main():

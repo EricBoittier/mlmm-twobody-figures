@@ -26,7 +26,7 @@ All outputs are `out/<file>.pdf`.
 
 | Fig. | label | file | script | data (under `data/`) | status |
 |---|---|---|---|---|---|
-| 1 | fig:dcm | fig05_dcm | `make_figs_dcm_aco.py` | figdata/dcm_aco/{dcm_a_density,dcm_b_rdf,dcm_c_B2}.csv; analysis/figure_uq_audit/data/rdf_blocks_{ml,cg}.npz; renders/dcm439_36A_box.png | real; (d) raster render. Optional reference partial-RDF traces drawn if `data/expt_rdf/dcm_{cc,clcl,hcl}.csv` exist (none shipped; see `data/expt_rdf/README.md`) |
+| 1 | fig:dcm | fig05_dcm | `make_figs_dcm_aco.py` | figdata/dcm_aco/{dcm_a_density,dcm_b_rdf,dcm_c_B2}.csv; analysis/figure_uq_audit/data/rdf_blocks_{ml,cg}.npz; renders/dcm439_36A_box.png | real; (d) raster render. Optional reference partial-RDF traces from `data/expt_rdf/dcm_{cc,clcl,hcl}.csv` (shipped: RMC/NX digitised from Pothoczki 2010 Fig. 4; see `data/expt_rdf/README.md`) |
 | 2 | fig:pbc | fig01_pbc_validation | `make_figs_pbc_charges_ir.py` | figdata/pbc_charges_ir/{pbc_b,pbc_c,pbc_d_*}.csv | (a) schematic drawn in code (not data); (b)-(d) real |
 | 3 | fig:aco | fig06_acetone | `make_figs_dcm_aco.py` | figdata/dcm_aco/{aco_a_density,aco_c_B2}.csv; analysis/figure_uq_audit/data/rdf_blocks_{ml,cg}.npz; renders/aco379_36A_box.png | real; (d) raster render; optional reference traces from `data/expt_rdf/aco_{cc,oh}.csv` if present |
 | 4 | fig:dcmnet | fig09_dcmnet | `make_figs_pbc_charges_ir.py` (+ `make_fig09_farfield.py`) | analysis/dcmnet_rescore/data/{esp_points_distance,esp_points_farfield}.npz, esp_rmse_*.csv; analysis/esp_polarization/data/*; renders/aco_dcmnet_sites.png | real; (a) raster render |
