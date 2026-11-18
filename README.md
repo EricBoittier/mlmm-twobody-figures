@@ -88,7 +88,7 @@ Provenance of the extras data (compute script `extras/virial_study/virial_hybrid
 - `S06`, `S10`, `S11` run in one process on purpose: the original analysis module sets global matplotlib rcParams at import, which styles S10 and S11 in the published PDFs; `acodcm_helpers.py` reproduces that side effect.
 
 ## Fidelity
-Fig. 5 (fig07_ir) was redesigned on 19 Nov 2026 (IR hero + per-molecule link + Delta H_vap + ordering). New pixel reference = the PDF committed in the manuscript repo at the same time; `compare_to_manuscript.py` reports 0 differing pixels against it (see the commit message for the manuscript commit id). The pre-redesign Fig. 5 is no longer a reference.
+Fig. 5 (fig07_ir) was redesigned on 19 Nov 2026 (IR hero + per-molecule link + Delta H_vap + ordering). New pixel reference = fig07_ir.pdf, figS15_ir_ordering.pdf and figS16_ir_budget.pdf as committed in the manuscript repo at b07d82b (local, 19 Nov 2026); `compare_to_manuscript.py` reports 0.000% differing pixels (80 dpi) for all three against the reproducer output. The pre-redesign Fig. 5 is no longer a reference.
 `python tests/compare_to_manuscript.py <manuscript checkout>` rasterises each reproduced PDF and the manuscript's (80 dpi, first page).
 The first commit matched `v0.tex` at 853f05a pixel for pixel. Later layout edits (labels moved off the data, colliding ticks and legends separated, the empty CHARMM float64 panel no longer quotes a Slurm id) keep the same numbers and are no longer a pixel match.
 

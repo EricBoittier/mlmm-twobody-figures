@@ -283,15 +283,15 @@ def si_fig():
     ax[0].legend(frameon=False, loc='upper right', handlelength=1.4)
     # table-like panel (f): first-shell numbers
     a = ax[5]; a.axis('off'); lab(a, '(f)', dx=-0.03)
-    lines = ['neighbours n, antiparallel (cos<$-$0.5)', 'and parallel (cos>0.5) pair fractions', '']
+    lines = ['pair fractions: antiparallel (cos<$-$0.5),', 'parallel (cos>0.5); random 0.25 each']
     for tag in ('mlmm', 'cgenff'):
         cu = o[tag]['c']; rc = o[tag]['rc']; out = []
         for r1 in (6.0, 7.4):
             j = np.argmin(abs(rc + 0.125 - r1)); n_, ne = mse(cu['nnb'][:, j:j + 1]); a_, ae = mse(cu['anti'][:, j:j + 1] / cu['nnb'][:, j:j + 1]); p_, pe = mse(cu['par'][:, j:j + 1] / cu['nnb'][:, j:j + 1])
             out.append(f'r<{r1:.1f} Å: n {n_[0]:.1f}, anti {a_[0]:.3f}, par {p_[0]:.3f}')
-        lines += [nm[tag] + ':'] + ['  ' + s for s in out]
-    lines += ['', 'isotropic: 0.250 each', 'block SE (5 blocks) <= 0.001', '(lower bound: frames correlated)', '', 'box G_K (these frames):', f'  ML/MM {o["mlmm"]["GKbox"][0]:.2f}$\\pm${o["mlmm"]["GKbox"][1]:.2f}, CGenFF {o["cgenff"]["GKbox"][0]:.2f}$\\pm${o["cgenff"]["GKbox"][1]:.2f}', 'SI S12 (CGenFF-q dipoles): 0.31, 1.88']
-    a.text(0.0, 0.97, '\n'.join(lines), transform=a.transAxes, fontsize=5.7, va='top', ha='left', color=INK, linespacing=1.5)
+        lines += [nm[tag] + ':'] + ['  ' + s_ for s_ in out]
+    lines += ['block SE (5 blocks) <= 0.001 (lower bound)', 'box G_K, these frames:', f'  ML/MM {o["mlmm"]["GKbox"][0]:.2f}$\\pm${o["mlmm"]["GKbox"][1]:.2f}, CGenFF {o["cgenff"]["GKbox"][0]:.2f}$\\pm${o["cgenff"]["GKbox"][1]:.2f}', '  (SI S12, CGenFF-q: 0.31, 1.88)']
+    a.text(0.0, 0.97, '\n'.join(lines), transform=a.transAxes, fontsize=5.6, va='top', ha='left', color=INK, linespacing=1.35)
     finish(fig, 'figS15_ir_ordering')
 
 
