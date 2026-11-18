@@ -18,7 +18,7 @@ figS14_conservation_aco figS14_conservation_dcm""".split()   # figS11_defects is
 
 # Extras (NOT manuscript figures): the virial study (atomic vs molecular strain derivative of the ML/MM energy), drawn from extras/virial_study/data/ only.
 EXTRAS = [("extras/virial_study/plot_virial.py", [])]
-EXTRAS_EXPECTED = "virial_a_delta_terms virial_b_distance_resolved_R virial_b2_distance_resolved_atom_r virial_c_wR_vs_pair virial_d_pressure_budget".split()
+EXTRAS_EXPECTED = "virial_a_delta_terms virial_b_distance_resolved_R virial_b2_distance_resolved_atom_r virial_c_wR_vs_pair virial_d_pressure_budget virial_e_per_pair".split()
 
 def main():
     out = REPO / "out"; out.mkdir(exist_ok=True)
