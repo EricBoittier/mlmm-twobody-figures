@@ -38,7 +38,7 @@ def _boxes(fig):
     shown_tick = set()
     for ax in axes:
         for axis in (getattr(ax, "xaxis", None), getattr(ax, "yaxis", None)):
-            if axis is None: continue
+            if axis is None or not ax.axison: continue   # axis('off') panels draw no tick labels
             try:
                 v0, v1 = sorted(axis.get_view_interval()); grp = []
                 for t in axis.get_major_ticks() + axis.get_minor_ticks():

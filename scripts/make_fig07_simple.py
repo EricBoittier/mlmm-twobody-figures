@@ -14,12 +14,14 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.gridspec import GridSpec
 from matplotlib.patches import FancyArrowPatch, Circle, Rectangle
-from figstyle import apply_plot_style, find_overlapping_text
+from figstyle import apply_plot_style, find_overlapping_text, ROLE, apply_palette
 apply_plot_style("nature")
+apply_palette()
 plt.rcParams.update({'pdf.fonttype': 42, 'font.size': 7, 'axes.labelsize': 7, 'xtick.labelsize': 6.5,
                      'ytick.labelsize': 6.5, 'legend.fontsize': 6.5, 'legend.frameon': False})
-ML, MM, K, DEN = "#0072B2", "#D55E00", "#000000", "#56B4E9"
-EL, VW = "#E69F00", "#009E73"
+ML, MM, K, DEN = ROLE['mlmm'], ROLE['cgenff'], ROLE['ref'], ROLE['dens']
+EL, VW = ROLE['stage_elec'], ROLE['stage_vdw']
+LAM = ROLE['lam']   # lambda_eps-scaled (tuned) ML/MM
 FD = DATA + 'figdata/mwo_kow_lj/'; OUT = OUTD
 KT = 1.337  # 2.303RT kcal/mol at 292.15 K
 KJ2KCAL = 1 / 4.184
@@ -113,7 +115,7 @@ def fig_si_lj():
     ax.fill_between(T[o], (st - se)[o], (st + se)[o], color=ML, alpha=0.25, lw=0)
     ax.errorbar(T[o], st[o], yerr=se[o], fmt='none', ecolor=ML, elinewidth=0.8, capsize=1.5)
     ax.plot(T[o], st[o], 'o--', color=ML, mfc='w', ms=3.5, lw=0.9, label=r'stock ($\lambda_\epsilon$ = 1) $\pm$ SE')
-    ax.plot(T[o], ft[o], 's-', color=ML, ms=3, lw=0.9, label=r'fit ($\lambda_\epsilon$ = 1.201)')
+    ax.plot(T[o], ft[o], 's-.', color=LAM, ms=3, lw=0.9, label=r'fit ($\lambda_\epsilon$ = 1.201)')
     ax.set_xlim(255, 348); ax.set_xticks([260, 280, 300, 320, 340])
     ax.set_xlabel('T (K)'); ax.set_ylabel(r'$\Delta H_\mathrm{vap}$ (kcal mol$^{-1}$)')
     ax.text(0.03, 0.04, 'RMSE vs target\nstock 0.55 kcal mol$^{-1}$\nfit 0.016 kcal mol$^{-1}$\n'
@@ -126,13 +128,13 @@ def fig_si_lj():
     for mol, mk, lab in (('dcm', 'o', 'DCM'), ('aco', 's', 'acetone')):
         rows = [r for r in E if r['molecule'] == mol and r['lambda_eps'] != '']
         lam = [float(r['lambda_eps']) for r in rows]; b2 = [float(r['B2_300K_cm3mol']) for r in rows]; se = [float(r['se']) for r in rows]
-        ax.errorbar(lam, b2, se, fmt=mk, color=ML, ms=4, mfc='w', lw=0.8, capsize=1.5)
-        ax.plot(lam[0], b2[0], mk, color=ML, ms=4, mfc='w'); ax.plot(lam[1], b2[1], mk, color=ML, ms=4)
-        ax.annotate('', xy=(lam[1], b2[1]), xytext=(lam[0], b2[0]), arrowprops=dict(arrowstyle='-|>', color=ML, lw=0.9,
+        ax.errorbar(lam, b2, se, fmt='none', ecolor=ROLE['ink2'], lw=0.8, capsize=1.5)
+        ax.plot(lam[0], b2[0], mk, color=ML, ms=4, mfc='w'); ax.plot(lam[1], b2[1], mk, color=LAM, ms=4)
+        ax.annotate('', xy=(lam[1], b2[1]), xytext=(lam[0], b2[0]), arrowprops=dict(arrowstyle='-|>', color=ROLE['ink2'], lw=0.9,
                     shrinkA=3, shrinkB=3))
         d = b2[1] - b2[0]
         ax.text((lam[0] + lam[1]) / 2, (b2[0] + b2[1]) / 2 + (30 if mol == 'dcm' else 90), f'{lab}: {b2[0]:.0f} $\\to$ {b2[1]:.0f}\n({d:+.0f} cm$^3$ mol$^{{-1}}$)',
-                ha='center', va='bottom', fontsize=6, color=ML)
+                ha='center', va='bottom', fontsize=6, color=ROLE['ink'])
         for r in E:
             if r['molecule'] == mol and r['label'].startswith('experiment'):
                 ls = '-' if 'NH1970' in r['label'] else ':'
@@ -143,7 +145,7 @@ def fig_si_lj():
     ax.set_xticks([0.8, 1.0, 1.2, 1.4]); ax.set_yticks([-2000, -1600, -1200, -800, -400])
     ax.set_xlabel(r'$\lambda_\epsilon$ (LJ well-depth scale)'); ax.set_ylabel(r'$B_2$(300 K) (cm$^3$ mol$^{-1}$)')
     ax.plot([], [], 'o', color=ML, mfc='w', ms=4, label='stock ($\\lambda_\\epsilon$ = 1)')
-    ax.plot([], [], 'o', color=ML, ms=4, label='tuned')
+    ax.plot([], [], 'o', color=LAM, ms=4, label='tuned')
     ax.plot([], [], '-', color=K, lw=0.8, label='experiment (NH1970)')
     ax.plot([], [], ':', color=K, lw=0.8, label='acetone EOS (LS2006)')
     ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.22), ncol=2, columnspacing=1.0, handletextpad=0.3)

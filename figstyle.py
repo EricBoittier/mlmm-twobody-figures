@@ -45,6 +45,11 @@ __all__ = [
     "find_overlapping_text",
     "assert_no_text_overlap",
     "timeseries_with_distribution",
+    "ROLE",
+    "SEQ_CMAP",
+    "DIV_CMAP",
+    "apply_palette",
+    "role_ls",
 ]
 
 
@@ -1254,3 +1259,75 @@ def comparison_colors(style: str | PlotStyle | None, n: int) -> list[str]:
         reps = int(np.ceil(n / len(palette)))
         return (palette * reps)[:n]
     return [plt.cm.tab10(i % 10) for i in range(n)]
+
+
+# ----------------------------------------------------------------------------------------------------------------------------
+# Manuscript palette: "autumn caramel Okabe".  ONE set of role -> colour assignments shared by every manuscript figure.
+# Okabe-Ito hue logic (orange / vermillion, bluish green, reddish purple, black) shifted towards warm autumn tones: burnt caramel,
+# amber, moss, deep teal as the single cool contrast, plum and brick.  Validated with the dataviz validator (colour-vision
+# deficiency simulation, OKLab distance) -- see palette/ in the manuscript repository.  Roles are fixed for all figures:
+#   mlmm      ML/MM (hero colour)              cgenff   CGenFF / classical MM partner (also the "fixed charges" model)
+#   lam       lambda_eps-scaled ML/MM          hybrid   hybrid ML/MM (ML core + MM tail), a variant of ML/MM
+#   jaxmd/charmm  the two MD engines (moss / brick)   jaxmd_f64 / jaxmd_fd64: precision variants of the JAX-MD engine (moss tints)
+#   q_fixed / q_released / q_ft3 / q_ft4   fixed (teal, = CGenFF) vs learned/distributed (DCMnet) charge models: three plum tints
+#   dcm / acetone   molecule identity where two molecules share one axes (never used together with the method roles)
+#   ref       experiment / target / reference (always black, dotted for RMC/EPSR); stage_* alchemical stages
+# Greyscale legibility is carried by lightness plus line style / marker, never by colour alone.
+# ----------------------------------------------------------------------------------------------------------------------------
+ROLE = {
+    "mlmm": "#B4581B", "cgenff": "#168585", "lam": "#D2A21E", "hybrid": "#D2A21E",
+    "jaxmd": "#6B7F2A", "charmm": "#811206", "charmm_def": "#D98E86", "jaxmd_f64": "#C4CC8C", "jaxmd_fd64": "#2D3A0C",
+    "q_fixed": "#168585", "q_released": "#D4A3C8", "q_released_text": "#9A5E8E", "q_ft3": "#8E3578", "q_ft4": "#4A1A3E",
+    "dcm": "#6B7F2A", "acetone": "#8E3578",
+    "stage_ml": "#B4581B", "stage_elec": "#D2A21E", "stage_vdw": "#8E3578",
+    "mlmm_gas": "#E3A877", "dens": "#E6C39B", "dens_edge": "#8C5A2B", "flag": "#811206",
+    "ref": "#15191D", "ink": "#15191D", "ink2": "#5B646C", "grid": "#E3E7EA",
+    "panel_fill": "#F4E9DA", "panel_fill2": "#EFE4D5", "snapshot_ml": "#F1DDC0",
+}
+
+
+def _hex2lab(h):
+    import matplotlib.colors as mc
+    r, g, b = [(c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4) for c in mc.to_rgb(h)]
+    l = 0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b; m = 0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b
+    s = 0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b; l, m, s = l ** (1 / 3), m ** (1 / 3), s ** (1 / 3)
+    return np.array([0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s, 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
+                     0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s])
+
+
+def _lab2rgb(L):
+    l_ = L[0] + 0.3963377774 * L[1] + 0.2158037573 * L[2]; m_ = L[0] - 0.1055613458 * L[1] - 0.0638541728 * L[2]
+    s_ = L[0] - 0.0894841775 * L[1] - 1.2914855480 * L[2]; l, m, s = l_ ** 3, m_ ** 3, s_ ** 3
+    rgb = np.array([4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+                    -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s])
+    rgb = np.clip(rgb, 0, 1)
+    return np.where(rgb <= 0.0031308, 12.92 * rgb, 1.055 * rgb ** (1 / 2.4) - 0.055)
+
+
+def _oklab_cmap(name, stops, n=256):
+    """Piecewise-linear interpolation of colour stops in OKLab (perceptually even); stops are (position 0..1, hex)."""
+    from matplotlib.colors import ListedColormap
+    pos = np.array([p for p, _ in stops]); lab = np.array([_hex2lab(h) for _, h in stops]); t = np.linspace(0, 1, n)
+    cols = [_lab2rgb(np.array([np.interp(x, pos, lab[:, k]) for k in range(3)])) for x in t]
+    return ListedColormap(cols, name=name)
+
+
+# sequential: cream -> caramel -> dark chocolate (lightness falls monotonically); diverging: deep teal - warm-grey midpoint - burnt caramel
+SEQ_CMAP = _oklab_cmap("caramel", [(0, "#FFFFFF"), (0.12, "#F7E8D0"), (0.45, "#DDA463"), (0.75, "#A4511A"), (1, "#3A1C0C")])
+DIV_CMAP = _oklab_cmap("teal_caramel", [(0, "#0A5A62"), (0.25, "#4FA3A5"), (0.5, "#F1EEE9"), (0.75, "#DDA463"), (1, "#8C3F0E")])
+
+
+def role_ls(role):
+    """Secondary (greyscale-safe) encoding: linestyle that always accompanies the role colour."""
+    return {"mlmm": "-", "cgenff": "--", "lam": "-.", "hybrid": "-.", "jaxmd": "-", "charmm": "--", "ref": "-"}.get(role, "-")
+
+
+def apply_palette():
+    """Install the manuscript palette as matplotlib defaults (colour cycle, image cmap) and register 'caramel' / 'teal_caramel'."""
+    import matplotlib as mpl
+    from cycler import cycler
+    for cm in (SEQ_CMAP, DIV_CMAP):
+        try: mpl.colormaps.register(cm, force=True)
+        except Exception: pass
+    plt.rcParams["axes.prop_cycle"] = cycler(color=[ROLE[k] for k in ("mlmm", "cgenff", "lam", "q_ft3", "jaxmd", "charmm")])
+    plt.rcParams["image.cmap"] = "caramel"

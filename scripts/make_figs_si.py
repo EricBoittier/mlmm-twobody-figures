@@ -1,5 +1,5 @@
 """SI figures S01-S12 (+ fig02_data, fig03_engines) written to out/. Run:  python scripts/make_figs_si.py [fig02 S01 ... S12 fig03]
-Style: mmml 'nature' preset, Okabe-Ito semantic colours (ML/MM blue, CGenFF vermillion, reference black).
+Style: mmml 'nature' preset, autumn-caramel Okabe semantic colours from figstyle.ROLE (ML/MM burnt caramel, CGenFF deep teal, reference black).
 DUMMY watermark only on panels that truly lack data (S11 panel b, not in the manuscript).
 Run:  python make_figs_si.py [name ...]   (no args = all)
 """
@@ -10,17 +10,19 @@ sys.path.insert(0, str(REPO)); sys.path.insert(0, str(REPO / 'scripts'))
 DATA = str(REPO / 'data') + '/'; OUTD = str(REPO / 'out') + '/'
 os.makedirs(OUTD, exist_ok=True)
 import sys, json, glob, importlib.util, traceback
-import numpy as np, matplotlib
+import numpy as np, matplotlib, matplotlib.ticker
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.colors import LinearSegmentedColormap, Normalize
-from figstyle import apply_plot_style
+from figstyle import apply_plot_style, ROLE, apply_palette
 apply_plot_style('nature')
+apply_palette()
 plt.rcParams.update({'font.size': 7, 'axes.labelsize': 7.5, 'xtick.labelsize': 6.5, 'ytick.labelsize': 6.5,
                      'legend.fontsize': 6.2, 'axes.titlesize': 7, 'lines.linewidth': 1.0, 'axes.linewidth': 0.6,
                      'pdf.fonttype': 42, 'savefig.dpi': 300})
-ML, MM, HY, SKY, K = '#0072B2', '#D55E00', '#009E73', '#56B4E9', '#000000'
-DCMC, ACOC = ML, MM          # molecule colours only where the caption asks (teal/orange); see S12/S01 note
+ML, MM, K = ROLE['mlmm'], ROLE['cgenff'], ROLE['ref']
+LRN = ROLE['q_ft3']                       # learned (E3x one-body) dipoles: learned/distributed charge-model colour
+DCMC, ACOC = ROLE['dcm'], ROLE['acetone']   # molecule identity (where two molecules share one axes)
 MR = DATA
 H = MR + 'handoff/pbc_mlmm/'
 AN = MR + 'analysis/'
@@ -29,7 +31,7 @@ SI = OUTD
 MAIN = OUTD
 KC = r'(kcal mol$^{-1}$)'
 KCA = r'(kcal mol$^{-1}$ Å$^{-1}$)'
-DENS = LinearSegmentedColormap.from_list('dens', ['#ffffff', '#c6dcec', ML, '#00304f'])
+DENS = 'caramel'   # sequential map (white -> caramel -> dark chocolate), registered by apply_palette()
 
 
 def L(ax, s, dx=-0.16, dy=1.04):
@@ -98,7 +100,7 @@ def fig02():
         tr = np.load(TR + d + '/train.npz', allow_pickle=True); va = np.load(TR + d + '/valid.npz', allow_pickle=True)
         rt, rv = tr['r_com'][tr['kind'] == 1], va['r_com'][va['kind'] == 1]
         ax = fig.add_subplot(gs[row, 1])
-        ax.hist(rt, EDGE, density=True, color=SKY, alpha=0.6, lw=0, label=f'train (n = {len(rt):,})')
+        ax.hist(rt, EDGE, density=True, color=ROLE['dens'], alpha=0.9, lw=0, label=f'train (n = {len(rt):,})')
         ax.hist(rv, EDGE, density=True, histtype='step', color=K, lw=0.8, label=f'validation (n = {len(rv):,})')
         ax.set(xlabel=r'$R_{AB}$ (Å)', ylabel='density (Å$^{-1}$)'); ax.legend(frameon=False, loc='upper right')
         ax.axvline(6.0, color='0.5', lw=0.5, ls=':'); L(ax, ('b', 'e')[row])
@@ -137,9 +139,9 @@ def figS03():
                 sel_y = sel
         dR = (R[1] - R[0]) / 2; dT = 5
         Rg = np.r_[R - dR, R[-1] + dR]; Tg = np.r_[th - dT, th[-1] + dT]
-        for j, (Z, ttl, cm, nm) in enumerate(((ry, 'PET-OMol-L', 'viridis', Normalize(-6, 20)),
-                                              (my, 'ML', 'viridis', Normalize(-6, 20)),
-                                              (my - ry, 'ML - ref', 'RdBu_r', Normalize(-2, 2)))):
+        for j, (Z, ttl, cm, nm) in enumerate(((ry, 'PET-OMol-L', 'caramel', Normalize(-6, 20)),
+                                              (my, 'ML', 'caramel', Normalize(-6, 20)),
+                                              (my - ry, 'ML - ref', 'teal_caramel', Normalize(-2, 2)))):
             ax = axs[i, j]
             Zm = np.ma.masked_where(dy.T < 1.4, Z.T)
             pc = ax.pcolormesh(Rg, Tg, Zm, cmap=cm, norm=nm, rasterized=True)
@@ -149,7 +151,7 @@ def figS03():
             cb.set_label((r'$E_\mathrm{int}$ ' + KC) if j < 2 else r'$\Delta E$ ' + KC, fontsize=6.5)
             L(ax, 'abcdef'[3 * i + j], dx=-0.2)
             if j == 2:
-                note(ax, f"MAE ($E_\\mathrm{{ref}}<5$): {mae[0]:.2f} (y), {mae[1]:.2f} (z)\nmax |err| {np.abs(my - ry)[sel_y].max():.2f} (y)", 'br', color=K,
+                note(ax, f"MAE ($E_\\mathrm{{ref}}<5$):\n{mae[0]:.2f} (y), {mae[1]:.2f} (z)\nmax |err| {np.abs(my - ry)[sel_y].max():.2f} (y)", 'br', color=K,
                      bbox=dict(fc='white', ec='none', alpha=0.7, pad=1))
             ax.text(0.04, 0.96 if j < 2 else 0.04, ('DCM' if mol == 'dcm' else 'Acetone') if j == 0 else '', transform=ax.transAxes,
                     fontsize=6.5, va='top' if j < 2 else 'bottom', color='w', weight='bold')
@@ -160,7 +162,7 @@ def figS03():
 def figS04():
     fig, ax = plt.subplots(figsize=(7 * 0.6, 2.9), constrained_layout=True)
     eps = [1e-3, 1e-4, 1e-5]
-    for mol, tag, c in (('dcm', 'dcm36', ML), ('aco', 'aco36', MM)):
+    for mol, tag, c in (('dcm', 'dcm36', DCMC), ('aco', 'aco36', ACOC)):
         for prec, ls, mk in (('f32', '-', 'o'), ('f64', '--', 's')):
             d = json.load(open(H + f'results/s1_raw/pbc_{mol}_{tag}_pet_{prec}.json'))['V']['max_abs_impl_minus_fd_atm']
             y = [d[f'eps={e:g}'] for e in eps]
@@ -184,9 +186,9 @@ def figS05():
     for i, r in enumerate(rows):
         c = clean(r); tr = r['call1_trace']; bad = abs(tr - c) > 1.0
         ax.plot([i - 0.35, i + 0.35], [c, c], color=K, lw=0.9, zorder=2)
-        ax.plot(i, tr, marker='o' if r['molecule'] == 'DCM' else 's', ms=3.8, mfc=MM if bad else 'none', mec=MM if bad else ML, zorder=3, ls='none')
+        ax.plot(i, tr, marker='o' if r['molecule'] == 'DCM' else 's', ms=3.8, mfc=ROLE['flag'] if bad else 'none', mec=ROLE['flag'] if bad else ML, zorder=3, ls='none')
     ax.plot([], [], 'o', mec=ML, mfc='none', label='DCM (open) / acetone (square), within $\\pm$1 kcal/mol')
-    ax.plot([], [], 'o', color=MM, label='biased first callback (excluded)')
+    ax.plot([], [], 'o', color=ROLE['flag'], label='biased first callback (excluded)')
     ax.plot([], [], color=K, lw=0.9, label='value logged by accepted runs from that start')
     ax.set(xlabel='NpT / NVT start index', ylabel='first-callback strain-virial trace ' + KC)
     ax.set_ylim(-4500, -300); ax.legend(frameon=False, loc='upper left', fontsize=5.6)
@@ -200,7 +202,7 @@ def figS06():
     import acodcm_helpers as m
     fig, ax = plt.subplots(figsize=(7 * 0.6, 2.9), constrained_layout=True)
     res = json.load(open(AN + 'acodcm_store/results/results.json'))['diffusion']
-    for mol, nm, c in (('DCM', 'dcm_nvt_long', ML), ('ACO', 'aco_nvt_long', MM)):
+    for mol, nm, c in (('DCM', 'dcm_nvt_long', DCMC), ('ACO', 'aco_nvt_long', ACOC)):
         tj = m.traj(nm); sel = tj['t_ps'] >= 100
         x, box = m.unwrap_com(tj, sel); dt = float(np.median(np.diff(tj['t_ps'][sel])))
         msd = m.msd_fft(x); lag = np.arange(msd.size) * dt
@@ -234,7 +236,7 @@ def figS07():
         for k, lab, a1, a2 in keys:
             line(ax, 'DCM', k); ax.text(a1[0], a1[1], lab, fontsize=6, color=K, ha=a1[2], va='center')
         ax.set(xlabel='$r$ (Å)', ylabel='$g(r)$', xlim=(2, 12)); L(ax, 'bc'[col - 1])
-    for col, keys in ((1, [('C(O)-C(O)', r'C(=O)$\cdots$C(=O)', '-', '--', (6.4, 1.8, 'left')), ('O-O', r'O$\cdots$O', '-.', (0, (4, 1.5, 1, 1.5)), (6.4, 1.3, 'left'))]), (2, [('O-H(methyl)', r'O$\cdots$H(methyl)', '-', '--', (6.5, 1.1, 'left'))])):
+    for col, keys in ((1, [('C(O)-C(O)', r'C(=O)$\cdots$C(=O)', '-', '--', (6.4, 1.8, 'left')), ('O-O', r'O$\cdots$O', '-.', (0, (4, 1.5, 1, 1.5)), (6.4, 1.3, 'left'))]), (2, [('O-H(methyl)', r'O$\cdots$H(methyl)', '-', '--', (11.9, 1.12, 'right'))])):
         ax = axs[1, col]
         for k, lab, l1, l2, pos in keys:
             line(ax, 'ACO', k, ls_ml=l1, ls_cg=l2); ax.text(pos[0], pos[1], lab, fontsize=6, ha=pos[2], va='center')
@@ -259,8 +261,8 @@ def figS08():
             'aco': dict(liq='aco_mlmm_liquid_T300', gas='aco_mlmm_gas_jax_T300', cg='aco_cgenff_liquid', ex='ACO')}
     for ax, (mol, d), lab in zip(axs, sets.items(), 'ab'):
         for key, dip, c, ls, nm in ((d['liq'], 'fixed CGenFF charges', ML, '-', 'ML/MM liquid, fixed charges'),
-                                    (d['liq'], 'E3x one-body', HY, '-', 'ML/MM liquid, learned dipoles'),
-                                    (d['gas'], 'fixed CGenFF charges', SKY, '-', 'ML/MM gas, fixed charges'),
+                                    (d['liq'], 'E3x one-body', LRN, '-.', 'ML/MM liquid, learned dipoles'),
+                                    (d['gas'], 'fixed CGenFF charges', ROLE['mlmm_gas'], ':', 'ML/MM gas, fixed charges'),
                                     (d['cg'], 'fixed CGenFF charges', MM, '--', 'full CGenFF liquid')):
             try:
                 x, y = get(key, dip); ax.plot(x, y, color=c, ls=ls, lw=0.7, label=nm)
@@ -282,7 +284,7 @@ def figS09():
     fig, axs = plt.subplots(1, 2, figsize=(7 * 0.9, 2.7), constrained_layout=True)
     spec = [('ACO|C=O stretch', 'acetone C=O'), ('DCM|C-Cl asym. stretch', r'DCM C$-$Cl asym.')]
     for ax, (pre, ttl), l in zip(axs, spec, 'ab'):
-        for lab, c, mk in (('ML/MM, fixed CGenFF charges (JAX gas, liquid T)', ML, 'o'), ('ML/MM, E3x one-body (JAX gas, liquid T)', HY, 's'),
+        for lab, c, mk in (('ML/MM, fixed CGenFF charges (JAX gas, liquid T)', ML, 'o'), ('ML/MM, E3x one-body (JAX gas, liquid T)', LRN, 's'),
                            ('full CGenFF, fixed CGenFF charges (CHARMM gas)', MM, '^')):
             k = f'{pre}|{lab}'
             if k in z.files:
@@ -291,6 +293,7 @@ def figS09():
             ax.axhline(-19.0, color=K, lw=0.7, ls=':'); ax.text(0.5, -18.0, 'experiment $-$19.0', fontsize=5.8, ha='left', va='bottom')
         ax.axhline(0, color='0.75', lw=0.5, zorder=0)
         ax.set(xscale='log', xlabel='correlation window (ps)', ylabel=r'$\Delta\tilde\nu$ gas$\to$liquid (cm$$^{-1}$$)'.replace('$$', '') if False else r'$\Delta\tilde\nu$ (cm$^{-1}$)')
+        ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())   # sparse minor labels (3x10^0, 4x10^0) overlapped
         ax.text(0.04, 0.96, ttl, transform=ax.transAxes, va='top', fontsize=7, weight='bold'); L(ax, l)
     h, l_ = axs[1].get_legend_handles_labels(); fig.legend(h, l_, loc='outside lower center', ncol=3, frameon=False, fontsize=5.8)
     save(fig, SI + 'figS09_ir_window.pdf')
@@ -303,7 +306,7 @@ def figS10():
     for ax, mol, nm, l in zip(axs, ('dcm', 'aco'), ('DCM', 'Acetone'), 'ab'):
         tf = [T + f'curves_{mol}_mp2_transfer.npz'] + [R + f'curves_{mol}_mp2_transfer_seed{s}.npz' for s in (1, 2)]
         sc = [T + f'curves_{mol}_mp2_scratch.npz'] + [R + f'curves_{mol}_mp2_scratch_seed{s}.npz' for s in (1, 2)]
-        for fs, c, lab in ((tf, ML, 'transfer from PET-OMol-L weights'), (sc, MM, 'random start')):
+        for fs, c, lab in ((tf, ML, 'transfer from PET-OMol-L weights'), (sc, ROLE['lam'], 'random start')):
             for j, f in enumerate(fs):
                 d = np.load(f); ax.plot(d['epoch'], d['valid_energy_mae'], color=c, lw=0.8, alpha=0.9 if j == 0 else 0.45, label=lab if j == 0 else None)
         pv = np.load(T + f'preds_{mol}_student_valid.npz'); mae = np.abs(pv['E_pred'] - pv['E_ref']).mean()
@@ -320,7 +323,7 @@ def figS11():
     fig, axs = plt.subplots(1, 3, figsize=(7, 2.7), constrained_layout=True)
     p = d['dcm_path']; hh = np.array(p['hh'])
     ax = axs[0]
-    ax.plot(hh, p['transfer'], color=MM, ls='--', label='before (MP2 transfer)')
+    ax.plot(hh, p['transfer'], color=ROLE['ink2'], ls='--', label='before (MP2 transfer)')
     ax.plot(hh, p['hole_transfer_o1c150_lr5e-4'], color=ML, label='after (+ hole labels)')
     ax.plot(hh, p['mp2'], 'o', mfc='none', mec=K, ms=3, label='RI-MP2/def2-TZVP')
     ax.set(xlabel=r'd(H$-$H) (Å)', ylabel=r'$E-E(1.8\,\mathrm{Å})$ ' + KC); ax.invert_xaxis(); ax.legend(frameon=False, loc='upper left', fontsize=5.8); L(ax, 'a')
@@ -329,7 +332,7 @@ def figS11():
     ax.text(0.96, 0.04, r'DCM H$\cdots$Cl contact', transform=ax.transAxes, ha='right', fontsize=6.5)
     a = d['aco_paths']['ch_pet']; t = np.array(a['target'])
     ax = axs[2]
-    ax.plot(t, a['transfer'], color=MM, ls='--'); ax.plot(t, a['hole_transfer_o1c300_lr5e-4'], color=ML); ax.plot(t, a['mp2'], 'o', mfc='none', mec=K, ms=3)
+    ax.plot(t, a['transfer'], color=ROLE['ink2'], ls='--'); ax.plot(t, a['hole_transfer_o1c300_lr5e-4'], color=ML); ax.plot(t, a['mp2'], 'o', mfc='none', mec=K, ms=3)
     ax.set(xlabel=r'd(C$-$H) (Å)', ylabel=r'$E-E_\mathrm{min}$ ' + KC); ax.text(0.96, 0.04, 'acetone C$-$H stretch', transform=ax.transAxes, ha='right', fontsize=6.5); L(ax, 'c')
     save(fig, SI + 'figS11_defects.pdf')
 
@@ -386,7 +389,7 @@ def fig03():
     for mol, mk in (('dcm', 'DCM'), ('aco', 'Acetone')):
         a = np.load(EP + f'data/sp_{mol}_f32_charmm_callback.npz'); b = np.load(EP + f'data/sp_{mol}_f32_jaxmd_ase.npz')
         Fc, Fj = a['F_charmm'].ravel() * ev, b['F_jaxmd'].ravel() * ev
-        ax.plot(Fc[::3], Fj[::3], '.', ms=1.2, color=ML if mol == 'dcm' else HY, alpha=0.4, rasterized=True, label=f'{mk} (float32 JAX-MD)', zorder=2 if mol == 'dcm' else 1)
+        ax.plot(Fc[::3], Fj[::3], '.', ms=1.2, color=DCMC if mol == 'dcm' else ACOC, alpha=0.4, rasterized=True, label=f'{mk} (float32 JAX-MD)', zorder=2 if mol == 'dcm' else 1)
         print(mol, 'F f32 MAE,RMSE,max', np.abs(Fc - Fj).mean(), np.sqrt(((Fc - Fj) ** 2).mean()), np.abs(Fc - Fj).max())
         if mol == 'dcm': mm = (np.abs(Fc - Fj).mean(), np.sqrt(((Fc - Fj) ** 2).mean()), np.abs(Fc - Fj).max())
         else: ma = (np.abs(Fc - Fj).mean(), np.sqrt(((Fc - Fj) ** 2).mean()), np.abs(Fc - Fj).max())
@@ -403,20 +406,20 @@ def fig03():
     rms = {'float64': [2, 1, 3], 'float32, fd': [1354, 824, 205], 'float32, fd64': [2, 2, 2]}
     mx = {'float64': [4, 2, 5], 'float32, fd': [2096, 1255, 356], 'float32, fd64': [3, 3, 5]}
     x = np.arange(3)
-    for j, (k, c) in enumerate((('float64', ML), ('float32, fd', MM), ('float32, fd64', HY))):
+    for j, (k, c) in enumerate((('float64', ROLE['jaxmd_f64']), ('float32, fd', ROLE['jaxmd']), ('float32, fd64', ROLE['jaxmd_fd64']))):
         ax.bar(x + (j - 1) * 0.26, rms[k], 0.24, color=c, label=k); ax.plot(x + (j - 1) * 0.26, mx[k], 'v', color=K, ms=3, ls='none', label='maximum' if j == 0 else None)
-    ax.set(yscale='log', ylabel=r'JAX-MD $-$ CHARMM $|\Delta P_\mathrm{conf}|$ RMS (atm)'); ax.set_xticks(x, sysn, fontsize=6)
+    ax.set(yscale='log', ylabel='JAX-MD $-$ CHARMM\n' + r'$|\Delta P_\mathrm{conf}|$ RMS (atm)'); ax.set_xticks(x, sysn, fontsize=6)
     ax.set_ylim(0.5, 3e4); ax.legend(frameon=False, fontsize=5.8, loc='upper center', ncol=2); L(ax, 'b'); ax.set_title('31 identical frames (SI table values)', fontsize=6.5, loc='left')
     # (c) NVE
     ax = axs[1, 0]
     th = np.load(AN + 'acodcm_store/thermo/dcm_nve_long.npz'); t = th['t_ps']; E = th['Etot']; N = 308
-    m = t > 10; ax.plot(t[m], (E[m] - E[m][0]) / N, color=MM, lw=0.6, label='PyCHARMM (1 ns production NVE)')
+    m = t > 10; ax.plot(t[m], (E[m] - E[m][0]) / N, color=ROLE['charmm'], lw=0.6, label='PyCHARMM (1 ns production NVE)')
     ax.set(xscale='log', xlabel='t (ps)', ylabel=r'$\Delta E_\mathrm{tot}$ per molecule ' + KC); ax.legend(frameon=False, loc='upper left', fontsize=5.8)
     note(ax, 'DCM, 0.5 fs; PyCHARMM only (JAX-MD NVE with the\ncorrected time step: replicas in preparation)', 'br', color='0.35'); L(ax, 'c')
     # (d) speed
     ax = axs[1, 1]
     sp = {'DCM': [1.62, 1.54, 1.15], 'Acetone': [0.63, 0.46, 0.40]}; names = ['PyCHARMM\nNVE', 'JAX-MD\nfloat32 NVT', 'JAX-MD\nfloat64 NVE']
-    cols = [MM, ML, SKY]
+    cols = [ROLE['charmm'], ROLE['jaxmd'], ROLE['jaxmd_f64']]
     for i, (mol, v) in enumerate(sp.items()):
         for j, val in enumerate(v):
             ax.bar(i * 4 + j, val, 0.8, color=cols[j], label=names[j].replace('\n', ' ') if i == 0 else None); ax.text(i * 4 + j, val + 0.03, f'{val:.2f}', ha='center', fontsize=5.8)

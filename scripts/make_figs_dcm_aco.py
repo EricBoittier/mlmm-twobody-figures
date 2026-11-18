@@ -9,10 +9,11 @@ import sys,csv,os,glob
 import numpy as np, matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt, matplotlib.image as mpimg
 from matplotlib.gridspec import GridSpec
-from figstyle import apply_plot_style, find_overlapping_text
+from figstyle import apply_plot_style, find_overlapping_text, ROLE, apply_palette
 apply_plot_style("nature")
+apply_palette()
 plt.rcParams.update({'font.size':6.5,'axes.labelsize':7,'xtick.labelsize':6,'ytick.labelsize':6,'legend.fontsize':6.5,'lines.linewidth':0.8,'axes.linewidth':0.6,'pdf.fonttype':42})
-ML,MM,LAM,K="#0072B2","#D55E00","#56B4E9","#000000"; GRN="#009E73"
+ML,MM,LAM,K=ROLE['mlmm'],ROLE['cgenff'],ROLE['lam'],ROLE['ref']
 FD=DATA+'figdata/dcm_aco/'; OUT=OUTD
 def load(f): return list(csv.DictReader(l for l in open(FD+f) if not l.startswith('#')))
 def col(R,k,sel=None): return np.array([float(r[k]) if r[k]!='' else np.nan for r in R if (sel is None or sel(r))])
@@ -49,7 +50,7 @@ def density(ax,f,exp,exp_lab,disc,ylim):
     return dict(ml=(m,se,d(m),means,reps),cg=(mc,sc,d(mc)))
 
 def b2(ax,f,exp_series,exp_lab,exp_val_series):
-    R=load(f); st=[('mlmm',ML,'-','ML/MM'),('mlmm_lam_eps',LAM,'-',r'$\lambda_\epsilon$-scaled'),('cgenff',MM,'--','CGenFF')]
+    R=load(f); st=[('mlmm',ML,'-','ML/MM'),('mlmm_lam_eps',LAM,'-.',r'$\lambda_\epsilon$-scaled'),('cgenff',MM,'--','CGenFF')]
     out={}; ylo,yhi=np.inf,-np.inf
     for s,c,ls,lab in st:
         sel=lambda r,s=s:r['series']==s; T_=col(R,'T_K',sel); y=col(R,'B2_cm3mol',sel); e=col(R,'B2_se',sel); o=np.argsort(T_)

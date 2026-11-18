@@ -11,7 +11,7 @@ import matplotlib; matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 try:
-    from figstyle import apply_plot_style; apply_plot_style('nature')
+    from figstyle import apply_plot_style, ROLE, apply_palette; apply_plot_style('nature'); apply_palette()
 except Exception as e: print('style fallback', e)
 plt.rcParams.update({'font.size': 7, 'axes.labelsize': 7.5, 'xtick.labelsize': 6.5, 'ytick.labelsize': 6.5, 'legend.fontsize': 6.2,
                      'axes.titlesize': 8, 'pdf.fonttype': 42, 'axes.unicode_minus': True})
@@ -20,9 +20,9 @@ INV = json.load(open(W + 'data/inventory.json'))
 # JAX-MD NVE runs were made with commit 13880bf90, which passed dt in ps to jax-md (internal unit 1/98.2 ps): 0.0051 fs per step
 # instead of 0.5 fs, so they cover only 5-102 fs of physical time. They are withdrawn from this figure (dt_bug_audit, 18 Nov 2026).
 INV = [r for r in INV if r['engine'] != 'JAX-MD']
-# fixed order / colours (Okabe-Ito, colour-blind safe).  group key = (engine, precision class)
-GROUPS = [('charmm64', 'CHARMM, float64 (explicit)', '#009E73'),
-          ('charmmdef', 'CHARMM, default env (x64 in-process)', '#D55E00')]
+# fixed order / colours (figstyle.ROLE: CHARMM engine brick + its lighter tint for the default-environment variant).  group key = (engine, precision class)
+GROUPS = [('charmm64', 'CHARMM, float64 (explicit)', ROLE['charmm']),
+          ('charmmdef', 'CHARMM, default env (x64 in-process)', ROLE['charmm_def'])]
 GCOL = {g[0]: g[2] for g in GROUPS}; GLAB = {g[0]: g[1] for g in GROUPS}
 # trajectories duplicated bit-for-bit in the bench series (same seed/start, deterministic JAX): keep the longest only
 DUP = {'jaxmd_bench_f64_r2', 'jaxmd_bench_f64_warm', 'jaxmd_bench1_f64_0.5ps', 'jaxmd_bench1_f64_2.5ps'}
@@ -117,7 +117,7 @@ def fig_liquid(mol):
     axs = [fig.add_subplot(gs[0, 2 * k:2 * k + 2]) for k in range(2)]
     for k, (gk, lab, c) in enumerate(GROUPS):
         ax = axs[k]; rs = draw_overlay(ax, mol, gk, c)
-        ax.set_title(f'({"ab"[k]}) ' + lab.replace(', ', '\n', 1), loc='left', fontsize=6.3, fontweight='bold', color=c)
+        ax.set_title(f'({"ab"[k]}) ' + lab.replace(', ', '\n', 1), loc='left', fontsize=6.3, fontweight='bold', color=ROLE['ink'])
         if k == 0: ax.set_ylabel(r'$[E_{\rm tot}-\langle E_{\rm tot}\rangle]/N$ ($10^{-3}$ kcal mol$^{-1}$)')
     d = fig.add_subplot(gs[1, 0:2]); c = fig.add_subplot(gs[1, 2:4])
     for r in usable(mol, 500):
@@ -127,7 +127,7 @@ def fig_liquid(mol):
         d.plot(tb, yb.mean(1) * 1e3, color=GCOL[r['group']], lw=1.0)
         m = t >= r['tskip_ps']; p = np.polyfit(t[m], y[m], 1)
         d.plot(t[m], np.polyval(p, t[m]) * 1e3, color='k', lw=0.8, ls='--')
-        d.text(0.98, 0.95, rf"slope {r['slope_per_ns']:+.1e} $\pm$ {r['slope_se_per_ns']:.1e} kcal mol$^{{-1}}$ ns$^{{-1}}$ per mol. (MBB SE)",
+        d.text(0.98, 0.95, rf"slope {r['slope_per_ns']:+.1e} $\pm$ {r['slope_se_per_ns']:.1e} kcal mol$^{{-1}}$ ns$^{{-1}}$ per mol. (MBB SE)".replace(' kcal', '\nkcal', 1),
                transform=d.transAxes, ha='right', va='top', fontsize=5.8)
     d.axhline(0, color='0.5', lw=0.4); d.set_xlim(0, 1000); d.set_xlabel('t since NVE start (ps)')
     d.set_ylabel(r'$[E-\langle E\rangle]/N$ ($10^{-3}$ kcal mol$^{-1}$)'); d.set_title('(c) 1 ns CHARMM run: 20 ps bins, mean $\\pm$ 1 SD', loc='left', fontsize=6.5, fontweight='bold')

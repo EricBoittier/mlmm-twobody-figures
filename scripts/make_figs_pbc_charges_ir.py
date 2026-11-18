@@ -16,7 +16,7 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import Circle, Rectangle, Wedge
 from matplotlib.lines import Line2D
 from matplotlib.gridspec import GridSpec, GridSpecFromSubplotSpec
-from figstyle import apply_plot_style, find_overlapping_text
+from figstyle import apply_plot_style, find_overlapping_text, ROLE, apply_palette
 
 ap = argparse.ArgumentParser()
 ap.add_argument('--only', default='fig2,fig4,fig5', help='comma list of fig2,fig4,fig5 (fig2 also writes the NVE-drift panel: owned by another agent)')
@@ -29,12 +29,13 @@ DCMR = DATA + 'analysis/dcmnet_rescore/data/'
 RENDER = DATA + 'renders/aco_dcmnet_sites.png'
 
 apply_plot_style("nature")
+apply_palette()
 plt.rcParams.update({'font.size': 7, 'axes.labelsize': 7.5, 'xtick.labelsize': 7, 'ytick.labelsize': 7,
                      'legend.fontsize': 6.5, 'axes.titlesize': 8, 'lines.linewidth': 1.0, 'axes.unicode_minus': True,
                      'pdf.fonttype': 42})
-ML, MM, REF, HY = "#0072B2", "#D55E00", "#000000", "#009E73"   # method colours only
+ML, MM, REF, HY = ROLE['mlmm'], ROLE['cgenff'], ROLE['ref'], ROLE['hybrid']   # method colours only
 GR = '0.65'
-C_REL, C_FT4 = '#79C7A8', '#00594A'
+Q_FIX, C_REL, Q_FT3, C_FT4 = ROLE['q_fixed'], ROLE['q_released'], ROLE['q_ft3'], ROLE['q_ft4']   # charge models
 
 
 def load(f):
@@ -174,7 +175,7 @@ def fig2():
         b.plot(v, y, 'o', ms=3.2, mfc=ML, mec='none', alpha=0.85)
         im = int(np.argmax(v))
         b.plot(v[im], y[im], 'o', ms=5.5, mfc='none', mec='k', mew=0.6)
-        b.text(v[im] * 1.5, k + 0.33, rf'max ${v[im] / 10 ** np.floor(np.log10(v[im])):.1f}\times10^{{{int(np.floor(np.log10(v[im])))}}}$', fontsize=6.5, ha='right', va='bottom')
+        b.text(min(v[im] * 1.5, 3.8e-5), k + 0.33, rf'max' + '\n' + rf'${v[im] / 10 ** np.floor(np.log10(v[im])):.1f}\times10^{{{int(np.floor(np.log10(v[im])))}}}$', fontsize=6.5, ha='right', va='bottom', linespacing=1.0)
         print(f'  image invariance {liq}: n={len(v)} max={v.max():.3e} min={v.min():.3e}')
     b.set_xscale('log'); b.set_xlim(5e-8, 4e-5); b.set_ylim(-0.5, 1.75)
     b.set_yticks([0, 1]); b.set_yticklabels(['DCM', 'acetone'])
@@ -292,8 +293,8 @@ def fig4():
     base = np.genfromtxt(DCMR + 'esp_rmse_per_conformer.csv', delimiter=',', names=True)
     ft = np.genfromtxt(DCMR + 'esp_rmse_finetuned.csv', delimiter=',', names=True)
     assert np.array_equal(ft['conformer'], base['conformer'])
-    models = [('CGenFF fixed charges', base['rmse_fixed'], MM, '-'), ('DCMnet released, n=3', base['rmse_dcmnet3'], C_REL, '--'),
-              ('DCMnet fine-tuned, n=3', ft['rmse_dcmnet3'], HY, '-'), ('DCMnet fine-tuned, n=4', ft['rmse_dcmnet4'], C_FT4, '-')]
+    models = [('CGenFF fixed charges', base['rmse_fixed'], Q_FIX, '-'), ('DCMnet released, n=3', base['rmse_dcmnet3'], C_REL, '--'),
+              ('DCMnet fine-tuned, n=3', ft['rmse_dcmnet3'], Q_FT3, '-'), ('DCMnet fine-tuned, n=4', ft['rmse_dcmnet4'], C_FT4, '-')]
     edges = np.linspace(0.5, max(m[1].max() for m in models) * 1.02, 46)
     handles, labels = [], []
     for name, v, c, ls_ in models:
@@ -309,7 +310,7 @@ def fig4():
     # coloured direct labels in the empty upper right; a legend covered the peak or the panel below
     for i, lab_ in enumerate(labels):
         b.text(0.98, 0.96 - i * 0.072, lab_, transform=b.transAxes, ha='right', va='top',
-               fontsize=6, color=models[i][2])
+               fontsize=6, color=ROLE['q_released_text'] if models[i][2] == C_REL else models[i][2])
     lab(b, '(b)')
 
     # ---------------- (c) dESP maps in the dimer plane
@@ -325,7 +326,7 @@ def fig4():
     pred = (ij - (shp[0] - 1) / 2) * 0.1
     assert np.abs(pred - Pp[:200]).max() < 0.06, np.abs(pred - Pp[:200]).max()
     lim = float(np.ceil(np.abs(d['dESP_qm_plane']).max() * 10) / 10)
-    cm = plt.get_cmap('RdBu_r').copy(); cm.set_bad('0.88')
+    cm = plt.get_cmap('teal_caramel').copy(); cm.set_bad('0.88')
     ims = None
     summ = [r for r in csv.DictReader(open(ESP + 'desp_summary.csv')) if r['dimer'] == 'aco_min']
     rms_plane = float([r for r in summ if r['grid'] == 'plane'][0]['rms_qm']); rms_surf = float([r for r in summ if r['grid'] == 'surf'][0]['rms_qm'])
@@ -342,7 +343,7 @@ def fig4():
         ax.set_xlim(-5.2, 5.2); ax.set_ylim(-5.2, 5.2); ax.set_aspect('equal'); ax.set_xticks([]); ax.set_yticks([])
         ax.set_title(title, fontsize=6.5, pad=2)
         rms = rms_plane if k == 0 else rms_cg_plane
-        ax.text(0.5, 0.03, (rf'RMS {rms:.2f}' if k == 0 else 'RMS 0 (by construction)'), transform=ax.transAxes, fontsize=6.3, ha='center', va='bottom')
+        ax.text(0.5, 0.03, (rf'RMS {rms:.2f}' if k == 0 else 'RMS 0\n(by construction)'), transform=ax.transAxes, fontsize=6.3, ha='center', va='bottom')
         if k == 0:
             ax.text(-0.02, 1.16, '(c)', transform=ax.transAxes, fontsize=8, fontweight='bold', ha='left', va='bottom')
             ax.plot([-4.8, -2.8], [-4.4, -4.4], '-', color='k', lw=0.8); ax.text(-3.8, -4.25, '2 Å', fontsize=5.5, ha='center', va='bottom')
@@ -355,7 +356,7 @@ def fig4():
     # ---------------- row 2: point-wise analysis (distance dependence, 1/r)
     P = np.load(DCMR + 'esp_points_distance.npz', allow_pickle=False)
     VQ = P['V_qm']
-    keys = [('V_fixed', 'CGenFF fixed', MM, '-'), ('V_released3', 'released n=3', C_REL, '--'), ('V_ft3', 'fine-tuned n=3', HY, '-'), ('V_ft4', 'fine-tuned n=4', C_FT4, '-')]
+    keys = [('V_fixed', 'CGenFF fixed', Q_FIX, '-'), ('V_released3', 'released n=3', C_REL, '--'), ('V_ft3', 'fine-tuned n=3', Q_FT3, '-'), ('V_ft4', 'fine-tuned n=4', C_FT4, '-')]
     gs2 = GridSpec(1, 3, figure=fig, left=0.09, right=0.97, top=0.46, bottom=0.09, wspace=0.48)
     # (d) histogram of signed point errors
     d_ = fig.add_subplot(gs2[0]); ed = np.linspace(-14, 14, 113)
@@ -441,14 +442,16 @@ def fig5():
                 b.errorbar(k + dx, y, er, fmt=mk, color=c, ms=4, capsize=2, lw=0.8)
             else:
                 b.plot(k + dx, y, mk, color=c, ms=4)
-            s = f'{y:+.1f}' + (rf'$\pm${er:.1f}' if er is not None else '')
+            s = f'{y:+.1f}' + (rf'' + '\n' + rf'$\pm${er:.1f}' if er is not None else '')
             s = s.replace('-', '−')
             below = (m == 'ML/MM')
-            b.text(k + dx, y + (-(er or 0) - 1.2 if below else (er or 0) + 1.2), s, fontsize=6, color=c, ha='center', va='top' if below else 'bottom')
+            ha_ = 'left' if (k == 0 and dx < 0) else ('right' if (k == len(est) - 1 and dx > 0) else 'center')   # keep the label inside the axes
+            xt = k + dx + (-0.12 if ha_ == 'left' else (0.12 if ha_ == 'right' else 0))
+            b.text(xt, y + (-(er or 0) - 1.2 if below else (er or 0) + 1.2), s, fontsize=6, color=c, ha=ha_, va='top' if below else 'bottom')
             print(f'  shift {m:7s} {e:22s} {y:+.2f}' + (f' +- {er:.2f}' if er is not None else '  (no SE)'))
     b.axhline(-19.0, color='k', lw=0.8)
     b.axhline(0, color='0.8', lw=0.5, zorder=0)
-    b.set_xlim(-0.5, 3.5); b.set_ylim(-26, 12); b.set_yticks([-20, -10, 0, 10])
+    b.set_xlim(-0.5, 3.5); b.set_ylim(-30, 12); b.set_yticks([-20, -10, 0, 10])
     b.set_xticks(range(4)); b.set_xticklabels(['peak', 'centroid', 'C=O bond\ncoordinate', 'learned\ndipole$^\\dagger$\n(peak)'], fontsize=6.5)
     b.set_ylabel(r'gas$\to$liquid shift $\Delta\tilde\nu$ (cm$^{-1}$)')
     lab(b, '(b)')

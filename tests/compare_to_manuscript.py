@@ -1,6 +1,7 @@
 #!/usr/bin/env python
 """Optional fidelity check (needs Ghostscript and a checkout of the manuscript repo): rasterise out/*.pdf and the manuscript's
-figures/{main,si}/*.pdf at 80 dpi and report the fraction of pixels that differ.  Usage: python tests/compare_to_manuscript.py <manuscript_repo>"""
+figures/{main,si}/*.pdf at 80 dpi and report the fraction of pixels that differ.
+NOTE (palette pass, 18 Nov 2026): the manuscript PDFs were regenerated with the autumn-caramel palette (figstyle.ROLE) at the same time as out/, so this check now compares the NEW renders (expected 0 differing figures); the pre-palette references are no longer in the repository.  Usage: python tests/compare_to_manuscript.py <manuscript_repo>"""
 import glob, os, subprocess, sys, tempfile
 import numpy as np
 from PIL import Image

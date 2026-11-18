@@ -14,12 +14,14 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.gridspec import GridSpec
 from matplotlib.patches import FancyArrowPatch, Circle, Rectangle
-from figstyle import apply_plot_style, find_overlapping_text
+from figstyle import apply_plot_style, find_overlapping_text, ROLE, apply_palette
 apply_plot_style("nature")
+apply_palette()
 plt.rcParams.update({'pdf.fonttype': 42, 'font.size': 7, 'axes.labelsize': 7, 'xtick.labelsize': 6.5,
                      'ytick.labelsize': 6.5, 'legend.fontsize': 6.5, 'legend.frameon': False})
-ML, MM, K, DEN = "#0072B2", "#D55E00", "#000000", "#56B4E9"
-EL, VW = "#E69F00", "#009E73"
+ML, MM, K, DEN = ROLE['mlmm'], ROLE['cgenff'], ROLE['ref'], ROLE['dens']
+EL, VW = ROLE['stage_elec'], ROLE['stage_vdw']
+LAM = ROLE['lam']   # lambda_eps-scaled (tuned) ML/MM
 FD = DATA + 'figdata/mwo_kow_lj/'; OUT = OUTD
 KT = 1.337  # 2.303RT kcal/mol at 292.15 K
 KJ2KCAL = 1 / 4.184
@@ -123,7 +125,7 @@ def fig6():
         t += f'; {ncr} crashed' if ncr else ''
         lines[k].set_label(f'{short}: {t}'.replace('ML/MM original','ML/MM orig.').replace('ML/MM guard','ML/MM guard').replace('; ',', '))
     ax.plot([], [], 'x', color='0.3', ms=3.5, mew=0.9, label='run ended early')
-    ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.2), ncol=1, handlelength=1.6, fontsize=5.6, bbox_transform=ax.transAxes, borderaxespad=0)
+    ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.27), ncol=1, handlelength=1.6, fontsize=5.6, bbox_transform=ax.transAxes, borderaxespad=0)
     # ---- (d) scheme
     ax = fig.add_subplot(g[1, 0]); letter(ax, 'd')
     rend = sorted(glob.glob(DATA + 'renders/*octanol*inset*.png')) or sorted(glob.glob(DATA + 'renders/*octanol*.png'))
@@ -140,8 +142,8 @@ def fig6():
             ax.text(x0 + L / 2, y0 - h * 0.015, '5 Å', ha='center', va='bottom', fontsize=6.5)
     else:
         ax.set_aspect('equal'); ax.axis('off'); ax.set_xlim(-8.4, 16.5); ax.set_ylim(-9.2, 8.4)
-        ax.add_patch(Circle((0, 0), 8.0, fc='#EDEDED', ec='k', lw=0.6))
-        ax.add_patch(Circle((0, 0), 6.0, fc='#CFE6F5', ec='k', lw=0.6))
+        ax.add_patch(Circle((0, 0), 8.0, fc=ROLE['panel_fill2'], ec='k', lw=0.6))
+        ax.add_patch(Circle((0, 0), 6.0, fc=ROLE['snapshot_ml'], ec='k', lw=0.6))
         ax.add_patch(Circle((0, 0), 4.5, fc=ML, ec='k', lw=0.6, alpha=0.9))
         ax.add_patch(Circle((0, 0), 0.6, fc='w', ec='k', lw=0.5))
         for (rx, ry, ty, t) in ((3.2, 3.2, 5.2, 'ML  (< 4.5 \u00c5)'), (4.24, 4.24, 1.2, 'switched\n(4.5\u20136 \u00c5)'),
@@ -177,7 +179,7 @@ def fig6():
     M = np.full((32, 32), np.nan)
     for r in load('mwo_f_overlap_water_fwd.csv'):
         if r['overlap'] != '': M[int(r['state_i']), int(r['state_j'])] = float(r['overlap'])
-    cm = plt.get_cmap('Blues').copy(); cm.set_bad('#F2F2F2')
+    cm = plt.get_cmap('caramel').copy(); cm.set_bad(ROLE['panel_fill'])
     im = ax.imshow(M, cmap=cm, vmin=0, vmax=0.5, origin='upper', interpolation='nearest')
     adj = np.array([M[k, k + 1] for k in range(31)]); km = int(np.nanargmin(adj))
     ax.add_patch(Rectangle((-0.5, -0.5), 6, 6, fill=False, ec=ML if False else K, lw=0.8))
@@ -271,7 +273,7 @@ def fig7():
     o = np.argsort(T)
     ax.plot(T[o], tg[o], '-', color=K, lw=1.0, label='target')
     ax.plot(T[o], st[o], 'o--', color=ML, mfc='w', ms=3.5, lw=0.9, label=r'stock ($\lambda_\epsilon$ = 1)')
-    ax.plot(T[o], ft[o], 's-', color=ML, ms=3, lw=0.9, label=r'fit ($\lambda_\epsilon$ = 1.151)')
+    ax.plot(T[o], ft[o], 's-.', color=LAM, ms=3, lw=0.9, label=r'fit ($\lambda_\epsilon$ = 1.151)')
     ax.set_xlabel('T (K)'); ax.set_ylabel(r'$\Delta H_\mathrm{vap}$ (kcal mol$^{-1}$)')
     ax.text(0.03, 0.04, 'RMSE vs target\nstock 0.41 kcal mol$^{-1}$\nfit 0.012 kcal mol$^{-1}$\n'
             'fit at as-simulated volume', transform=ax.transAxes, ha='left', va='bottom', fontsize=6)
@@ -283,13 +285,13 @@ def fig7():
     for mol, mk, lab in (('dcm', 'o', 'DCM'), ('aco', 's', 'acetone')):
         rows = [r for r in E if r['molecule'] == mol and r['lambda_eps'] != '']
         lam = [float(r['lambda_eps']) for r in rows]; b2 = [float(r['B2_300K_cm3mol']) for r in rows]; se = [float(r['se']) for r in rows]
-        ax.errorbar(lam, b2, se, fmt=mk, color=ML, ms=4, mfc='w', lw=0.8, capsize=1.5)
-        ax.plot(lam[0], b2[0], mk, color=ML, ms=4, mfc='w'); ax.plot(lam[1], b2[1], mk, color=ML, ms=4)
-        ax.annotate('', xy=(lam[1], b2[1]), xytext=(lam[0], b2[0]), arrowprops=dict(arrowstyle='-|>', color=ML, lw=0.9,
+        ax.errorbar(lam, b2, se, fmt='none', ecolor=ROLE['ink2'], lw=0.8, capsize=1.5)
+        ax.plot(lam[0], b2[0], mk, color=ML, ms=4, mfc='w'); ax.plot(lam[1], b2[1], mk, color=LAM, ms=4)
+        ax.annotate('', xy=(lam[1], b2[1]), xytext=(lam[0], b2[0]), arrowprops=dict(arrowstyle='-|>', color=ROLE['ink2'], lw=0.9,
                     shrinkA=3, shrinkB=3))
         d = b2[1] - b2[0]
         ax.text((lam[0] + lam[1]) / 2, (b2[0] + b2[1]) / 2 + (30 if mol == 'dcm' else 90), f'{lab}: {b2[0]:.0f} $\\to$ {b2[1]:.0f}\n({d:+.0f} cm$^3$ mol$^{{-1}}$)',
-                ha='center', va='bottom', fontsize=6, color=ML)
+                ha='center', va='bottom', fontsize=6, color=ROLE['ink'])
         for r in E:
             if r['molecule'] == mol and r['label'].startswith('experiment'):
                 ls = '-' if 'NH1970' in r['label'] else ':'
@@ -299,7 +301,7 @@ def fig7():
     ax.set_xlim(0.75, 1.42); ax.set_ylim(-2150, -300)
     ax.set_xlabel(r'$\lambda_\epsilon$ (LJ well-depth scale)'); ax.set_ylabel(r'$B_2$(300 K) (cm$^3$ mol$^{-1}$)')
     ax.plot([], [], 'o', color=ML, mfc='w', ms=4, label='stock ($\\lambda_\\epsilon$ = 1)')
-    ax.plot([], [], 'o', color=ML, ms=4, label='tuned')
+    ax.plot([], [], 'o', color=LAM, ms=4, label='tuned')
     ax.plot([], [], '-', color=K, lw=0.8, label='experiment (NH1970)')
     ax.plot([], [], ':', color=K, lw=0.8, label='acetone EOS (LS2006)')
     ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.22), ncol=2, columnspacing=1.0, handletextpad=0.3)

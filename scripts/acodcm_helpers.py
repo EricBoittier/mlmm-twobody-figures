@@ -8,7 +8,8 @@ import matplotlib.pyplot as plt
 # NOTE: the original analysis module (analyze.py) set these global rcParams at import time, and the SI figure script imports it in
 # figure S06; every SI figure drawn after S06 in the same process (S10, S11, ...) therefore carries this styling in the manuscript
 # PDFs. The side effect is reproduced here on purpose so that the reproduced PDFs match the published ones.
-INK, INK2, GRID = "#15191d", "#5b646c", "#e3e7ea"
+from figstyle import ROLE
+INK, INK2, GRID = ROLE["ink"], ROLE["ink2"], ROLE["grid"]
 plt.rcParams.update({
     "font.family": "DejaVu Sans", "font.size": 9.5, "axes.edgecolor": INK2, "axes.labelcolor": INK, "xtick.color": INK2,
     "ytick.color": INK2, "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.8, "axes.spines.top": False,
