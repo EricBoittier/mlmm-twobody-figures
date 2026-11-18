@@ -15,5 +15,5 @@ for d in $A/cgenff/runs/*/; do b=$(basename $d); m=${b%%_s*}; s=${b##*_s}; mkdir
 python3 $A/scripts/analyse_pm1.py
 # (5) K_ow frames 5-9 from sciCORE into the local chain tree, then the multiframe analysis (frames 0-9)
 CH=~/metatomic-runs/training/octanol/freeenergy/mlmm_chain/ft3sol_100
-rsync -a scicore:octanol_runs/pcs_kow_frames59/runs/ft3sol_100/ $CH/ --exclude='_views'
+rsync -a --include='*_f00[5-9]/' --include='*_f00[5-9]/**' --exclude='*' --exclude='*.dcd' scicore:octanol_runs/pcs_kow_frames59/runs/ft3sol_100/ $CH/
 echo "K_ow: now run  cd ~/metatomic-runs/training/octanol/freeenergy && python3 analyse_kow_multiframe.py --frames 0-9   (see script header; then re-export figdata/mwo_kow_lj/kowlj_ab_chains_*.csv for the reproducer)"

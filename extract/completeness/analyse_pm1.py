@@ -40,7 +40,7 @@ def read_jax_replica(rdir, mol, N):
             pos = f["positions"][::10].astype(np.float32); Z = np.asarray(f.attrs["atomic_numbers"])
         tt = t + off if (len(t_all) and t[0] <= off) else t     # segments restart their clock at 0.1 ps
         if len(t_all): joins.append((float(t_all[-1][-1]), float(tt[0]), float(rho_all[-1][-1]), float(rho[0])))
-        t_all.append(tt); rho_all.append(rho); ep_all.append(ep); pos_frames.append((pos, rho[::10]))
+        t_all.append(tt); rho_all.append(rho); ep_all.append(ep); pos_frames.append((pos, rho[::10], tt[::10]))
         off = float(tt[-1])
         for ln in open(os.path.join(s, "run.log"), errors="ignore"):   # table rows are printed once per ps: t steps Epot Etot T L V rho Ptgt Pmeas Ewall ns/day
             q = ln.split()
@@ -94,8 +94,8 @@ def replica_stats(r, mol, N, engine):
         out[key] = (float(yy.mean()), iat_se(yy, dt)[0], len(yy))
     if engine == "jax":
         t, yy = window(r["t"], r["epot_eV"] * 23.0605 / N, T_MIN); out["epot_kcal_per_mol"] = (float(yy.mean()), iat_se(yy, dt)[0], len(yy))
-        if len(r["p"]) > 20:
-            pp = r["p"][int(T_MIN):] if len(r["p"]) > T_MIN else r["p"]; out["P_atm"] = (float(pp.mean()), iat_se(pp, 1.0)[0], len(pp))
+        if len(r["p"]) > T_MIN + 20:   # one table row per ps: skip P until the t >= 100 ps window has data (no start-up spikes)
+            pp = r["p"][int(T_MIN):]; out["P_atm"] = (float(pp.mean()), iat_se(pp, 1.0)[0], len(pp))
     else:
         t, yy = window(r["t"], r["epot_kcal"] / N, r["t"][0] + 100.0); out["epot_kcal_per_mol"] = (float(yy.mean()), iat_se(yy, dt)[0], len(yy))
         t, yy = window(r["t"], r["p"], r["t"][0] + 100.0); out["P_atm"] = (float(yy.mean()), iat_se(yy, dt)[0], len(yy))
@@ -126,7 +126,7 @@ def main():
                     reps.append(replica_stats(r, mol, N, engine))
                     for i, (t, y) in enumerate(zip(r["t"], r["rho"])): series.append((mol, N, engine, os.path.basename(d), float(t), float(y)))
                     if engine == "jax":
-                        pf = [(p, rh) for p, rh in r["pos"]][len(r["pos"]) // 5:]  # drop the first fifth of segments (relaxation) from the RDF
+                        pf = [(p[tt >= T_MIN], rh[tt >= T_MIN]) for p, rh, tt in r["pos"]]    # RDF window t >= T_MIN (same as the other observables)
                         rdfs.append(rdf_first_max(pf, None, r["Z"], mol, N))
                     for j in r.get("joins", []): print(os.path.basename(d), "segment join t %.1f->%.1f rho %.4f->%.4f" % j)
                 if not reps: continue

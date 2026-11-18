@@ -6,7 +6,7 @@
 set -u
 A=~/metatomic-runs/analysis/main_figs_completeness_2026-11-18; F=~/metatomic-runs/training/octanol/freeenergy; CH=$F/mlmm_chain/ft3sol_100
 RD=$A/results/repro_data
-rsync -a scicore:octanol_runs/pcs_kow_frames59/runs/ft3sol_100/ $CH/ --exclude='_views' --exclude='*.dcd'
+rsync -a --include='*_f00[5-9]/' --include='*_f00[5-9]/**' --exclude='*' --exclude='*.dcd' scicore:octanol_runs/pcs_kow_frames59/runs/ft3sol_100/ $CH/ --exclude='*.dcd'
 (cd $F && python3 analyse_kow_multiframe.py --frames 0-9)
 mkdir -p $RD/training/octanol/freeenergy/mlmm_chain/ft3sol_100 $RD/figdata/mwo_kow_lj
 cp $CH/kow_results_multiframe.json $RD/training/octanol/freeenergy/mlmm_chain/ft3sol_100/
