@@ -13,7 +13,7 @@ JX = ~/mmml/.venv/lib/python3.13/site-packages/jax_md. ~/karml-test/karml was NO
    same JAX energy (strain_virial.py) via the patched `mlpot_set_virial` hook. Hence CHARMM+MLpot and JAX-MD use the same definition for the ML + tail energy. [V]
 3. The Ewald-tail "+104 atm (centroid strain) vs +55 atm (atomic strain)" is an estimator difference on a frozen frame (section 3.2), not an engine bug. The
    engines use the atomic number (+55). README confirms: acetone_ewald_npt/README.md "Validation done", check_tail_vs_ref.json frames 60/70: 104.17 vs 54.80 and 152.19 vs 111.26 atm [V].
-4. NOT confirmed from the task brief: (a) ~/metatomic-runs/analysis/acetone_ewald_npt/call1_reference.json does not exist (dir holds README.md, check_tail_vs_ref.json,
+4. NOT confirmed from the task brief: (a) analysis/acetone_ewald_npt/call1_reference.json does not exist (dir holds README.md, check_tail_vs_ref.json,
    ewald_tail.py, run_variant.sh, submit_production.sh, empty runs/); (b) "-1910.56" appears in no json/log/md/py/sh I could grep; (c) the code has NO automatic comparison
    with a CPU reference: it only prints the correction trace and dP at call 1 and every 1000th call (P/mlpot/hybrid_mlpot.py l.1176-1183). submit_production.sh l.2 says
    production waits for "the call-1 virial checks". So the paper's "every NpT start was checked" is an external procedure whose artefact I could not find [?].

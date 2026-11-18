@@ -12,7 +12,7 @@ from jax.scipy.special import erfc
 K = 332.0637; ATM = 68568.4
 ALPHA, KMAX = 0.25, 11            # same Ewald parameters as trunc_v2 / check_tail_vs_ref
 ON, WIDTH, MLW, RMIN = 6.0, 4.5, 1.5, 4.05   # production: mm_switch_on, mm_switch_width, ml_switch_width, mm_r_min
-PRM = "/mmhome/boittier/home/mmml-perf/mmml/data/charmm/par_all36_cgenff.prm"
+PRM = os.path.join(os.environ.get("MMML_PERF", "."), "mmml/data/charmm/par_all36_cgenff.prm")  # cluster-only: needs a mmml checkout
 
 def sharp(r, x0, x1, gamma):      # == calculator_utils._sharpstep
     s = jnp.clip((r - x0) / (x1 - x0), 0, 1) ** gamma
@@ -35,7 +35,7 @@ def read_lj(types):
     return d
 
 def load(mol, f):
-    d = np.load(f"/mmhome/boittier/home/metatomic-runs/analysis/acodcm_store/traj/{mol}_npt_36A.npz")
+    d = np.load(os.path.join(os.environ.get("TRAJ_STORE", "."), f"{mol}_npt_36A.npz"))
     resid = d["resid"]; nm = len(np.unique(resid)); na = len(resid) // nm
     names = d["names"][:na]; c0 = list(names).index("C1" if mol == "aco" else "C")   # central heavy atom
     L = float(d["box"][f][0]); X = d["pos"][f].astype(float).reshape(nm, na, 3)
@@ -92,7 +92,7 @@ def pair_index(X, L, rmax):
 
 def main():
     mol = sys.argv[1]; n = int(sys.argv[2]) if len(sys.argv) > 2 else 20
-    nfr = np.load(f"/mmhome/boittier/home/metatomic-runs/analysis/acodcm_store/traj/{mol}_npt_36A.npz")["box"].shape[0]
+    nfr = np.load(os.path.join(os.environ.get("TRAJ_STORE", "."), f"{mol}_npt_36A.npz"))["box"].shape[0]
     frames = [int(x) for x in sys.argv[3:]] or (list(range(4, 81, 4)) if mol == "aco" else [int(x) for x in np.linspace(20, nfr - 1, n)])
     out = []
     for f in frames:
