@@ -72,6 +72,28 @@ def b2(ax,f,exp_series,exp_lab,exp_val_series):
     ax.set_xlabel('T (K)'); ax.set_ylabel(r'$B_2$ (cm$^3$ mol$^{-1}$)'); grid(ax)
     return vals,ex
 
+EXPT=DATA+'expt_rdf/'
+def load_ref(fn):
+    """Optional reference (RMC/EPSR-derived, digitised) partial RDF from data/expt_rdf/<fn>; None if absent.
+    Format: '#' header lines (source/DOI/method; optional '# label: ...'), then 'r_A,g'. See data/expt_rdf/README.md."""
+    p=EXPT+fn
+    if not os.path.isfile(p): return None
+    meta=[l[1:].strip() for l in open(p) if l.startswith('#')]
+    R=list(csv.DictReader(l for l in open(p) if not l.startswith('#') and l.strip()))
+    r=np.array([float(x['r_A']) for x in R]); g=np.array([float(x['g']) for x in R])
+    assert len(r)>3 and np.all(np.diff(r)>0) and g.min()>=0, p+': r must increase strictly and g>=0'
+    lab=[m.split(':',1)[1].strip() for m in meta if m.lower().startswith('label:')]
+    return r,g,(lab[0] if lab else None)
+REF_LAB={'dcm':'RMC (neutron+X-ray), Ref.','aco':'Ref. (neutron diffraction + model), Ref.'}
+def draw_ref(b,kind,fn,o,lo,hi,info,key):
+    ref=load_ref(fn)
+    if ref is None: return None
+    r,g,lab=ref; lab=lab or REF_LAB[kind]
+    b.plot(r,g+o,color=K,ls=(0,(1.5,1.5)),lw=0.9,zorder=5,label=lab if not info.get('ref_drawn') else None); info['ref_drawn']=True
+    p=first_peak(r,g,lo,hi); b.plot([p[0]],[p[1]+o],'v',color=K,ms=2.5,mew=0,zorder=6)
+    info.setdefault('ref_pk',{})[key]=p
+    return p
+
 def first_peak(r,g,lo,hi):
     m=(r>=lo)&(r<=hi); i=np.argmax(g[m]); return r[m][i],g[m][i]
 
@@ -117,11 +139,13 @@ def fig(kind):
                 p=first_peak(r,y,lo,hi); pk[(k,nm)]=p; b.plot(*[p[0]],p[1]+o,'v',color=cl,ms=2.5,mew=0)
             b.axhline(1+o,color='0.7',lw=0.4)
             info.setdefault('pk',{})[k]=(pk[(k,'ML/MM')],pk[(k,'CGenFF')])
+            draw_ref(b,'dcm',{'g_CC':'dcm_cc.csv','g_ClCl':'dcm_clcl.csv','g_HCl':'dcm_hcl.csv'}[k],o,*((3.0,6.0) if k=='g_CC' else ((3.0,5.0) if k=='g_ClCl' else (2.2,3.6))),info,k)
         b.set_xlim(2,12); b.set_ylim(-0.1,7.6); b.set_xlabel('r (Å)'); b.set_ylabel('g(r) + offset'); grid(b)
         for k,o in off.items():
             (rm,gm),(rc,gc)=info['pk'][k]
             # in the gap to the right of the plateau, not across the peak
-            b.text(12.2, o+1.0, f"{lab[k]}\nML/MM {rm:.2f} Å, {gm:.2f}\nCGenFF {rc:.2f} Å, {gc:.2f}",
+            rp=info.get('ref_pk',{}).get(k); rl=f"\nRMC Ref. {rp[0]:.2f} Å, {rp[1]:.2f}" if rp else ''
+            b.text(12.2, o+1.0, f"{lab[k]}\nML/MM {rm:.2f} Å, {gm:.2f}\nCGenFF {rc:.2f} Å, {gc:.2f}"+rl,
                    fontsize=6, ha='left', va='center', clip_on=False, linespacing=1.1, color='0.1')
         info['b2']=b2(c,'dcm_c_B2.csv','exp_NagahamaHirata1970_corr','experiment',None)
         rr=render_panel(d,'*dcm*box*.png')
@@ -136,11 +160,13 @@ def fig(kind):
                 b.plot([p[0]],[p[1]+o],'v',color=cl,ms=2.5,mew=0)
             b.axhline(1+o,color='0.7',lw=0.4)
             pm=info['pk'][(k,'ML/MM')]; pc=info['pk'][(k,'CGenFF')]
+            draw_ref(b,'aco',{'C(O)-C(O)':'aco_cc.csv','O-H(methyl)':'aco_oh.csv'}[k],o,lo,hi,info,k)
         print('aco rdf peaks',info['pk'])
         b.set_xlabel('r (Å)'); b.set_ylabel('g(r) + offset'); b.set_xlim(1.5,12); b.set_ylim(-0.1,5.2); grid(b)
         for k,nm,o,lo,hi in (('C(O)-C(O)','C(O)--C(O)',0.0,3.0,6.0),('O-H(methyl)','O--H(methyl)',2.4,1.8,3.6)):
             pm=info['pk'][(k,'ML/MM')]; pc=info['pk'][(k,'CGenFF')]
-            b.text(12.2, o+1.0, f"{nm}\nML/MM {pm[0]:.2f} Å, {pm[1]:.2f}\nCGenFF {pc[0]:.2f} Å, {pc[1]:.2f}",
+            rp=info.get('ref_pk',{}).get(k); rl=f"\nRef. {rp[0]:.2f} Å, {rp[1]:.2f}" if rp else ''
+            b.text(12.2, o+1.0, f"{nm}\nML/MM {pm[0]:.2f} Å, {pm[1]:.2f}\nCGenFF {pc[0]:.2f} Å, {pc[1]:.2f}"+rl,
                    fontsize=6, ha='left', va='center', clip_on=False, linespacing=1.1, color='0.1')
         info['b2']=b2(c,'aco_c_B2.csv','exp_LemmonSpan2006_EOS','experiment',None)
         rr=render_panel(d,'*aco*box*.png')
