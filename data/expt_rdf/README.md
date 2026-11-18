@@ -12,9 +12,9 @@ the neutron and X-ray structure factors. Call them "RMC (neutron+X-ray) referenc
 
 | file | curve | source |
 |---|---|---|
-| `dcm_cc.csv`   | intermolecular C-C   | Pothoczki, Kohara, Pusztai, J. Mol. Liq. 153, 112 (2010), doi:10.1016/j.molliq.2010.01.011; CH2Cl2 (not CD2Cl2/CH2Br2); Fig. 1 or Fig. 4, whichever shows the CH2Cl2 prdf (see manuscript notes) |
-| `dcm_clcl.csv` | intermolecular Cl-Cl | same paper, same figure |
-| `dcm_hcl.csv`  | intermolecular H-Cl  | same paper, same figure (H sites around Cl) |
+| `dcm_cc.csv`   | intermolecular C-C   | Pothoczki, Kohara, Pusztai, J. Mol. Liq. 153, 112 (2010), doi:10.1016/j.molliq.2010.01.011; CH2Cl2. Fig. 4(a). Fig. 1 is F(Q), not the partials. |
+| `dcm_clcl.csv` | intermolecular Cl-Cl | same paper, Fig. 4(f) |
+| `dcm_hcl.csv`  | intermolecular H-Cl  | same paper, Fig. 4(d) (H sites around Cl) |
 | `aco_cc.csv`   | intermolecular C(O)-C(O) (carbonyl C - carbonyl C) | acetone reference, to be decided (candidate: McLain, Soper, Luzar, J. Chem. Phys. 124, 074502 (2006), doi:10.1063/1.2170077, neutron + EPSR) |
 | `aco_oh.csv`   | intermolecular O-H(methyl) (H sites around the carbonyl O) | same |
 
@@ -24,7 +24,7 @@ including the intramolecular peak, digitise only r above the intramolecular rang
 ## Exact CSV format
 
 ```
-# source: Pothoczki, Kohara, Pusztai, J. Mol. Liq. 153, 112 (2010), Fig. 1, CH2Cl2 C-C
+# source: Pothoczki, Kohara, Pusztai, J. Mol. Liq. 153, 112 (2010), Fig. 4(a), CH2Cl2 C-C
 # doi: 10.1016/j.molliq.2010.01.011
 # method: RMC/NX fit to neutron + X-ray structure factors; digitised by <name>, <date>, tool <tool>
 # label: RMC (neutron+X-ray), Ref.        <- optional; overrides the default legend text
@@ -36,7 +36,7 @@ r_A,g
 
 - Header: one or more lines starting with `#` (source, DOI, method; mandatory in content, free in wording). Then exactly `r_A,g`.
 - `r_A` in Angstrom, strictly increasing, within [0, 15]; `g` dimensionless, >= 0. Comma separated, no spaces, `.` decimal.
-- Cover at least 2-12 A (the plotted window); the curve may start where the digitised axis starts (do not pad with zeros).
+- The figure script plots 2–12 Å. Do not pad with zeros to fill that window. C–C in Fig. 4 runs to 12 Å and the intermolecular curve starts near 3.3 Å (below the closest approach g = 0). H–Cl and Cl–Cl axes end at 8 Å, so those files end there.
 
 ## Digitisation guide
 
