@@ -456,7 +456,7 @@ def fig5():
     legend_below(b, h, ['ML/MM', 'CGenFF', 'experiment (−19.0)'], ncol=3, dy=-0.30)
     fig.text(0.01, 0.01,
              'Estimators: peak = maximum of the IR band; centroid = intensity-weighted band centroid; C=O bond coordinate = peak of the C=O length power spectrum;\n'
-             'learned dipole = peak of the IR band from a learned dipole model. Error bars: bootstrap SE (none for the ML/MM bond coordinate).\n'
+             'learned dipole = peak of the IR band from a learned dipole model. Error bars: bootstrap SE.\n'
              '† Different dipole models: E3x one-body dipole for ML/MM, MP2-clean E3x one-body dipole for CGenFF. (a), (b) other estimators use fixed CGenFF-charge dipoles.',
              fontsize=5.8, ha='left', va='bottom', color='0.2', linespacing=1.35)
     finish(fig, 'fig07_ir', None)

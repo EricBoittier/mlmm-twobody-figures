@@ -187,7 +187,7 @@ def figS05():
         ax.plot(i, tr, marker='o' if r['molecule'] == 'DCM' else 's', ms=3.8, mfc=MM if bad else 'none', mec=MM if bad else ML, zorder=3, ls='none')
     ax.plot([], [], 'o', mec=ML, mfc='none', label='DCM (open) / acetone (square), within $\\pm$1 kcal/mol')
     ax.plot([], [], 'o', color=MM, label='biased first callback (excluded)')
-    ax.plot([], [], color=K, lw=0.9, label='CPU / clean reference for that start state')
+    ax.plot([], [], color=K, lw=0.9, label='value logged by accepted runs from that start')
     ax.set(xlabel='NpT / NVT start index', ylabel='first-callback strain-virial trace ' + KC)
     ax.set_ylim(-4500, -300); ax.legend(frameon=False, loc='upper left', fontsize=5.6)
     nb = sum(abs(r['call1_trace'] - clean(r)) > 1 for r in rows)
