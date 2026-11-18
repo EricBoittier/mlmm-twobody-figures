@@ -43,7 +43,7 @@ def save(fig, n):
 # =====================================================================  FIG 6
 def fig6():
     fig = plt.figure(figsize=(7, 5.9))
-    g = GridSpec(2, 3, figure=fig, left=0.085, right=0.925, top=0.9, bottom=0.07, hspace=0.78, wspace=0.62)
+    g = GridSpec(2, 3, figure=fig, left=0.085, right=0.925, top=0.86, bottom=0.07, hspace=0.78, wspace=0.62)
     # ---- (a) schedule
     ax = fig.add_subplot(g[0, 0]); letter(ax, 'a')
     S = load('mwo_a_schedule_v2.csv')
@@ -55,9 +55,9 @@ def fig6():
         ax.plot(i, y, color=c, lw=lw, marker=mk, ms=ms, label=lab, solid_capstyle='butt')
     ax.set_xlabel('state index'); ax.set_ylabel(r'coupling parameter $\lambda$')
     ax.set_xlim(-1, 32); ax.set_ylim(-0.1, 1.12); ax.set_xticks([0, 5, 9, 15, 20, 25, 31])
-    stg = [('S1: 6', -0.4, 5.4, 1.0), ('S2 elec: 4', 5.6, 9.4, 1.0), ('S2 vdW: 22', 9.6, 31.4, 1.0)]
-    for k, (lab, x0, x1, _) in enumerate(stg):
-        yb = 1.04 + (0.10 if k == 1 else 0)
+    # the middle bracket is only four states wide; its label sits on a second row so it does not run into the neighbours
+    stg = [('S1 · 6', -0.4, 5.4, 1.02), ('elec · 4', 5.6, 9.4, 1.18), ('vdW · 22', 9.6, 31.4, 1.02)]
+    for k, (lab, x0, x1, yb) in enumerate(stg):
         ax.annotate('', xy=(x1, yb), xytext=(x0, yb), xycoords=('data', 'axes fraction'),
                     textcoords=('data', 'axes fraction'), annotation_clip=False,
                     arrowprops=dict(arrowstyle='-', lw=0.8, color='k', shrinkA=0, shrinkB=0))

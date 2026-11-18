@@ -69,4 +69,4 @@ Not in the manuscript but written/available: `figS11_defects` (made by `make_fig
 
 ## Fidelity
 `python tests/compare_to_manuscript.py <manuscript checkout>` rasterises each reproduced PDF and the manuscript's (80 dpi, first page).
-At commit time all 23 manuscript figures (and S11) match pixel for pixel (0 differing pixels of the greyscale difference > 16/255).
+The first commit matched `v0.tex` at 853f05a pixel for pixel. Later layout edits (labels moved off the data, colliding ticks and legends separated, the empty CHARMM float64 panel no longer quotes a Slurm id) keep the same numbers and are no longer a pixel match.

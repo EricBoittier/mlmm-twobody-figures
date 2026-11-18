@@ -87,9 +87,9 @@ def fig7():
         c.text(x, 0.05, f'{v:.2f}', ha='center', va='bottom', fontsize=6.3)
     if n > 1: c.plot([0] * n, lk, 'o', color='w', ms=2.6, mec='k', mew=0.5, zorder=5)
     c.axhline(-0.824, color=K, lw=0.9); c.axhline(0, color='k', lw=0.5)
-    c.text(1.55, -0.87, 'experiment $-$0.82', ha='right', va='top', fontsize=5.8)
     c.set_xticks([0, 1]); c.set_xticklabels(['ML/MM/MM', 'TIP3P/\nCGenFF']); c.tick_params(axis='x', length=0)
-    c.set_xlim(-0.6, 1.6); c.set_ylim(-1.85, 0.3); c.set_ylabel(r'$\log K_\mathrm{ow}$ (methanol)', labelpad=1)
+    c.set_xlim(-0.55, 2.15); c.set_ylim(-1.85, 0.3); c.set_ylabel(r'$\log K_\mathrm{ow}$ (methanol)', labelpad=1)
+    c.text(1.62, -0.824, 'expt\n−0.82', ha='left', va='center', fontsize=6.2, color=K, linespacing=0.9)
     c.legend(handles=[plt.Line2D([], [], color='k', lw=1.8), plt.Line2D([], [], color='k', lw=0.7, marker='_', ms=4)],
              labels=['SE over frames' if n > 1 else 'statistical error', 'half fwd/rev hysteresis (mean)'], loc='upper center', bbox_to_anchor=(0.5, -0.12), ncol=1, fontsize=5.8, handlelength=1.4)
     print(f'fig07: n frames {n}, logKow {ml_v:.3f} +- {ml_se:.3f} (hyst {ml_h:.2f})')
@@ -98,9 +98,9 @@ def fig7():
 
 def fig_si_lj():
     fig = plt.figure(figsize=(7, 2.9))
-    g = GridSpec(1, 6, figure=fig, left=0.085, right=0.985, top=0.93, bottom=0.30, wspace=1.2)
+    g = GridSpec(1, 2, figure=fig, left=0.09, right=0.98, top=0.90, bottom=0.30, wspace=0.38)
     # ---- (d) DCM dHvap(T)
-    ax = fig.add_subplot(g[0, 0:3]); letter(ax, 'a', x=-0.11)
+    ax = fig.add_subplot(g[0, 0]); letter(ax, 'a', x=-0.12)
     D = load('kowlj_d_dcm_dHvap_T.csv')
     T = np.array([float(r['T_K']) for r in D]); st = np.array([float(r['dHvap_stock']) for r in D]) * KJ2KCAL
     ft = np.array([float(r['dHvap_fit']) for r in D]) * KJ2KCAL; tg = np.array([float(r['dHvap_target']) for r in D]) * KJ2KCAL
@@ -114,12 +114,13 @@ def fig_si_lj():
     ax.errorbar(T[o], st[o], yerr=se[o], fmt='none', ecolor=ML, elinewidth=0.8, capsize=1.5)
     ax.plot(T[o], st[o], 'o--', color=ML, mfc='w', ms=3.5, lw=0.9, label=r'stock ($\lambda_\epsilon$ = 1) $\pm$ SE')
     ax.plot(T[o], ft[o], 's-', color=ML, ms=3, lw=0.9, label=r'fit ($\lambda_\epsilon$ = 1.201)')
+    ax.set_xlim(255, 348); ax.set_xticks([260, 280, 300, 320, 340])
     ax.set_xlabel('T (K)'); ax.set_ylabel(r'$\Delta H_\mathrm{vap}$ (kcal mol$^{-1}$)')
     ax.text(0.03, 0.04, 'RMSE vs target\nstock 0.55 kcal mol$^{-1}$\nfit 0.016 kcal mol$^{-1}$\n'
             'fit at clean-replica volume', transform=ax.transAxes, ha='left', va='bottom', fontsize=6)
     ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.22), ncol=3, columnspacing=1.2)
     # ---- (e) B2 vs lambda
-    ax = fig.add_subplot(g[0, 3:6]); letter(ax, 'b')
+    ax = fig.add_subplot(g[0, 1]); letter(ax, 'b', x=-0.16)
     E = load('kowlj_e_B2_vs_lambda_eps.csv')
     xs = {}
     for mol, mk, lab in (('dcm', 'o', 'DCM'), ('aco', 's', 'acetone')):
@@ -137,8 +138,9 @@ def fig_si_lj():
                 ls = '-' if 'NH1970' in r['label'] else ':'
                 ax.axhline(float(r['B2_300K_cm3mol']), color=K, lw=0.8, ls=ls)
                 up = 'LS2006' not in r['label'] and not (mol == 'aco')
-                ax.text(1.415, float(r['B2_300K_cm3mol']) + (14 if up or 'LS2006' in r['label'] else -14), f"{lab} {r['label'].split()[1]}: {float(r['B2_300K_cm3mol']):.0f}", ha='right', va='bottom' if (up or 'LS2006' in r['label']) else 'top', fontsize=5.6)
-    ax.set_xlim(0.75, 1.42); ax.set_ylim(-2150, -300)
+                ax.text(1.38, float(r['B2_300K_cm3mol']) + (18 if up or 'LS2006' in r['label'] else -18), f"{lab} {r['label'].split()[1]}: {float(r['B2_300K_cm3mol']):.0f}", ha='right', va='bottom' if (up or 'LS2006' in r['label']) else 'top', fontsize=6)
+    ax.set_xlim(0.78, 1.40); ax.set_ylim(-2100, -400)
+    ax.set_xticks([0.8, 1.0, 1.2, 1.4]); ax.set_yticks([-2000, -1600, -1200, -800, -400])
     ax.set_xlabel(r'$\lambda_\epsilon$ (LJ well-depth scale)'); ax.set_ylabel(r'$B_2$(300 K) (cm$^3$ mol$^{-1}$)')
     ax.plot([], [], 'o', color=ML, mfc='w', ms=4, label='stock ($\\lambda_\\epsilon$ = 1)')
     ax.plot([], [], 'o', color=ML, ms=4, label='tuned')

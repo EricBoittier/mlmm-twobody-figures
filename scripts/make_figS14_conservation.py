@@ -71,8 +71,11 @@ def band(rs, tmax, dt=0.25, nmin=3):
 def draw_overlay(ax, mol, gk, c, minlen=1.0):
     rs = [r for r in usable(mol, minlen) if r['group'] == gk]
     if not rs:
-        ax.text(0.5, 0.5, 'no run yet\n(64-bit replicas queued,\nSlurm 274020-274033)', transform=ax.transAxes, ha='center', va='center', fontsize=6, color='0.4')
-        ax.set_xticks([]); ax.set_yticks([]); return rs
+        ax.text(0.5, 0.5, 'no explicit float64\nCHARMM trajectory\nin this snapshot', transform=ax.transAxes, ha='center', va='center', fontsize=6.5, color='0.35')
+        ax.set_xticks([]); ax.set_yticks([])
+        for sp in ax.spines.values():
+            sp.set_visible(False)
+        return rs
     tmax = min(110.0, max(r['length_ps'] for r in rs))
     for r in rs:
         t, y = centred(r); m = t <= tmax

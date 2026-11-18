@@ -56,6 +56,15 @@ def legend_below(ax, handles=None, labels=None, ncol=2, dy=-0.20, **kw):
                      handletextpad=0.5, columnspacing=1.2, borderaxespad=0, **kw)
 
 
+def ticks_inside(ax):
+    """Drop major ticks that fall outside the view. Those labels otherwise spill into the next panel."""
+    x0, x1 = ax.get_xlim(); y0, y1 = ax.get_ylim()
+    ax.set_xticks([t for t in ax.get_xticks() if x0 <= t <= x1])
+    ys = [t for t in ax.get_yticks() if y0 <= t <= y1]
+    if ys:
+        ax.set_yticks(ys)
+
+
 def finish(fig, name, notes):
     fig.savefig(OUT + name + '.pdf')
     ov = find_overlapping_text(fig)
@@ -242,7 +251,7 @@ def fig2():
 # =====================================================================================================
 def fig4():
     fig = plt.figure(figsize=(7.0, 6.3))
-    gs = GridSpec(1, 3, figure=fig, width_ratios=[1.0, 1.3, 1.55], left=0.02, right=0.985, top=0.975, bottom=0.675, wspace=0.30)
+    gs = GridSpec(1, 3, figure=fig, width_ratios=[1.0, 1.3, 1.55], left=0.02, right=0.985, top=0.96, bottom=0.60, wspace=0.32)
     # ---------------- (a)
     a = fig.add_subplot(gs[0])
     have_render = os.path.exists(RENDER)
@@ -291,11 +300,16 @@ def fig4():
         b.hist(v, bins=edges, histtype='stepfilled', color=c, alpha=0.18, lw=0)
         b.hist(v, bins=edges, histtype='step', color=c, lw=1.0, ls=ls_)
         b.axvline(v.mean(), color=c, lw=0.8, ls=':')
-        handles.append(Line2D([], [], color=c, lw=1.2, ls=ls_)); labels.append(rf'{name}: ${v.mean():.2f}\pm{v.std(ddof=1)/np.sqrt(len(v)):.2f}$')
+        handles.append(Line2D([], [], color=c, lw=1.2, ls=ls_))
+        short = name.replace('CGenFF fixed charges', 'CGenFF fixed').replace('DCMnet ', '')
+        labels.append(rf'{short}: ${v.mean():.2f}\pm{v.std(ddof=1)/np.sqrt(len(v)):.2f}$')
         print(f'  {name}: {v.mean():.3f} +- {v.std(ddof=1)/np.sqrt(len(v)):.3f}; better than fixed on {100*np.mean(v<models[0][1]):.0f}%')
-    b.set_xlabel(r'ESP RMSE per conformer (kcal mol$^{-1}$ e$^{-1}$)'); b.set_ylabel('conformers (n = 120)')
-    b.set_xlim(0.5, edges[-1]); b.set_ylim(bottom=0)
-    legend_below(b, handles, labels, ncol=1, dy=-0.2)
+    b.set_xlabel(r'ESP RMSE (kcal mol$^{-1}$ e$^{-1}$)'); b.set_ylabel('conformers (n = 120)')
+    b.set_xlim(0.5, edges[-1]); b.set_ylim(0, 78)
+    # coloured direct labels in the empty upper right; a legend covered the peak or the panel below
+    for i, lab_ in enumerate(labels):
+        b.text(0.98, 0.96 - i * 0.072, lab_, transform=b.transAxes, ha='right', va='top',
+               fontsize=6, color=models[i][2])
     lab(b, '(b)')
 
     # ---------------- (c) dESP maps in the dimer plane
@@ -342,14 +356,14 @@ def fig4():
     P = np.load(DCMR + 'esp_points_distance.npz', allow_pickle=False)
     VQ = P['V_qm']
     keys = [('V_fixed', 'CGenFF fixed', MM, '-'), ('V_released3', 'released n=3', C_REL, '--'), ('V_ft3', 'fine-tuned n=3', HY, '-'), ('V_ft4', 'fine-tuned n=4', C_FT4, '-')]
-    gs2 = GridSpec(1, 3, figure=fig, left=0.085, right=0.95, top=0.50, bottom=0.095, wspace=0.55)
+    gs2 = GridSpec(1, 3, figure=fig, left=0.09, right=0.97, top=0.46, bottom=0.09, wspace=0.48)
     # (d) histogram of signed point errors
     d_ = fig.add_subplot(gs2[0]); ed = np.linspace(-14, 14, 113)
     for k, nm, c, ls_ in keys:
         e = P[k] - VQ
         d_.hist(e, bins=ed, histtype='step', color=c, lw=1.0, ls=ls_, density=True)
         print(f'  point error {nm}: mean {e.mean():+.2f}, SD {e.std():.2f}, 5-95% [{np.percentile(e,5):.1f},{np.percentile(e,95):.1f}], frac |e|<1: {100*np.mean(abs(e)<1):.0f}%')
-    d_.set_yscale('log'); d_.set_ylim(3e-4, 2); d_.set_xlim(-14, 14)
+    d_.set_yscale('log'); d_.set_ylim(3e-4, 2); d_.set_yticks([1e-3, 1e-2, 1e-1, 1]); d_.set_xlim(-14, 14)
     d_.set_xlabel(r'ESP error, model $-$ QM (kcal mol$^{-1}$ e$^{-1}$)'); d_.set_ylabel('density of grid points')
     d_.text(0.97, 0.97, f'{len(VQ):,} points', transform=d_.transAxes, ha='right', va='top', fontsize=6, color='0.35')
     lab(d_, '(d)', dx=-0.12)
@@ -367,7 +381,7 @@ def fig4():
         e_.plot(ctr, est, color=c, ls=ls_, lw=1.1, marker='o', ms=2.5, label=nm); e_.fill_between(ctr, lo, hi, color=c, alpha=0.25, lw=0)
         print(f'  (e) {nm}: 95% conformer-bootstrap half-width / rms by bin: ' + ' '.join(f'{(h-l)/2/m:.2f}' for m, l, h in zip(est, lo, hi) if np.isfinite(m)))
     e_.set_yscale('log'); e_.set_xlabel(r'distance to nearest atom (Å)'); e_.set_ylabel(r'rms ESP (kcal mol$^{-1}$ e$^{-1}$)')
-    e_.set_ylim(0.2, 120); e_.legend(frameon=False, fontsize=5.8, loc='upper center', ncol=2, handlelength=1.6, columnspacing=0.8)
+    e_.set_ylim(0.2, 120); e_.legend(frameon=False, fontsize=5.8, loc='upper right', handlelength=1.4, labelspacing=0.25)
     lab(e_, '(e)', dx=-0.12)
     print('  rms by d_atom: ' + '; '.join(f'{c:.2f}: ' + ' '.join(f'{nm.split()[0]}{binrms(P[k]-VQ)[n]:.2f}' for k, nm, _, _ in keys) for n, c in enumerate(ctr)))
     # (f) far field on QM radial shells (no vdW-shell confound), from make_fig09_farfield.py
@@ -375,6 +389,8 @@ def fig4():
     from make_fig09_farfield import farfield_panel
     f_ = fig.add_subplot(gs2[2]); farfield_panel(f_); f_.set_xlabel(r'distance from centre of mass (Å)')
     lab(f_, '(f)', dx=-0.12)
+    for ax_ in (d_, e_, f_):
+        ticks_inside(ax_)
     finish(fig, 'fig09_dcmnet', None)
     return have_render, True
 
@@ -384,7 +400,7 @@ def fig4():
 # =====================================================================================================
 def fig5():
     fig = plt.figure(figsize=(7.0, 3.6))
-    gs = GridSpec(1, 2, figure=fig, width_ratios=[1.25, 1.0], left=0.09, right=0.985, top=0.93, bottom=0.37, wspace=0.28)
+    gs = GridSpec(1, 2, figure=fig, width_ratios=[1.25, 1.0], left=0.09, right=0.985, top=0.93, bottom=0.37, wspace=0.36)
     a = fig.add_subplot(gs[0])
     S = load('ir_a_spectra.csv')
     pk = {}
@@ -398,15 +414,17 @@ def fig5():
         c = ML if m == 'ML/MM' else MM
         # gas label on the high-wavenumber side for ML/MM, low side for CGenFF; liquid on the opposite side
         right = (m == 'ML/MM') == (ph == 'gas')
-        yt = 1.13 if ph == 'gas' else 1.02
+        # both labels clear the band maximum (the liquid label used to sit on the peak)
+        yt = 1.22 if ph == 'gas' else 1.10
         if m == 'ML/MM' and ph == 'liquid':
             a.text(w, yt, f'{w:.1f}', fontsize=6.3, color=c, ha='center', va='bottom')
         else:
-            a.text(w + (3 if right else -3), yt, f'{w:.1f}', fontsize=6.3, color=c, ha='left' if right else 'right', va='bottom')
-        a.plot([w, w], [y, yt], '-', color=c, lw=0.4, alpha=0.6)
+            a.text(w + (8 if right else -8), yt, f'{w:.1f}', fontsize=6.3, color=c, ha='left' if right else 'right', va='bottom')
+        a.plot([w, w], [y, yt - 0.02], '-', color=c, lw=0.4, alpha=0.6)
     sh_pk = {m: pk[(m, 'liquid')][0] - pk[(m, 'gas')][0] for m in ('ML/MM', 'CGenFF')}
     print('  IR peak positions (grid argmax):', {k: round(v[0], 1) for k, v in pk.items()}, ' difference gas->liquid:', {k: round(v, 1) for k, v in sh_pk.items()})
-    a.set_ylim(-0.02, 1.3); a.set_xlabel(r'wavenumber (cm$^{-1}$)'); a.set_ylabel('IR intensity (fixed CGenFF-charge dipole,\nnormalised to band maximum)')
+    a.set_xlim(1640, 1910); a.set_xticks([1650, 1700, 1750, 1800, 1850, 1900])
+    a.set_ylim(-0.02, 1.38); a.set_xlabel(r'wavenumber (cm$^{-1}$)'); a.set_ylabel('IR intensity (fixed CGenFF-charge dipole,\nnormalised to band maximum)')
     a.set_yticks([0, 0.5, 1.0])
     lab(a, '(a)')
     h = [Line2D([], [], color=ML, ls='-'), Line2D([], [], color=ML, ls='--'), Line2D([], [], color=MM, ls='-'), Line2D([], [], color=MM, ls='--')]
@@ -430,7 +448,7 @@ def fig5():
             print(f'  shift {m:7s} {e:22s} {y:+.2f}' + (f' +- {er:.2f}' if er is not None else '  (no SE)'))
     b.axhline(-19.0, color='k', lw=0.8)
     b.axhline(0, color='0.8', lw=0.5, zorder=0)
-    b.set_xlim(-0.5, 3.5); b.set_ylim(-28, 12)
+    b.set_xlim(-0.5, 3.5); b.set_ylim(-26, 12); b.set_yticks([-20, -10, 0, 10])
     b.set_xticks(range(4)); b.set_xticklabels(['peak', 'centroid', 'C=O bond\ncoordinate', 'learned\ndipole$^\\dagger$\n(peak)'], fontsize=6.5)
     b.set_ylabel(r'gas$\to$liquid shift $\Delta\tilde\nu$ (cm$^{-1}$)')
     lab(b, '(b)')

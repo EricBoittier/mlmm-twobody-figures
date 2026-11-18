@@ -36,25 +36,39 @@ def density(ax,f,exp,exp_lab,disc,ylim):
     bl=[b.mean() for b in np.array_split(y,5)]; mc=y.mean(); sc=np.std(bl,ddof=1)/np.sqrt(5)
     ax.axhspan(m-se,m+se,color=ML,alpha=0.25,lw=0); ax.axhspan(mc-sc,mc+sc,color=MM,alpha=0.25,lw=0)
     d=lambda v:100*(v-exp)/exp
-    ax.text(0.98,0.03,f'means (ML/MM: first {disc} ps discarded; CGenFF: whole run; shaded: $\\pm$SE)\nML/MM {m:.4f} $\\pm$ {se:.4f} (n=3 replicas; {d(m):+.1f}%)\nCGenFF {mc:.4f} $\\pm$ {sc:.4f} (5 blocks, 36 \u00c5 box; {d(mc):+.1f}%)\nexpt {exp:.4f}',
-            transform=ax.transAxes,ha='right',va='bottom',fontsize=5.4,linespacing=1.3)
     ax.set_xlim(0,500); ax.set_xlabel('t (ps)'); ax.set_ylabel(r'$\rho$ (g cm$^{-3}$)'); ax.set_ylim(*ylim); grid(ax)
+    # stacked in the empty band under the lowest trace (the old paragraph covered CGenFF)
+    box=dict(fc='white', ec='none', alpha=0.92, pad=0.25)
+    for i,(txt,ink) in enumerate((
+            (f'CGenFF {mc:.4f} $\\pm$ {sc:.4f} ({d(mc):+.1f}%)', MM),
+            (f'ML/MM {m:.4f} $\\pm$ {se:.4f} ({d(m):+.1f}%, n=3)', ML),
+            (f'expt {exp:.4f}', K))):
+        ax.text(0.98, 0.02+i*0.072, txt, transform=ax.transAxes, ha='right', va='bottom', fontsize=6.2, color=ink,
+                bbox=box, zorder=6)
     print('density',f,'replica means',np.round(means,4),'ML/MM',round(m,4),round(se,4),'CGenFF',round(mc,4),round(sc,4),'n pts',len(y))
     return dict(ml=(m,se,d(m),means,reps),cg=(mc,sc,d(mc)))
 
 def b2(ax,f,exp_series,exp_lab,exp_val_series):
     R=load(f); st=[('mlmm',ML,'-','ML/MM'),('mlmm_lam_eps',LAM,'-',r'$\lambda_\epsilon$-scaled'),('cgenff',MM,'--','CGenFF')]
-    out={}
+    out={}; ylo,yhi=np.inf,-np.inf
     for s,c,ls,lab in st:
         sel=lambda r,s=s:r['series']==s; T_=col(R,'T_K',sel); y=col(R,'B2_cm3mol',sel); e=col(R,'B2_se',sel); o=np.argsort(T_)
         ax.plot(T_[o],y[o],color=c,ls=ls,label=lab); ax.fill_between(T_[o],(y-e)[o],(y+e)[o],color=c,alpha=0.25,lw=0)
+        ylo,yhi=min(ylo,np.nanmin(y-e)),max(yhi,np.nanmax(y+e))
     sel=lambda r:r['series']==exp_series; T_=col(R,'T_K',sel); y=col(R,'B2_cm3mol',sel); o=np.argsort(T_)
     ax.plot(T_[o],y[o],color=K,lw=0.8,label=exp_lab)
+    ylo,yhi=min(ylo,np.nanmin(y)),max(yhi,np.nanmax(y))
     g=lambda s:float(col(R,'B2_cm3mol',lambda r:r['series']==s and float(r['T_K'])==300)[0])
     ex=g(exp_series); vals={s:g(s) for s,_,_,_ in st}
     txt=f'$B_2$(300 K), cm$^3$ mol$^{{-1}}$\n'+'\n'.join(f'{lab} {vals[s]:.0f} ({100*(vals[s]-ex)/ex:+.0f}%)' for s,_,_,lab in st)+f'\nexpt {ex:.0f}'
     ax.axvline(300,color='0.6',lw=0.4,ls=':')
-    ax.text(0.97,0.04,txt,transform=ax.transAxes,ha='right',va='bottom',fontsize=5.8,linespacing=1.3)
+    # upper left is empty (low T is the most negative); the old lower-right block sat on the curves
+    # xlim/ylim also drop the corner ticks that collided (200 with −2000)
+    span=yhi-ylo
+    ax.set_xlim(250,500); ax.set_ylim(ylo-0.03*span, yhi+0.05*span)
+    # high T is near zero, so the lower right is empty; the block stays under the curves
+    ax.text(0.98,0.02,txt,transform=ax.transAxes,ha='right',va='bottom',fontsize=6.2,linespacing=1.2,
+            bbox=dict(fc='white',ec='none',alpha=0.92,pad=0.8),zorder=6)
     ax.set_xlabel('T (K)'); ax.set_ylabel(r'$B_2$ (cm$^3$ mol$^{-1}$)'); grid(ax)
     return vals,ex
 
@@ -70,9 +84,15 @@ def render_panel(ax,pat):
     try:
         L=json.load(open(fs[0][:-4]+'.json'))['box_length_A']
         opaque=(im[...,3]>0.5) if im.shape[2]==4 else (im[...,:3].min(2)<0.95)
-        xs=np.where(opaque.any(0))[0]; pxA=(xs[-1]-xs[0])/(L*(np.cos(np.radians(10))+np.sin(np.radians(10))))
-        h,w=im.shape[:2]; bar=10*pxA; x0=0.05*w; y0=0.92*h
-        ax.plot([x0,x0+bar],[y0,y0],color='k',lw=1.5,solid_capstyle='butt'); ax.text(x0+bar/2,y0+0.02*h,'10 \u00c5',ha='center',va='top',fontsize=6.5)
+        xs=np.where(opaque.any(0))[0]; ys=np.where(opaque.any(1))[0]
+        pxA=(xs[-1]-xs[0])/(L*(np.cos(np.radians(10))+np.sin(np.radians(10))))
+        h,w=im.shape[:2]; bar=10*pxA
+        # imshow y grows downward. Put the bar in the white margin under the box, label to its right.
+        y0=float(ys[-1])+0.028*h
+        if y0>h-4: y0=max(6.0, float(ys[0])-0.03*h)
+        x0=float(xs[0])
+        ax.plot([x0,x0+bar],[y0,y0],color='k',lw=1.6,solid_capstyle='butt',zorder=5)
+        ax.text(x0+bar+0.012*w,y0,'10 \u00c5',ha='left',va='center',fontsize=6.5,color='k',zorder=5)
     except Exception as e: print('no scale bar:',e)
     return im.shape,fs[0]
 
@@ -100,7 +120,9 @@ def fig(kind):
         b.set_xlim(2,12); b.set_ylim(-0.1,7.6); b.set_xlabel('r (Å)'); b.set_ylabel('g(r) + offset'); grid(b)
         for k,o in off.items():
             (rm,gm),(rc,gc)=info['pk'][k]
-            b.text(11.85,o+1.95,f"{lab[k]}: ML/MM {rm:.2f} Å, {gm:.2f};  CGenFF {rc:.2f} Å, {gc:.2f}",fontsize=5.6,ha='right',va='bottom')
+            # in the gap to the right of the plateau, not across the peak
+            b.text(12.2, o+1.0, f"{lab[k]}\nML/MM {rm:.2f} Å, {gm:.2f}\nCGenFF {rc:.2f} Å, {gc:.2f}",
+                   fontsize=6, ha='left', va='center', clip_on=False, linespacing=1.1, color='0.1')
         info['b2']=b2(c,'dcm_c_B2.csv','exp_NagahamaHirata1970_corr','experiment',None)
         rr=render_panel(d,'*dcm*box*.png')
     else:
@@ -114,9 +136,12 @@ def fig(kind):
                 b.plot([p[0]],[p[1]+o],'v',color=cl,ms=2.5,mew=0)
             b.axhline(1+o,color='0.7',lw=0.4)
             pm=info['pk'][(k,'ML/MM')]; pc=info['pk'][(k,'CGenFF')]
-            b.text(11.85,o+1.95,f"{nm}: ML/MM {pm[0]:.2f} \u00c5, {pm[1]:.2f};  CGenFF {pc[0]:.2f} \u00c5, {pc[1]:.2f}",fontsize=5.6,ha='right',va='bottom')
         print('aco rdf peaks',info['pk'])
         b.set_xlabel('r (Å)'); b.set_ylabel('g(r) + offset'); b.set_xlim(1.5,12); b.set_ylim(-0.1,5.2); grid(b)
+        for k,nm,o,lo,hi in (('C(O)-C(O)','C(O)--C(O)',0.0,3.0,6.0),('O-H(methyl)','O--H(methyl)',2.4,1.8,3.6)):
+            pm=info['pk'][(k,'ML/MM')]; pc=info['pk'][(k,'CGenFF')]
+            b.text(12.2, o+1.0, f"{nm}\nML/MM {pm[0]:.2f} Å, {pm[1]:.2f}\nCGenFF {pc[0]:.2f} Å, {pc[1]:.2f}",
+                   fontsize=6, ha='left', va='center', clip_on=False, linespacing=1.1, color='0.1')
         info['b2']=b2(c,'aco_c_B2.csv','exp_LemmonSpan2006_EOS','experiment',None)
         rr=render_panel(d,'*aco*box*.png')
     for ax,s in zip((a,b,c),'abc'): tag(ax,'('+s+')')
