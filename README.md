@@ -31,8 +31,8 @@ All outputs are `out/<file>.pdf`.
 | 3 | fig:aco | fig06_acetone | `make_figs_dcm_aco.py` | figdata/dcm_aco/{aco_a_density,aco_c_B2}.csv; analysis/figure_uq_audit/data/rdf_blocks_{ml,cg}.npz; renders/aco379_36A_box.png | real; (d) raster render; optional reference traces from `data/expt_rdf/aco_{cc,oh}.csv` if present (none shipped); atom-pair pictograms prepared in `data/glyphs/`, off unless `FIG_GLYPHS_ACO=1` |
 | 4 | fig:dcmnet | fig09_dcmnet | `make_figs_pbc_charges_ir.py` (+ `make_fig09_farfield.py`) | analysis/dcmnet_rescore/data/{esp_points_distance,esp_points_farfield}.npz, esp_rmse_*.csv; analysis/esp_polarization/data/*; renders/aco_dcmnet_sites.png | real; (a) raster render |
 | 5 | fig:ir | fig07_ir | `make_figs_pbc_charges_ir.py` | figdata/pbc_charges_ir/{ir_a_spectra,ir_b_shifts}.csv | real (300 K column provenance is an open item of the manuscript) |
-| 6 | fig:mwo | fig06_water_methanol_octanol | `make_fig06_water_methanol_octanol.py` | figdata/mwo_kow_lj/{mwo_*,kowlj_ab_*}.csv; training/octanol/.../kow_results_multiframe.json (snapshot) | **frames 1-4 of the K_ow chains are DUMMY placeholders (marked in the figure)**; frame 0, schedule, mixing, overlap real; (d),(e) schematic parts drawn in code |
-| 7 | fig:kowlj | fig07_kow_lj | `make_fig07_simple.py` | figdata/mwo_kow_lj/kowlj_{ab_classical_replicas,c,d,e}*.csv; kow_results_multiframe.json; renders/octanol_kow_inset_meoh.png | real (frame 0 only); (a) raster render |
+| 6 | fig:mwo | fig06_water_methanol_octanol | `make_fig06_water_methanol_octanol.py` | figdata/mwo_kow_lj/{mwo_*,kowlj_ab_*}.csv; training/octanol/.../kow_results_multiframe.json (snapshot) | schedule, mixing, overlap real (Fig. 6 itself draws no K_ow frame data; the scheme text carries hard-coded frame-0 numbers); (d),(e) schematic parts drawn in code |
+| 7 | fig:kowlj | fig07_kow_lj | `make_fig07_simple.py` | figdata/mwo_kow_lj/kowlj_{ab_classical_replicas,c,d,e}*.csv; kow_results_multiframe.json; renders/octanol_kow_inset_meoh.png | real; data-driven from `frames_complete` of the json (currently frame 0 only; n frames and SE over frames appear automatically, rebuild with `extract/completeness/collect_kow.sh`); (a) raster render |
 | S1 | si:fig:data | fig02_data | `make_figs_si.py fig02` | training/acodcm/*/{train,valid}.npz (only `kind`, `r_com`); analysis/parity_report/data/student_vs_teacher_*.npz; analysis/si_figs/data_gen/renders/*.png | real |
 | S2 | si:fig:force-parity | figS02_force_parity | `make_figs_si.py S02` | analysis/parity_report/data/student_vs_teacher_*.npz | real |
 | S3 | si:fig:rotation | figS03_rotation_maps | `make_figs_si.py S03` | analysis/acodcm_figs/data/scan_*_dimer_{y,z}.npz | real |
@@ -71,7 +71,7 @@ Provenance of the extras data (compute script `extras/virial_study/virial_hybrid
 ## What cannot be reproduced from saved data (and why)
 - Raster POV-Ray renderings (Fig. 1d, 3d, 4a, 7a, S1 a/d) are included as saved PNGs; the 3-D box/solute structures were rendered on the cluster and are not regenerated here.
 - Schematic elements drawn in code (Fig. 2a, parts of Fig. 6) carry no data.
-- Fig. 6: K_ow chain frames 1-4 do not exist yet; the figure marks them as DUMMY.
+- Fig. 7: K_ow chain frames 1-9 are still running (frame 0 only is drawn); see `extract/completeness/COMPLETENESS.md`.
 - Fig. S9 b and d: hard-coded table values (see table).
 - Nothing in this repo reruns the simulations, the QM references or the training; those live in the (not included) analysis directories listed in `data/figdata/*/MANIFEST.csv`.
 
