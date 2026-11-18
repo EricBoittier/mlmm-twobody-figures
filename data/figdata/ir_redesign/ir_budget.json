@@ -1,0 +1,172 @@
+{
+ "n_gas": 9,
+ "gas_peak_mean": 1811.9413482877148,
+ "gas_peak_sd": 0.7864660924484758,
+ "gas_T_slope": -0.04536977815116438,
+ "gas_T_slope_se": 0.009161519091706432,
+ "T_vib_mean": 294.70786095873643,
+ "T_vib_sd": 15.289353485450771,
+ "gas_peak_at_Tliq": 1811.5902706361096,
+ "gas_peak_at_Tliq_se": 0.14988797137642218,
+ "shift_Tmatched": -19.422393948432955,
+ "shift_pooled_raw": -19.773471600038192,
+ "shift_orig_pair": -19.953618351172054,
+ "numerical_sd_all_variants": 0.16415764613492423,
+ "numerical_range": [
+  -20.163389833378915,
+  -19.59769703472898
+ ],
+ "liquid_sd_two_way": 0.21893501716422648,
+ "calibration_MD_over_local": 0.7936244659290967,
+ "epistemic_family_calibrated": 0.5520571146350177,
+ "epistemic_family_local": 0.6956150400286917,
+ "teacher_direct_env_uncal": 15.716340423116522,
+ "sampling_se_pooled": 0.3415523044762732,
+ "shift_local_se": 5.724755873372112,
+ "teacher_cluster": {
+  "teacher_minus_student": 15.623385031538449,
+  "tms_se": 1.7068088503364325,
+  "n": 60,
+  "shift_student_mean": -11.91471405765006,
+  "shift_teacher_mean": 3.7086709738883883
+ },
+ "gas_peaks_bond_coordinate": {
+  "orig_s7": {
+   "peak": 1812.1214950388487,
+   "T_vib": 296.9992095715455,
+   "boot_sd": 0.33828606088911645,
+   "seed": 7
+  },
+  "s11": {
+   "peak": 1811.4429848261616,
+   "T_vib": 301.0454130476711,
+   "boot_sd": 0.36580071313747314,
+   "seed": 11
+  },
+  "s12": {
+   "peak": 1811.357990995144,
+   "T_vib": 310.0458034446082,
+   "boot_sd": 0.37012532981802887,
+   "seed": 12
+  },
+  "s13": {
+   "peak": 1812.564980692522,
+   "T_vib": 286.5463894754814,
+   "boot_sd": 0.3014365123852841,
+   "seed": 13
+  },
+  "s14": {
+   "peak": 1811.9542788417805,
+   "T_vib": 301.80439577278355,
+   "boot_sd": 0.452005399256719,
+   "seed": 14
+  },
+  "s15": {
+   "peak": 1811.7461243737594,
+   "T_vib": 301.80761897084744,
+   "boot_sd": 0.3085091549564936,
+   "seed": 15
+  },
+  "s16": {
+   "peak": 1813.5645528068865,
+   "T_vib": 264.2463455630867,
+   "boot_sd": 0.3780424004196063,
+   "seed": 16
+  },
+  "s17": {
+   "peak": 1810.8172459481038,
+   "T_vib": 310.65498520026995,
+   "boot_sd": 0.35698074956572357,
+   "seed": 17
+  },
+  "s18": {
+   "peak": 1811.902481066228,
+   "T_vib": 279.22058758233413,
+   "boot_sd": 0.32944717833900605,
+   "seed": 18
+  },
+  "s7": {
+   "peak": 1811.5712316232448,
+   "T_vib": 298.1003945478644,
+   "boot_sd": 0.41369283923932254,
+   "seed": 7
+  },
+  "f64_s21": {
+   "peak": 1811.4076610189502,
+   "T_vib": 302.1549286780262
+  }
+ },
+ "liquid_peak_bond_coordinate": 1792.1678766876767,
+ "T_liq": 302.44598638814017,
+ "tab_ir": {
+  "ML/MM": {
+   "peak": [
+    -19.1,
+    2.2
+   ],
+   "centroid": [
+    -20.6,
+    1.1
+   ],
+   "bond coordinate": [
+    -19.95,
+    0.353
+   ],
+   "learned dipole": [
+    -20.1,
+    2.3
+   ]
+  },
+  "CGenFF": {
+   "peak": [
+    4.57,
+    1.54
+   ],
+   "centroid": [
+    2.05,
+    0.21
+   ],
+   "bond coordinate": [
+    1.37,
+    0.108
+   ],
+   "learned dipole": [
+    3.64,
+    1.58
+   ]
+  },
+  "experiment": {
+   "peak": [
+    -19.0,
+    null
+   ]
+  }
+ },
+ "dhvap_kcal": {
+  "ML/MM": [
+   7.567,
+   0.017
+  ],
+  "CGenFF": [
+   7.416,
+   0.014
+  ],
+  "experiment": [
+   7.462,
+   null
+  ],
+  "ML/MM_lambda_eps_0.821_300K_ljscan_basis": [
+   7.412,
+   0.024
+  ],
+  "ML/MM_stock_300K_ljscan_basis": [
+   7.832,
+   0.024
+  ],
+  "CGenFF_NpT": [
+   7.213,
+   0.019
+  ],
+  "note": "ML/MM and CGenFF: tab:aco / si:tab:cgenff (fixed experimental density, ideal-gas reference); lambda_eps rows: si:tab:ljscan (stored-frame refit, as-simulated volume)"
+ }
+}

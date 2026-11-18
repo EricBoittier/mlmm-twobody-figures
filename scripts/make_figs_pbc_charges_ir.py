@@ -400,70 +400,9 @@ def fig4():
 # FIG. 5  IR
 # =====================================================================================================
 def fig5():
-    fig = plt.figure(figsize=(7.0, 3.6))
-    gs = GridSpec(1, 2, figure=fig, width_ratios=[1.25, 1.0], left=0.09, right=0.985, top=0.93, bottom=0.37, wspace=0.36)
-    a = fig.add_subplot(gs[0])
-    S = load('ir_a_spectra.csv')
-    pk = {}
-    for m, c in (('ML/MM', ML), ('CGenFF', MM)):
-        for ph, ls in (('gas', '--'), ('liquid', '-')):
-            sel = lambda r, m=m, ph=ph: r['model'] == m and r['phase'] == ph
-            w = col(S, 'wavenumber_cm1', sel); y = col(S, 'intensity_norm', sel)
-            a.plot(w, y, color=c, ls=ls, lw=1.1)
-            k = int(np.argmax(y)); pk[(m, ph)] = (w[k], y[k])
-    for (m, ph), (w, y) in pk.items():
-        c = ML if m == 'ML/MM' else MM
-        # gas label on the high-wavenumber side for ML/MM, low side for CGenFF; liquid on the opposite side
-        right = (m == 'ML/MM') == (ph == 'gas')
-        # both labels clear the band maximum (the liquid label used to sit on the peak)
-        yt = 1.22 if ph == 'gas' else 1.10
-        if m == 'ML/MM' and ph == 'liquid':
-            a.text(w, yt, f'{w:.1f}', fontsize=6.3, color=c, ha='center', va='bottom')
-        else:
-            a.text(w + (8 if right else -8), yt, f'{w:.1f}', fontsize=6.3, color=c, ha='left' if right else 'right', va='bottom')
-        a.plot([w, w], [y, yt - 0.02], '-', color=c, lw=0.4, alpha=0.6)
-    sh_pk = {m: pk[(m, 'liquid')][0] - pk[(m, 'gas')][0] for m in ('ML/MM', 'CGenFF')}
-    print('  IR peak positions (grid argmax):', {k: round(v[0], 1) for k, v in pk.items()}, ' difference gas->liquid:', {k: round(v, 1) for k, v in sh_pk.items()})
-    a.set_xlim(1640, 1910); a.set_xticks([1650, 1700, 1750, 1800, 1850, 1900])
-    a.set_ylim(-0.02, 1.38); a.set_xlabel(r'wavenumber (cm$^{-1}$)'); a.set_ylabel('IR intensity (fixed CGenFF-charge dipole,\nnormalised to band maximum)')
-    a.set_yticks([0, 0.5, 1.0])
-    lab(a, '(a)')
-    h = [Line2D([], [], color=ML, ls='-'), Line2D([], [], color=ML, ls='--'), Line2D([], [], color=MM, ls='-'), Line2D([], [], color=MM, ls='--')]
-    legend_below(a, h, ['ML/MM liquid', 'ML/MM gas', 'CGenFF liquid', 'CGenFF gas'], ncol=4, dy=-0.22)
-
-    b = fig.add_subplot(gs[1])
-    Sh = load('ir_b_shifts.csv')
-    est = ['peak', 'centroid', 'bond coordinate', 'learned dipole (peak)']
-    for m, c, dx, mk in (('ML/MM', ML, -0.17, 'o'), ('CGenFF', MM, 0.17, 's')):
-        for k, e in enumerate(est):
-            r = [r for r in Sh if r['model'] == m and r['estimator'] == e][0]
-            y = float(r['shift_cm1']); er = float(r['err_cm1']) if r['err_cm1'] != '' else None
-            if er is not None:
-                b.errorbar(k + dx, y, er, fmt=mk, color=c, ms=4, capsize=2, lw=0.8)
-            else:
-                b.plot(k + dx, y, mk, color=c, ms=4)
-            s = f'{y:+.1f}' + (rf'' + '\n' + rf'$\pm${er:.1f}' if er is not None else '')
-            s = s.replace('-', '−')
-            below = (m == 'ML/MM')
-            ha_ = 'left' if (k == 0 and dx < 0) else ('right' if (k == len(est) - 1 and dx > 0) else 'center')   # keep the label inside the axes
-            xt = k + dx + (-0.12 if ha_ == 'left' else (0.12 if ha_ == 'right' else 0))
-            b.text(xt, y + (-(er or 0) - 1.2 if below else (er or 0) + 1.2), s, fontsize=6, color=c, ha=ha_, va='top' if below else 'bottom')
-            print(f'  shift {m:7s} {e:22s} {y:+.2f}' + (f' +- {er:.2f}' if er is not None else '  (no SE)'))
-    b.axhline(-19.0, color='k', lw=0.8)
-    b.axhline(0, color='0.8', lw=0.5, zorder=0)
-    b.set_xlim(-0.5, 3.5); b.set_ylim(-30, 12); b.set_yticks([-20, -10, 0, 10])
-    b.set_xticks(range(4)); b.set_xticklabels(['peak', 'centroid', 'C=O bond\ncoordinate', 'learned\ndipole$^\\dagger$\n(peak)'], fontsize=6.5)
-    b.set_ylabel(r'gas$\to$liquid shift $\Delta\tilde\nu$ (cm$^{-1}$)')
-    lab(b, '(b)')
-    h = [Line2D([], [], marker='o', ls='', color=ML, ms=4), Line2D([], [], marker='s', ls='', color=MM, ms=4), Line2D([], [], color='k', lw=0.8)]
-    legend_below(b, h, ['ML/MM', 'CGenFF', 'experiment (−19.0)'], ncol=3, dy=-0.30)
-    fig.text(0.01, 0.01,
-             'Estimators: peak = maximum of the IR band; centroid = intensity-weighted band centroid; C=O bond coordinate = peak of the C=O length power spectrum;\n'
-             'learned dipole = peak of the IR band from a learned dipole model. Error bars: bootstrap SE.\n'
-             '† Different dipole models: E3x one-body dipole for ML/MM, MP2-clean E3x one-body dipole for CGenFF. (a), (b) other estimators use fixed CGenFF-charge dipoles.',
-             fontsize=5.8, ha='left', va='bottom', color='0.2', linespacing=1.35)
-    finish(fig, 'fig07_ir', None)
-    return pk, sh_pk
+    """Fig. 5 (IR hero) is drawn by make_fig07_ir.py from data/figdata/ir_redesign (the former two-panel figure is superseded; its estimator panel is Fig. S16a)."""
+    import make_fig07_ir
+    make_fig07_ir.main_fig()
 
 
 if __name__ == '__main__':
