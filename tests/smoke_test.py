@@ -30,22 +30,22 @@ def main():
         clone = tmp / "clone"                                  # fresh copy of the tracked files only
         subprocess.check_call(["git", "clone", "-q", "--no-hardlinks", str(REPO), str(clone)]) if (REPO / ".git").exists() \
             else shutil.copytree(REPO, clone, ignore=shutil.ignore_patterns("out", ".git", "__pycache__"))
-        v = tmp / "venv"; venv.create(v, with_pip=True)
+        v = tmp / "venv"; venv.create(v, with_pip=True, symlinks=True)
         py = str(v / "bin" / "python")
         subprocess.check_call([py, "-m", "pip", "install", "-q", "-r", str(clone / "requirements.txt")])
         hook = tmp / "hook"; hook.mkdir(); (hook / "sitecustomize.py").write_text(HOOK)
         log = tmp / "audit.log"; mpl = tmp / "mplcfg"; mpl.mkdir()
         env = dict(os.environ, PYTHONPATH=str(hook), SMOKE_LOG=str(log), SMOKE_ALLOW=os.pathsep.join([str(clone), str(v)]),
-                   SMOKE_WRITE=os.pathsep.join([str(clone), str(mpl), "/tmp"]), MPLCONFIGDIR=str(mpl), MPLBACKEND="Agg", HOME=str(tmp))
+                   SMOKE_WRITE=os.pathsep.join([str(clone), str(mpl), str(tmp)]), MPLCONFIGDIR=str(mpl), MPLBACKEND="Agg", HOME=str(tmp))
         r = subprocess.run([py, str(clone / "reproduce_all.py")], cwd=clone, env=env)
         bad = [l for l in (log.read_text().splitlines() if log.exists() else []) if "/tmp/" not in l or "figsmoke_" not in l]
-        bad = [l for l in bad if not re.search(r"(fontconfig|\.cache|matplotlib)", l)]
+        bad = [l for l in bad if not re.search(r"(fontconfig|\.cache|matplotlib|\.(ttf|otf|ttc|afm|pfb|pfa)$)", l)]   # system font scan by matplotlib
         ok = r.returncode == 0
         print("reproduce_all exit code:", r.returncode)
         if bad: ok = False; print("FAIL: files accessed outside repo/venv:\n  " + "\n  ".join(sorted(set(bad))[:30]))
         hits = []
         for f in clone.rglob("*"):
-            if f.is_file() and ".git" not in f.parts and f.suffix in (".py", ".md", ".txt", ".csv", ".json", ".sh", "") and f.name != "smoke_test.py":
+            if f.is_file() and ".git" not in f.parts and f.suffix in (".py", ".md", ".txt", ".csv", ".json", ".sh", "") and f.name not in ("smoke_test.py", "build_data.py")   # the extractor holds the scrub patterns:
                 t = f.read_text(errors="ignore")
                 hits += [f"{f.relative_to(clone)}: {s}" for s in FORBIDDEN if s in t]
         if hits: ok = False; print("FAIL: machine-specific strings:\n  " + "\n  ".join(hits[:30]))

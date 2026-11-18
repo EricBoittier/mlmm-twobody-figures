@@ -1,4 +1,4 @@
-# molecule; COM-COM distance R (A); E_int (kcal/mol) of full CGenFF and of the production ML->MM hybrid (ML student 4.5->6.0 A switch into CGenFF) on the SAME geometries as pbc_d_dimer_scan_ref_ml.csv (rigid monomers, 36 rotations of B about y, minimum over angle). Source: metatomic-runs/analysis/dimer_minima/scan_cgenff_hybrid.py
+# molecule; COM-COM distance R (A); E_int (kcal/mol) of full CGenFF and of the production ML->MM hybrid (ML student 4.5->6.0 A switch into CGenFF) on the SAME geometries as pbc_d_dimer_scan_ref_ml.csv (rigid monomers, 36 rotations of B about y, minimum over angle). Source: <home>/analysis/dimer_minima/scan_cgenff_hybrid.py
 molecule,R_centroid_A,E_CGenFF_min_over_angle,E_hybrid_min_over_angle
 acetone,3.00,37.005586,7.718326
 acetone,3.20,10.953937,1.189261

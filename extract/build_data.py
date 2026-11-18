@@ -132,6 +132,7 @@ FILEMAP = [
 def scrub(t):
     t = re.sub(r"/mmhome/boittier/home/(metatomic-runs/)?", "<home>/", t)
     t = re.sub(r"~/metatomic-runs/", "<home>/", t)
+    t = re.sub(r"(?<![\w])metatomic-runs/", "<home>/", t)
     t = re.sub(r"/tmp/claude-[^\s\"',]*", "<tmp>", t)
     return t.replace("boittier", "user")
 
