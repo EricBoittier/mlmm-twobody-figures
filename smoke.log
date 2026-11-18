@@ -1,0 +1,43 @@
+
+[notice] A new release of pip is available: 24.3.1 -> 26.3
+[notice] To update, run: python -m pip install --upgrade pip
+make_figs_pbc_charges_ir.py                      exit 0   15.1 s
+make_figs_dcm_aco.py                             exit 0    4.3 s
+make_fig06_water_methanol_octanol.py             exit 0    2.5 s
+make_fig07_simple.py                             exit 0    2.3 s
+make_figS14_conservation.py                      exit 0    3.7 s
+make_figS_dmc.py                                 exit 0    1.4 s
+make_figs_si.py                            fig02 exit 0    2.3 s
+make_figs_si.py                            S01   exit 0    1.4 s
+make_figs_si.py                            S02   exit 0    3.2 s
+make_figs_si.py                            S03   exit 0    3.8 s
+make_figs_si.py                            S04   exit 0    7.7 s
+make_figs_si.py                            S05   exit 0    1.9 s
+make_figs_si.py                            S06 S10 S11 exit 0    3.0 s
+make_figs_si.py                            S07   exit 0    1.9 s
+make_figs_si.py                            S08   exit 0    1.5 s
+make_figs_si.py                            S09   exit 0    1.5 s
+make_figs_si.py                            S12   exit 0    1.2 s
+make_figs_si.py                            fig03 exit 0    2.4 s
+extras/virial_study/plot_virial.py         exit 0   10.4 s  (extras)
+23/23 figures present in out/
+6/6 extras figures present in out/
+reproduce_all exit code: 0
+FAIL: machine-specific strings:
+  extract/completeness/COMPLETENESS.md: /mmhome
+  extract/completeness/COMPLETENESS.md: metatomic-runs
+  extract/completeness/COMPLETENESS.md: boittier
+  extract/completeness/COMPLETENESS.md: scicore
+  extract/completeness/COMPLETENESS.md: /home/
+  extract/completeness/analyse_pm1.py: /mmhome
+  extract/completeness/analyse_pm1.py: boittier
+  extract/completeness/analyse_pm1.py: /home/
+  extract/completeness/collect.sh: metatomic-runs
+  extract/completeness/collect.sh: scicore
+  extract/completeness/collect_all.sh: metatomic-runs
+  extract/completeness/collect_all.sh: scicore
+  extract/completeness/collect_density.py: metatomic-runs
+  extract/completeness/collect_kow.sh: metatomic-runs
+  extract/completeness/collect_kow.sh: scicore
+31 PDFs in clean-clone out/
+SMOKE TEST FAILED

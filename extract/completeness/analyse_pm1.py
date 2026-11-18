@@ -159,7 +159,7 @@ def main():
 
 def figure(summary):
     import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
-    sys.path.insert(0, "/mmhome/boittier/home/6af46c5b96bf2904683cc45b")
+    sys.path.insert(0, os.environ.get("MM_MS", "."))
     try:
         from figstyle import ROLE, apply_plot_style; apply_plot_style("nature")
     except Exception:

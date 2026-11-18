@@ -11,7 +11,7 @@ import os, sys, glob, csv
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); RES = os.path.join(ROOT, "results"); OUT = os.path.join(RES, "repro_data", "figdata", "dcm_aco")
 os.makedirs(OUT, exist_ok=True)
-M = os.path.expanduser("~/metatomic-runs"); NA = 6.02214076e23; MW = {"dcm": 84.93, "aco": 58.08}; NMOL = {"dcm": 439, "aco": 379}
+M = os.environ["MM_RUNS"]; NA = 6.02214076e23; MW = {"dcm": 84.93, "aco": 58.08}; NMOL = {"dcm": 439, "aco": 379}
 sys.path.insert(0, os.path.join(M, "analysis", "acodcm_store")); sys.path.insert(0, HERE)
 import build_store as bs                      # parse_thermo (DYNA blocks stitched on a cumulative time axis)
 from pathlib import Path
