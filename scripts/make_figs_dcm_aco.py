@@ -94,6 +94,17 @@ def draw_ref(b,kind,fn,o,lo,hi,info,key):
     info.setdefault('ref_pk',{})[key]=p
     return p
 
+# Atom-pair pictograms (POV-Ray renders of the CGenFF-minimised dimer, pair ringed, other atoms ghosted): data/glyphs/<tag>_<pair>.png
+# DCM: active.  Acetone: prepared, inactive until the reference/RDF panel is final (set FIG_GLYPHS_ACO=1 to draw them).
+GLYPH_ON={'dcm':True,'aco':os.environ.get('FIG_GLYPHS_ACO')=='1'}
+GLYPH_W_PT=22.0     # drawn width of one pictogram (aspect kept): ~0.65 cm tall
+def draw_glyph(ax,tag,pair,x,y):
+    from matplotlib.offsetbox import OffsetImage,AnnotationBbox
+    fn=DATA+'glyphs/'+tag+'_'+''.join(c for c in pair if c.isalnum())+'.png'
+    if not GLYPH_ON.get(tag) or not os.path.isfile(fn): return None
+    im=mpimg.imread(fn); oi=OffsetImage(im,zoom=GLYPH_W_PT/im.shape[1],interpolation='lanczos')
+    ab=AnnotationBbox(oi,(x,y),xycoords='data',box_alignment=(0.5,0.5),frameon=False,pad=0.0,zorder=7); ax.add_artist(ab); return ab
+
 def first_peak(r,g,lo,hi):
     m=(r>=lo)&(r<=hi); i=np.argmax(g[m]); return r[m][i],g[m][i]
 
@@ -111,7 +122,8 @@ def render_panel(ax,pat):
         h,w=im.shape[:2]; bar=10*pxA
         # imshow y grows downward. Put the bar in the white margin under the box, label to its right.
         y0=float(ys[-1])+0.028*h
-        if y0>h-4: y0=max(6.0, float(ys[0])-0.03*h)
+        if y0>h*0.955: y0=float(ys[0])-0.035*h
+        ax.set_ylim(max(h,y0+0.045*h),min(0,y0-0.045*h))   # margin so the bar+label (6.5 pt) sit fully inside the axes, off the box
         x0=float(xs[0])
         ax.plot([x0,x0+bar],[y0,y0],color='k',lw=1.6,solid_capstyle='butt',zorder=5)
         ax.text(x0+bar+0.012*w,y0,'10 \u00c5',ha='left',va='center',fontsize=6.5,color='k',zorder=5)
@@ -140,6 +152,7 @@ def fig(kind):
             b.axhline(1+o,color='0.7',lw=0.4)
             info.setdefault('pk',{})[k]=(pk[(k,'ML/MM')],pk[(k,'CGenFF')])
             draw_ref(b,'dcm',{'g_CC':'dcm_cc.csv','g_ClCl':'dcm_clcl.csv','g_HCl':'dcm_hcl.csv'}[k],o,*((3.0,6.0) if k=='g_CC' else ((3.0,5.0) if k=='g_ClCl' else (2.2,3.6))),info,k)
+        for k,o in off.items(): draw_glyph(b,'dcm',k,10.6,o+1.78)
         b.set_xlim(2,12); b.set_ylim(-0.1,7.6); b.set_xlabel('r (Å)'); b.set_ylabel('g(r) + offset'); grid(b)
         for k,o in off.items():
             (rm,gm),(rc,gc)=info['pk'][k]
@@ -161,6 +174,7 @@ def fig(kind):
             b.axhline(1+o,color='0.7',lw=0.4)
             pm=info['pk'][(k,'ML/MM')]; pc=info['pk'][(k,'CGenFF')]
             draw_ref(b,'aco',{'C(O)-C(O)':'aco_cc.csv','O-H(methyl)':'aco_oh.csv'}[k],o,lo,hi,info,k)
+        for k,o in (('C(O)-C(O)',0.0),('O-H(methyl)',2.4)): draw_glyph(b,'aco',k,10.6,o+1.78)
         print('aco rdf peaks',info['pk'])
         b.set_xlabel('r (Å)'); b.set_ylabel('g(r) + offset'); b.set_xlim(1.5,12); b.set_ylim(-0.1,5.2); grid(b)
         for k,nm,o,lo,hi in (('C(O)-C(O)','C(O)--C(O)',0.0,3.0,6.0),('O-H(methyl)','O--H(methyl)',2.4,1.8,3.6)):

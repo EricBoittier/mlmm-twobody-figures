@@ -26,9 +26,9 @@ All outputs are `out/<file>.pdf`.
 
 | Fig. | label | file | script | data (under `data/`) | status |
 |---|---|---|---|---|---|
-| 1 | fig:dcm | fig05_dcm | `make_figs_dcm_aco.py` | figdata/dcm_aco/{dcm_a_density,dcm_b_rdf,dcm_c_B2}.csv; analysis/figure_uq_audit/data/rdf_blocks_{ml,cg}.npz; renders/dcm439_36A_box.png | real; (d) raster render. Optional reference partial-RDF traces from `data/expt_rdf/dcm_{cc,clcl,hcl}.csv` (shipped: RMC/NX digitised from Pothoczki 2010 Fig. 4; see `data/expt_rdf/README.md`) |
+| 1 | fig:dcm | fig05_dcm | `make_figs_dcm_aco.py` | figdata/dcm_aco/{dcm_a_density,dcm_b_rdf,dcm_c_B2}.csv; analysis/figure_uq_audit/data/rdf_blocks_{ml,cg}.npz; renders/dcm439_36A_box.png | real; (d) raster render. Optional reference partial-RDF traces from `data/expt_rdf/dcm_{cc,clcl,hcl}.csv` (shipped: RMC/NX digitised from Pothoczki 2010 Fig. 4; see `data/expt_rdf/README.md`); POV-Ray atom-pair pictograms in panel (b) from `data/glyphs/` (`README.md` there) |
 | 2 | fig:pbc | fig01_pbc_validation | `make_figs_pbc_charges_ir.py` | figdata/pbc_charges_ir/{pbc_b,pbc_c,pbc_d_*}.csv | (a) schematic drawn in code (not data); (b)-(d) real |
-| 3 | fig:aco | fig06_acetone | `make_figs_dcm_aco.py` | figdata/dcm_aco/{aco_a_density,aco_c_B2}.csv; analysis/figure_uq_audit/data/rdf_blocks_{ml,cg}.npz; renders/aco379_36A_box.png | real; (d) raster render; optional reference traces from `data/expt_rdf/aco_{cc,oh}.csv` if present |
+| 3 | fig:aco | fig06_acetone | `make_figs_dcm_aco.py` | figdata/dcm_aco/{aco_a_density,aco_c_B2}.csv; analysis/figure_uq_audit/data/rdf_blocks_{ml,cg}.npz; renders/aco379_36A_box.png | real; (d) raster render; optional reference traces from `data/expt_rdf/aco_{cc,oh}.csv` if present (none shipped); atom-pair pictograms prepared in `data/glyphs/`, off unless `FIG_GLYPHS_ACO=1` |
 | 4 | fig:dcmnet | fig09_dcmnet | `make_figs_pbc_charges_ir.py` (+ `make_fig09_farfield.py`) | analysis/dcmnet_rescore/data/{esp_points_distance,esp_points_farfield}.npz, esp_rmse_*.csv; analysis/esp_polarization/data/*; renders/aco_dcmnet_sites.png | real; (a) raster render |
 | 5 | fig:ir | fig07_ir | `make_figs_pbc_charges_ir.py` | figdata/pbc_charges_ir/{ir_a_spectra,ir_b_shifts}.csv | real (300 K column provenance is an open item of the manuscript) |
 | 6 | fig:mwo | fig06_water_methanol_octanol | `make_fig06_water_methanol_octanol.py` | figdata/mwo_kow_lj/{mwo_*,kowlj_ab_*}.csv; training/octanol/.../kow_results_multiframe.json (snapshot) | **frames 1-4 of the K_ow chains are DUMMY placeholders (marked in the figure)**; frame 0, schedule, mixing, overlap real; (d),(e) schematic parts drawn in code |
@@ -92,3 +92,6 @@ JAX-MD runs made with karml/mmml commit `13880bf90` (and earlier) passed the tim
 step advanced 0.0051 fs instead of 0.5 fs (fixed in `f75310ec9`, 11 Oct 2026). The JAX-MD series formerly drawn in Fig. S9c (engine-parity restart run) and in
 Fig. S7/S8 (a, d, f; the `jaxmd_*` runs of the conservation inventory) cover only 5-102 fs of physical time and were removed from `data/`, from the scripts and from
 the figures. Static parity (forces, pressures) and ms/step timings are unaffected. JAX-MD conservation replicas with the corrected integrator are in preparation.
+
+## Text-overlap check
+`python tests/check_text_overlap.py [fig05_dcm ...]` re-runs the figure scripts, intercepts every `savefig` and checks the extents of all text, legends and pictograms (errors: text/text, text/legend, pictogram over text or data, outside the canvas, text running out of its axes; warnings: text over data curves). `make smoke` runs it for Fig. 1 and Fig. 3 (must be error-free).

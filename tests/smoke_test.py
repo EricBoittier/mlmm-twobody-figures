@@ -49,6 +49,10 @@ def main():
                 t = f.read_text(errors="ignore")
                 hits += [f"{f.relative_to(clone)}: {s}" for s in FORBIDDEN if s in t]
         if hits: ok = False; print("FAIL: machine-specific strings:\n  " + "\n  ".join(hits[:30]))
+        if ok:   # hard no-text-overlap guarantee for Fig. 1 and Fig. 3 (see tests/check_text_overlap.py)
+            c = subprocess.run([py, str(clone / "tests" / "check_text_overlap.py"), "fig05_dcm", "fig06_acetone"], cwd=clone, env=env, capture_output=True, text=True)
+            print((c.stdout + c.stderr)[-1500:]); ok = c.returncode == 0
+            if not ok: print("FAIL: text overlap in Fig. 1/3")
         pdfs = sorted((clone / "out").glob("*.pdf"))
         print(f"{len(pdfs)} PDFs in clean-clone out/")
         print("SMOKE TEST", "PASSED" if ok else "FAILED")
