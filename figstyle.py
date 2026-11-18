@@ -1275,9 +1275,9 @@ def comparison_colors(style: str | PlotStyle | None, n: int) -> list[str]:
 # Greyscale legibility is carried by lightness plus line style / marker, never by colour alone.
 # ----------------------------------------------------------------------------------------------------------------------------
 ROLE = {
-    "mlmm": "#B4581B", "cgenff": "#168585", "lam": "#D2A21E", "hybrid": "#D2A21E",
+    "mlmm": "#B4581B", "cgenff": "#00908F", "lam": "#D2A21E", "hybrid": "#D2A21E",
     "jaxmd": "#6B7F2A", "charmm": "#811206", "charmm_def": "#D98E86", "jaxmd_f64": "#C4CC8C", "jaxmd_fd64": "#2D3A0C",
-    "q_fixed": "#168585", "q_released": "#D4A3C8", "q_released_text": "#9A5E8E", "q_ft3": "#8E3578", "q_ft4": "#4A1A3E",
+    "q_fixed": "#00908F", "q_released": "#D4A3C8", "q_released_text": "#9A5E8E", "q_ft3": "#8E3578", "q_ft4": "#4A1A3E",
     "dcm": "#6B7F2A", "acetone": "#8E3578",
     "stage_ml": "#B4581B", "stage_elec": "#D2A21E", "stage_vdw": "#8E3578",
     "mlmm_gas": "#E3A877", "dens": "#E6C39B", "dens_edge": "#8C5A2B", "flag": "#811206",
