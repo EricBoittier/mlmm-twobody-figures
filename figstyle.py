@@ -1276,6 +1276,7 @@ def comparison_colors(style: str | PlotStyle | None, n: int) -> list[str]:
 # ----------------------------------------------------------------------------------------------------------------------------
 ROLE = {
     "mlmm": "#B4581B", "cgenff": "#00908F", "lam": "#D2A21E", "hybrid": "#D2A21E",
+    "ipi": "#7B2D5B",   # i-PI engine lines (aubergine; classical dotted, PIGLET dash-dot); JAX-MD uses ROLE["jaxmd"]
     "jaxmd": "#6B7F2A", "charmm": "#811206", "charmm_def": "#D98E86", "jaxmd_f64": "#C4CC8C", "jaxmd_fd64": "#2D3A0C",
     "q_fixed": "#00908F", "q_released": "#D4A3C8", "q_released_text": "#9A5E8E", "q_ft3": "#8E3578", "q_ft4": "#4A1A3E",
     "dcm": "#6B7F2A", "acetone": "#8E3578",
@@ -1319,7 +1320,7 @@ DIV_CMAP = _oklab_cmap("teal_caramel", [(0, "#0A5A62"), (0.25, "#4FA3A5"), (0.5,
 
 def role_ls(role):
     """Secondary (greyscale-safe) encoding: linestyle that always accompanies the role colour."""
-    return {"mlmm": "-", "cgenff": "--", "lam": "-.", "hybrid": "-.", "jaxmd": "-", "charmm": "--", "ref": "-"}.get(role, "-")
+    return {"mlmm": "-", "cgenff": "--", "lam": "-.", "hybrid": "-.", "jaxmd": "-", "charmm": "--", "ref": "-", "ipi": ":"}.get(role, "-")
 
 
 def apply_palette():

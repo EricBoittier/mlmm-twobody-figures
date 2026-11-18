@@ -14,12 +14,45 @@ apply_plot_style("nature")
 apply_palette()
 plt.rcParams.update({'font.size':6.5,'axes.labelsize':7,'xtick.labelsize':6,'ytick.labelsize':6,'legend.fontsize':6.5,'lines.linewidth':0.8,'axes.linewidth':0.6,'pdf.fonttype':42})
 ML,MM,LAM,K=ROLE['mlmm'],ROLE['cgenff'],ROLE['lam'],ROLE['ref']
+JX,IP=ROLE['jaxmd'],ROLE.get('ipi','#7B2D5B')   # moss (JAX-MD engine) / aubergine (i-PI); i-PI classical dotted, PIGLET dash-dot
 FD=DATA+'figdata/dcm_aco/'; OUT=OUTD
 def load(f): return list(csv.DictReader(l for l in open(FD+f) if not l.startswith('#')))
 def col(R,k,sel=None): return np.array([float(r[k]) if r[k]!='' else np.nan for r in R if (sel is None or sel(r))])
 def smooth(y,w=15): return np.convolve(y,np.ones(w)/w,mode='valid')
 def grid(ax): ax.grid(True,alpha=0.2,lw=0.4)
 def tag(ax,s): ax.text(-0.13,1.04,s,transform=ax.transAxes,fontsize=8,fontweight='bold',ha='right',va='bottom')
+
+def iat_se(y,nblk=10):
+    """SE of the mean of a correlated series: larger of batch-means (10 blocks) and Sokal integrated-autocorrelation estimates."""
+    y=np.asarray(y,float); n=len(y)
+    if n<20: return np.nan
+    z=y-y.mean(); f=np.fft.rfft(z,2*n); ac=np.fft.irfft(f*np.conj(f))[:n]; ac/=ac[0]; tau=1.0
+    for M in range(1,n//2):
+        tau=1+2*ac[1:M+1].sum()
+        if M>=5*tau: break
+    b=n//nblk; bm=y[:b*nblk].reshape(nblk,b).mean(1)
+    return max(y.std(ddof=1)*np.sqrt(max(tau,1.0)/n), bm.std(ddof=1)/np.sqrt(nblk))
+
+def extra_engine(ax,f,model,color,ls,label,exp,disc=100.0,slot=3,minlen=50.0):
+    """Other engines on the same panel (optional CSV): JAX-MD N1 replicas, i-PI runs. Mean +- SE (larger of 10-block and Sokal) over t>=disc ps per replica;
+    text block stacked top-right (slot 0 = top). Replicas with <minlen ps after the discard are shown as the last value only."""
+    if not os.path.exists(FD+f): return None
+    R=load(f); reps=sorted(set(r['replica'] for r in R if r['model']==model))
+    if not reps: return None
+    parts=[]; tmax=0
+    for i,rep in enumerate(reps):
+        sel=lambda r,rep=rep:r['model']==model and r['replica']==rep
+        t=col(R,'t_ps',sel); y=col(R,'rho_g_cm3',sel); s=smooth(y,5); ax.plot(t[2:2+len(s)],s,color=color,ls=ls,lw=0.7,alpha=0.9,label=label if i==0 else None)
+        tmax=max(tmax,t.max()); m=t>=disc
+        parts.append((rep,y[m].mean(),iat_se(y[m]),m.sum(),y[-20:].mean()) if m.sum()>=20 and t.max()>=disc+minlen else (rep,np.nan,np.nan,0,y[-20:].mean()))
+    if model=='jaxmd':
+        ok=[p for p in parts if p[3]>0]
+        txt=(f'{label} {np.mean([p[1] for p in ok]):.4f} $\\pm$ {np.sqrt(np.sum([p[2]**2 for p in ok]))/len(ok):.4f} (n={len(ok)})' if ok else f'{label} in progress: {tmax:.0f} ps, last {np.mean([p[4] for p in parts]):.3f}')
+    else:
+        txt=f'{label}: '+', '.join(f'{p[0]} {p[1]:.3f}$\\pm${p[2]:.3f}' if p[3]>0 else f'{p[0]} {p[4]:.3f}' for p in parts)+f' (>{disc:.0f} ps)'
+    box=dict(fc='white', ec='none', alpha=0.92, pad=0.25)
+    ax.text(0.98, 0.97-slot*0.075, txt, transform=ax.transAxes, ha='right', va='top', fontsize=5.8, color=color, bbox=box, zorder=6)
+    return dict(parts=parts,tmax=tmax,label=label)
 
 def density(ax,f,exp,exp_lab,disc,ylim):
     """ML/MM: one thin line per replica (n=3); text/band = mean of whole-run replica means +- SE between replicas (n=3).
@@ -28,7 +61,7 @@ def density(ax,f,exp,exp_lab,disc,ylim):
     means=[]
     for i,rep in enumerate(reps):
         sel=lambda r,rep=rep:r['model']=='mlmm' and r['replica']==rep
-        t=col(R,'t_ps',sel); y=col(R,'rho_g_cm3',sel); s=smooth(y); ax.plot(t[7:7+len(s)],s,color=ML,lw=0.6,alpha=0.8,label='ML/MM' if i==0 else None)
+        t=col(R,'t_ps',sel); y=col(R,'rho_g_cm3',sel); s=smooth(y); ax.plot(t[7:7+len(s)],s,color=ML,lw=0.6,alpha=0.8,label='ML/MM pyCHARMM' if i==0 else None)
         means.append(y[t>=disc].mean())   # ML/MM: discard first `disc` ps (table convention: 50 ps DCM, 20 ps acetone)
     sel=lambda r:r['model']=='cgenff'; t=col(R,'t_ps',sel); y=col(R,'rho_g_cm3',sel); s=smooth(y)
     ax.plot(t[7:7+len(s)],s,color=MM,ls='--',lw=0.8,label='CGenFF')
@@ -42,10 +75,17 @@ def density(ax,f,exp,exp_lab,disc,ylim):
     box=dict(fc='white', ec='none', alpha=0.92, pad=0.25)
     for i,(txt,ink) in enumerate((
             (f'CGenFF {mc:.4f} $\\pm$ {sc:.4f} ({d(mc):+.1f}%)', MM),
-            (f'ML/MM {m:.4f} $\\pm$ {se:.4f} ({d(m):+.1f}%, n=3)', ML),
+            (f'pyCHARMM {m:.4f} $\\pm$ {se:.4f} ({d(m):+.1f}%, n=3)', ML),
             (f'expt {exp:.4f}', K))):
         ax.text(0.98, 0.02+i*0.072, txt, transform=ax.transAxes, ha='right', va='bottom', fontsize=6.2, color=ink,
                 bbox=box, zorder=6)
+    xe={}
+    if f=='dcm_a_density.csv':
+        xe['jaxmd']=extra_engine(ax,'dcm_a_density_jaxmd.csv','jaxmd',JX,'-','JAX-MD',exp,slot=0)
+        xe['ipi_cl']=extra_engine(ax,'dcm_a_density_ipi.csv','ipi_cl',IP,':','i-PI cl.',exp,disc=50.0,slot=1,minlen=30.0)
+        xe['ipi_pg4']=extra_engine(ax,'dcm_a_density_ipi.csv','ipi_pg4',IP,'-.','i-PI P=4',exp,disc=50.0,slot=2,minlen=30.0)
+        ax.set_ylim(ylim[0],max(ylim[1],1.46,(max(max(p[4] for p in xe['jaxmd']['parts']),1.0) if xe.get('jaxmd') else 0)+0.04))
+    print('extra engines',xe)
     print('density',f,'replica means',np.round(means,4),'ML/MM',round(m,4),round(se,4),'CGenFF',round(mc,4),round(sc,4),'n pts',len(y))
     return dict(ml=(m,se,d(m),means,reps),cg=(mc,sc,d(mc)))
 
@@ -194,6 +234,7 @@ def fig(kind):
     h,l=a.get_legend_handles_labels(); h2,l2=c.get_legend_handles_labels()
     hh=[];ll=[]
     for x,y in list(zip(h,l))+list(zip(h2,l2))+list(zip(*b.get_legend_handles_labels())):
+        y='ML/MM' if y=='ML/MM pyCHARMM' else y   # legend keeps the short engine name (text blocks say pyCHARMM)
         if y not in ll: hh.append(x); ll.append(y)
     f.legend(hh,ll,loc='outside lower center',ncol=len(ll) if len(ll)<=6 else 4,frameon=False)
     return f,info
