@@ -1,0 +1,11 @@
+# columns: molecule (dcm|aco), lambda_eps (blank for non-scan rows), label, B2_300K_cm3_per_mol (classical+1st quantum correction), se, potential_key. ONLY two lambda points exist per molecule (stock=1, tuned). Source: <home>/analysis/virial_B2/results/B2_table.csv (T=300 K rows; hybrid, hybT_pet, cgenff) and B2_summary.json meta.eps_scale. Experiment NH1970 values are a correlation evaluation, LS2006 is an EOS.
+molecule,lambda_eps,label,B2_300K_cm3mol,se,potential_key
+dcm,1.0000,stock,-587.9,2.1,hybrid
+dcm,1.2010,tuned,-708.8,2.1,hybT_pet201
+dcm,,CGenFF classical,-560.5,1.6,cgenff
+dcm,,experiment NH1970 (correlation),-847.6,,exp
+aco,1.0000,stock,-1599.3,11.0,hybrid
+aco,0.8207,tuned,-1422.7,10.1,hybT_pet
+aco,,CGenFF classical,-2042.3,18.9,cgenff
+aco,,experiment NH1970 (correlation),-1989.1,,exp
+aco,,experiment LS2006 EOS,-1933.7,,exp

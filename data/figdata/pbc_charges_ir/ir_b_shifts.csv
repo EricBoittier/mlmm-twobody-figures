@@ -1,0 +1,11 @@
+# model; estimator; gas-to-liquid C=O shift (cm-1); err = bootstrap SE (cm-1; blank = single estimate). ML/MM 297/302 K, CGenFF 302/303 K. learned dipole = E3x one-body (ML/MM) and E3x MP2-clean one-body (CGenFF) as in manuscript Table. Experiment -19.0 (Max & Chapados).
+model,estimator,shift_cm1,err_cm1
+ML/MM,peak,-19.14504,2.1670835
+ML/MM,centroid,-20.566041,1.0858241
+ML/MM,bond coordinate,-19.953618,
+ML/MM,learned dipole (peak),-20.114907,2.2892473
+CGenFF,peak,4.568365,1.5407456
+CGenFF,centroid,2.0505398,0.20730134
+CGenFF,bond coordinate,1.3678208,0.107983
+CGenFF,learned dipole (peak),3.6447248,1.5793207
+experiment,peak,-19,

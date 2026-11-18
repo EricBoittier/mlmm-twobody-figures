@@ -1,0 +1,136 @@
+"""Fig. 1 (DCM) and Fig. 3 (acetone): quantitative redraw. Own script; data from data/figdata/dcm_aco/ -> out/fig05_dcm.pdf, out/fig06_acetone.pdf. mmml 'nature' style."""
+import sys, os
+from pathlib import Path
+REPO = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO)); sys.path.insert(0, str(REPO / 'scripts'))
+DATA = str(REPO / 'data') + '/'; OUTD = str(REPO / 'out') + '/'
+os.makedirs(OUTD, exist_ok=True)
+import sys,csv,os,glob
+import numpy as np, matplotlib; matplotlib.use("Agg")
+import matplotlib.pyplot as plt, matplotlib.image as mpimg
+from matplotlib.gridspec import GridSpec
+from figstyle import apply_plot_style, find_overlapping_text
+apply_plot_style("nature")
+plt.rcParams.update({'font.size':6.5,'axes.labelsize':7,'xtick.labelsize':6,'ytick.labelsize':6,'legend.fontsize':6.5,'lines.linewidth':0.8,'axes.linewidth':0.6,'pdf.fonttype':42})
+ML,MM,LAM,K="#0072B2","#D55E00","#56B4E9","#000000"; GRN="#009E73"
+FD=DATA+'figdata/dcm_aco/'; OUT=OUTD
+def load(f): return list(csv.DictReader(l for l in open(FD+f) if not l.startswith('#')))
+def col(R,k,sel=None): return np.array([float(r[k]) if r[k]!='' else np.nan for r in R if (sel is None or sel(r))])
+def smooth(y,w=15): return np.convolve(y,np.ones(w)/w,mode='valid')
+def grid(ax): ax.grid(True,alpha=0.2,lw=0.4)
+def tag(ax,s): ax.text(-0.13,1.04,s,transform=ax.transAxes,fontsize=8,fontweight='bold',ha='right',va='bottom')
+
+def density(ax,f,exp,exp_lab,disc,ylim):
+    """ML/MM: one thin line per replica (n=3); text/band = mean of whole-run replica means +- SE between replicas (n=3).
+    CGenFF: single replica, whole-run mean +- 5-block SE (n=1 replica; shown to 500 ps of 2200 ps)."""
+    R=load(f); reps=sorted(set(r['replica'] for r in R if r['model']=='mlmm'))
+    means=[]
+    for i,rep in enumerate(reps):
+        sel=lambda r,rep=rep:r['model']=='mlmm' and r['replica']==rep
+        t=col(R,'t_ps',sel); y=col(R,'rho_g_cm3',sel); s=smooth(y); ax.plot(t[7:7+len(s)],s,color=ML,lw=0.6,alpha=0.8,label='ML/MM' if i==0 else None)
+        means.append(y[t>=disc].mean())   # ML/MM: discard first `disc` ps (table convention: 50 ps DCM, 20 ps acetone)
+    sel=lambda r:r['model']=='cgenff'; t=col(R,'t_ps',sel); y=col(R,'rho_g_cm3',sel); s=smooth(y)
+    ax.plot(t[7:7+len(s)],s,color=MM,ls='--',lw=0.8,label='CGenFF')
+    ax.axhline(exp,color=K,lw=0.8,label=exp_lab)
+    m=np.mean(means); se=np.std(means,ddof=1)/np.sqrt(len(means))
+    bl=[b.mean() for b in np.array_split(y,5)]; mc=y.mean(); sc=np.std(bl,ddof=1)/np.sqrt(5)
+    ax.axhspan(m-se,m+se,color=ML,alpha=0.25,lw=0); ax.axhspan(mc-sc,mc+sc,color=MM,alpha=0.25,lw=0)
+    d=lambda v:100*(v-exp)/exp
+    ax.text(0.98,0.03,f'means (ML/MM: first {disc} ps discarded; CGenFF: whole run; shaded: $\\pm$SE)\nML/MM {m:.4f} $\\pm$ {se:.4f} (n=3 replicas; {d(m):+.1f}%)\nCGenFF {mc:.4f} $\\pm$ {sc:.4f} (5 blocks, 36 \u00c5 box; {d(mc):+.1f}%)\nexpt {exp:.4f}',
+            transform=ax.transAxes,ha='right',va='bottom',fontsize=5.4,linespacing=1.3)
+    ax.set_xlim(0,500); ax.set_xlabel('t (ps)'); ax.set_ylabel(r'$\rho$ (g cm$^{-3}$)'); ax.set_ylim(*ylim); grid(ax)
+    print('density',f,'replica means',np.round(means,4),'ML/MM',round(m,4),round(se,4),'CGenFF',round(mc,4),round(sc,4),'n pts',len(y))
+    return dict(ml=(m,se,d(m),means,reps),cg=(mc,sc,d(mc)))
+
+def b2(ax,f,exp_series,exp_lab,exp_val_series):
+    R=load(f); st=[('mlmm',ML,'-','ML/MM'),('mlmm_lam_eps',LAM,'-',r'$\lambda_\epsilon$-scaled'),('cgenff',MM,'--','CGenFF')]
+    out={}
+    for s,c,ls,lab in st:
+        sel=lambda r,s=s:r['series']==s; T_=col(R,'T_K',sel); y=col(R,'B2_cm3mol',sel); e=col(R,'B2_se',sel); o=np.argsort(T_)
+        ax.plot(T_[o],y[o],color=c,ls=ls,label=lab); ax.fill_between(T_[o],(y-e)[o],(y+e)[o],color=c,alpha=0.25,lw=0)
+    sel=lambda r:r['series']==exp_series; T_=col(R,'T_K',sel); y=col(R,'B2_cm3mol',sel); o=np.argsort(T_)
+    ax.plot(T_[o],y[o],color=K,lw=0.8,label=exp_lab)
+    g=lambda s:float(col(R,'B2_cm3mol',lambda r:r['series']==s and float(r['T_K'])==300)[0])
+    ex=g(exp_series); vals={s:g(s) for s,_,_,_ in st}
+    txt=f'$B_2$(300 K), cm$^3$ mol$^{{-1}}$\n'+'\n'.join(f'{lab} {vals[s]:.0f} ({100*(vals[s]-ex)/ex:+.0f}%)' for s,_,_,lab in st)+f'\nexpt {ex:.0f}'
+    ax.axvline(300,color='0.6',lw=0.4,ls=':')
+    ax.text(0.97,0.04,txt,transform=ax.transAxes,ha='right',va='bottom',fontsize=5.8,linespacing=1.3)
+    ax.set_xlabel('T (K)'); ax.set_ylabel(r'$B_2$ (cm$^3$ mol$^{-1}$)'); grid(ax)
+    return vals,ex
+
+def first_peak(r,g,lo,hi):
+    m=(r>=lo)&(r<=hi); i=np.argmax(g[m]); return r[m][i],g[m][i]
+
+def render_panel(ax,pat):
+    import json
+    fs=sorted(glob.glob(DATA+'renders/'+pat))
+    if not fs: return False
+    im=mpimg.imread(fs[0]); ax.imshow(im); ax.set_axis_off()
+    # scale: projected cube width = L(cos10+sin10) (rotation -70x,10y); measure opaque bbox width
+    try:
+        L=json.load(open(fs[0][:-4]+'.json'))['box_length_A']
+        opaque=(im[...,3]>0.5) if im.shape[2]==4 else (im[...,:3].min(2)<0.95)
+        xs=np.where(opaque.any(0))[0]; pxA=(xs[-1]-xs[0])/(L*(np.cos(np.radians(10))+np.sin(np.radians(10))))
+        h,w=im.shape[:2]; bar=10*pxA; x0=0.05*w; y0=0.92*h
+        ax.plot([x0,x0+bar],[y0,y0],color='k',lw=1.5,solid_capstyle='butt'); ax.text(x0+bar/2,y0+0.02*h,'10 \u00c5',ha='center',va='top',fontsize=6.5)
+    except Exception as e: print('no scale bar:',e)
+    return im.shape,fs[0]
+
+def finish(f,name):
+    f.canvas.draw(); ov=find_overlapping_text(f); print(name,'overlaps:',ov)
+    f.savefig(OUT+name+'.pdf'); plt.close(f); return ov
+
+def fig(kind):
+    dcm=kind=='dcm'
+    f=plt.figure(figsize=(7,5.3),constrained_layout=True); g=GridSpec(2,2,figure=f)
+    have=bool(glob.glob(DATA+'renders/*'+('dcm' if dcm else 'aco')+'*box*.png'))
+    a=f.add_subplot(g[0,0]); b=f.add_subplot(g[0,1]); c=f.add_subplot(g[1,0] if have else g[1,:]); d=f.add_subplot(g[1,1])
+    info={}
+    if dcm:
+        info['dens']=density(a,'dcm_a_density.csv',1.316,'experiment',50,(1.08,1.34))
+        R=load('dcm_b_rdf.csv'); off={'g_CC':0,'g_ClCl':2.4,'g_HCl':4.8}; lab={'g_CC':'C--C','g_ClCl':'Cl--Cl','g_HCl':'H--Cl'}; pk={}
+        for k,o in off.items():
+            for m,cl,ls,nm in (('mlmm_nvt',ML,'-','ML/MM'),('cgenff_nvt',MM,'--','CGenFF')):
+                sel=lambda x:x['model']==m; r=col(R,'r_A',sel); y=col(R,k,sel); e=col(R,'se_'+k[2:],sel)
+                b.plot(r,y+o,color=cl,ls=ls,lw=0.7,label=nm if k=='g_CC' else None); b.fill_between(r,y+o-e,y+o+e,color=cl,alpha=0.25,lw=0)
+                lo,hi=(3.0,6.0) if k=='g_CC' else ((3.0,5.0) if k=='g_ClCl' else (2.2,3.6))
+                p=first_peak(r,y,lo,hi); pk[(k,nm)]=p; b.plot(*[p[0]],p[1]+o,'v',color=cl,ms=2.5,mew=0)
+            b.axhline(1+o,color='0.7',lw=0.4)
+            info.setdefault('pk',{})[k]=(pk[(k,'ML/MM')],pk[(k,'CGenFF')])
+        b.set_xlim(2,12); b.set_ylim(-0.1,7.6); b.set_xlabel('r (Å)'); b.set_ylabel('g(r) + offset'); grid(b)
+        for k,o in off.items():
+            (rm,gm),(rc,gc)=info['pk'][k]
+            b.text(11.85,o+1.95,f"{lab[k]}: ML/MM {rm:.2f} Å, {gm:.2f};  CGenFF {rc:.2f} Å, {gc:.2f}",fontsize=5.6,ha='right',va='bottom')
+        info['b2']=b2(c,'dcm_c_B2.csv','exp_NagahamaHirata1970_corr','experiment',None)
+        rr=render_panel(d,'*dcm*box*.png')
+    else:
+        info['dens']=density(a,'aco_a_density.csv',0.7847,'experiment',20,(0.66,0.85))
+        ML_=np.load(DATA+'analysis/figure_uq_audit/data/rdf_blocks_ml.npz'); CG_=np.load(DATA+'analysis/figure_uq_audit/data/rdf_blocks_cg.npz')
+        for k,nm,o,lo,hi in (('C(O)-C(O)','C(O)--C(O)',0.0,3.0,6.0),('O-H(methyl)','O--H(methyl)',2.4,1.8,3.6)):
+            for D_,tg,cl,ls,mn in ((ML_,'ml',ML,'-','ML/MM'),(CG_,'cg',MM,'--','CGenFF')):
+                r=D_[f'{tg}_ACO_r']; y=D_[f'{tg}_ACO_{k}_g']; e=D_[f'{tg}_ACO_{k}_se']
+                b.plot(r,y+o,color=cl,ls=ls,lw=0.7,label=mn if k=='C(O)-C(O)' else None); b.fill_between(r,y+o-e,y+o+e,color=cl,alpha=0.25,lw=0)
+                p=first_peak(r,y,lo,hi); i=np.argmin(abs(r-p[0])); info.setdefault('pk',{})[(k,mn)]=(p[0],p[1],e[i])
+                b.plot([p[0]],[p[1]+o],'v',color=cl,ms=2.5,mew=0)
+            b.axhline(1+o,color='0.7',lw=0.4)
+            pm=info['pk'][(k,'ML/MM')]; pc=info['pk'][(k,'CGenFF')]
+            b.text(11.85,o+1.95,f"{nm}: ML/MM {pm[0]:.2f} \u00c5, {pm[1]:.2f};  CGenFF {pc[0]:.2f} \u00c5, {pc[1]:.2f}",fontsize=5.6,ha='right',va='bottom')
+        print('aco rdf peaks',info['pk'])
+        b.set_xlabel('r (Å)'); b.set_ylabel('g(r) + offset'); b.set_xlim(1.5,12); b.set_ylim(-0.1,5.2); grid(b)
+        info['b2']=b2(c,'aco_c_B2.csv','exp_LemmonSpan2006_EOS','experiment',None)
+        rr=render_panel(d,'*aco*box*.png')
+    for ax,s in zip((a,b,c),'abc'): tag(ax,'('+s+')')
+    if rr:
+        tag(d,'(d)'); sh=rr[0]; px=sh[1]
+        info['render']=rr[1]
+    else:
+        d.set_axis_off()
+    h,l=a.get_legend_handles_labels(); h2,l2=c.get_legend_handles_labels()
+    hh=[];ll=[]
+    for x,y in list(zip(h,l))+list(zip(h2,l2))+list(zip(*b.get_legend_handles_labels())):
+        if y not in ll: hh.append(x); ll.append(y)
+    f.legend(hh,ll,loc='outside lower center',ncol=len(ll) if len(ll)<=6 else 4,frameon=False)
+    return f,info
+if __name__=='__main__':
+    for kind,name in (('dcm','fig05_dcm'),('aco','fig06_acetone')):
+        f,info=fig(kind); finish(f,name); print(kind,info)

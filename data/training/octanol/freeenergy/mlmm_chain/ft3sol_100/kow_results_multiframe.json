@@ -1,0 +1,200 @@
+{
+ "tag": "ft3sol_100",
+ "T": 292.15,
+ "n_frames": 1,
+ "frames_complete": [
+  0
+ ],
+ "frames_partial": {
+  "1": {
+   "water_fwd": 0,
+   "water_rev": 0,
+   "wetoct_fwd": 0,
+   "wetoct_rev": 0
+  }
+ },
+ "per_frame": {
+  "0": {
+   "chains": {
+    "water_fwd": {
+     "windows": 32,
+     "complete": true,
+     "dG": -6.340356376280225,
+     "err": 0.16745883344477303,
+     "dG_TI_cubic": -6.051536866474947,
+     "S1": 0.7680830649618081,
+     "S2": 5.572273311318416,
+     "min_overlap": 0.032677532731548393,
+     "sens": {
+      "discard_10ps": -6.062832925857437,
+      "discard_40ps": -6.044998240584333,
+      "first_half": -5.705649487848631,
+      "every_other_S2": -6.282086547986564
+     },
+     "BAR": {
+      "dG": -5.883701773245259,
+      "err": 0.1391833645704356
+     }
+    },
+    "water_rev": {
+     "windows": 32,
+     "complete": true,
+     "dG": -5.655818539376564,
+     "err": 0.15339617278389245,
+     "dG_TI_cubic": -5.452653503503496,
+     "S1": 0.5031153376340757,
+     "S2": 5.152703201742488,
+     "min_overlap": 0.03982596984961234,
+     "sens": {
+      "discard_10ps": -5.57283105497225,
+      "discard_40ps": -5.306531292269078,
+      "first_half": -5.859849335860148,
+      "every_other_S2": -5.705237673073502
+     },
+     "BAR": {
+      "dG": -5.629812413316046,
+      "err": 0.12548502989683066
+     }
+    },
+    "wetoct_fwd": {
+     "windows": 32,
+     "complete": true,
+     "dG": -5.252931339668947,
+     "err": 0.28108818169607275,
+     "dG_TI_cubic": -5.310671255792479,
+     "S1": 0.35676482539681986,
+     "S2": 4.896166514272127,
+     "min_overlap": 0.013972938359109711,
+     "sens": {
+      "discard_10ps": -5.9267842835497175,
+      "discard_40ps": -5.395129646349715,
+      "first_half": -5.251631340531517,
+      "every_other_S2": -5.414820696263535
+     },
+     "BAR": {
+      "dG": -5.2592378095832535,
+      "err": 0.2457559299543055
+     }
+    },
+    "wetoct_rev": {
+     "windows": 32,
+     "complete": true,
+     "dG": -3.878619317645361,
+     "err": 0.28038900928238536,
+     "dG_TI_cubic": -3.395578363706343,
+     "S1": 0.25184032109917803,
+     "S2": 3.626778996546183,
+     "min_overlap": 0.022619249472470404,
+     "sens": {
+      "discard_10ps": -3.7346196901278645,
+      "discard_40ps": -4.498220831269197,
+      "first_half": -4.542409251765728,
+      "every_other_S2": -4.273583367188562
+     },
+     "BAR": {
+      "dG": -3.661396095836468,
+      "err": 0.24872827978388348
+     }
+    }
+   },
+   "dG_water": -5.998087457828394,
+   "half_hyst_water": 0.3422689184518304,
+   "err_water": 0.11354827907483893,
+   "dG_water_BAR": -5.756757093280653,
+   "dG_wetoct": -4.565775328657154,
+   "half_hyst_wetoct": 0.6871560110117931,
+   "err_wetoct": 0.19851231851925588,
+   "dG_wetoct_BAR": -4.460316952709861,
+   "logKow": -1.0714544799374428,
+   "logKow_err_stat": 0.17107571449345377,
+   "logKow_err_hyst": 0.574269623554333,
+   "logKow_BAR": -0.9698141685004419,
+   "logKow_fwd_only": -0.8134584657517723,
+   "logKow_rev_only": -1.329450494123114
+  }
+ },
+ "aggregate": {
+  "logKow": {
+   "mean": -1.0714544799374428,
+   "sd": null,
+   "se": null,
+   "n": 1
+  },
+  "logKow_BAR": {
+   "mean": -0.9698141685004419,
+   "sd": null,
+   "se": null,
+   "n": 1
+  },
+  "logKow_fwd_only": {
+   "mean": -0.8134584657517723,
+   "sd": null,
+   "se": null,
+   "n": 1
+  },
+  "logKow_rev_only": {
+   "mean": -1.329450494123114,
+   "sd": null,
+   "se": null,
+   "n": 1
+  },
+  "dG_water": {
+   "mean": -5.998087457828394,
+   "sd": null,
+   "se": null,
+   "n": 1
+  },
+  "dG_wetoct": {
+   "mean": -4.565775328657154,
+   "sd": null,
+   "se": null,
+   "n": 1
+  },
+  "half_hyst_water": {
+   "mean": 0.3422689184518304,
+   "sd": null,
+   "se": null,
+   "n": 1
+  },
+  "half_hyst_wetoct": {
+   "mean": 0.6871560110117931,
+   "sd": null,
+   "se": null,
+   "n": 1
+  },
+  "dG_water_fwd": {
+   "mean": -6.340356376280225,
+   "sd": null,
+   "se": null,
+   "n": 1
+  },
+  "dG_water_rev": {
+   "mean": -5.655818539376564,
+   "sd": null,
+   "se": null,
+   "n": 1
+  },
+  "dG_wetoct_fwd": {
+   "mean": -5.252931339668947,
+   "sd": null,
+   "se": null,
+   "n": 1
+  },
+  "dG_wetoct_rev": {
+   "mean": -3.878619317645361,
+   "sd": null,
+   "se": null,
+   "n": 1
+  },
+  "logKow_from_mean_dG": -1.0714544799374428,
+  "mean_stat_err_per_frame": 0.17107571449345377,
+  "mean_hyst_err_per_frame": 0.574269623554333
+ },
+ "exp": {
+  "Hansch_Leo_298K": -0.77,
+  "292K": -0.824
+ },
+ "classical_CGenFF": -0.73,
+ "settings": "ML/MM solute-only (MMML_ML_SOLUTE), student wmo_ft3_al5g3, 32 v2 states x 100 ps, 20 ps discarded; per chain analyse_mlmm.py MBAR (S1+S2) + adjacent BAR; leg dG = mean(fwd, rev); SE over frames",
+ "generated": "2026-11-17 19:39"
+}

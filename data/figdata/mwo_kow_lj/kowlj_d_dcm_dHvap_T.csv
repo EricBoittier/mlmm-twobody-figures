@@ -1,0 +1,8 @@
+# columns: T_K, dHvap_stock, dHvap_fit (lambda_eps=1.2010), dHvap_target (ideal-gas-basis reference) in kJ/mol; DCM, PET student, canonical gas (paper lambda_eps=1.201 (clean-replica volume, rho=1.260 g/cm3)). Slopes J/mol/K: stock -47.2, fit -47.8, target -46.5. Source: <home>/analysis/refcheck_2026-11-17/s3/s3_refit_dcm_rho1.260.json variants['gasfix+ideal'].models.pet. Two T~300 K points (T300_s7, T300_dyn).
+T_K,dHvap_stock,dHvap_fit,dHvap_target
+259.67,28.482133925343966,30.804877592768317,30.770670281877003
+279.77,27.672789897503026,29.986701777446154,29.86628279379299
+299.76,26.578965852675225,28.874088245683105,28.946430257898324
+300.19,26.561428449040363,28.86196442243298,28.926075146569406
+319.99,25.730757593793747,28.018864725452318,27.996929172731903
+340.42,24.69155878015114,26.9734389100681,27.019623892236364

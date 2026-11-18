@@ -1,0 +1,8 @@
+# SE (kcal/mol) of the STOCK dHvap scan points, liquid-side (24 frames + thermo SE), from s3_dhvap_recon_points.csv; fit/target columns have no SE (reweighted, ESS 1.3-3.4 of 19).
+T_K,se_stock_kcal
+259.67,0.0211
+279.77,0.0240
+299.76,0.0243
+300.19,0.0213
+319.99,0.0239
+340.42,0.0249

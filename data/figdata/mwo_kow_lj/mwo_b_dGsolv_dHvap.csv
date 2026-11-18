@@ -1,0 +1,18 @@
+# columns: species, quantity (dG_solv|dH_vap), method, value_kcal_mol (user-supplied headline value), sem_kcal_mol (where source has one), verification, source. Classical = TIP3P/CGenFF (dH_vap source B_x0.0/B_x1.0 label is the classical run). UQ added 18 Nov: ML/MM dG_solv sem = MBAR statistical error of the single 300 K chain (results.json base.err, n=1 chain, no replica); TIP3P/CGenFF sem = SE of 3 replicas (dG_MBAR_sem).
+species,quantity,method,value_kcal_mol,sem_kcal_mol,verification,source
+water,dG_solv,ML/MM,-8.66,0.171162144103789,verified: -8.657,<home>/training/watmeoh/freeenergy/mlmm/W_ft59_T300_f1_ljfix_v2/results.json
+water,dG_solv,ML/MM+density,-5.51,,"user-supplied, source not traced",
+water,dG_solv,TIP3P/CGenFF,-6.3,0.025497153612301426,verified: -6.300,<home>/training/watmeoh/freeenergy/results_classical.json
+water,dG_solv,experiment,-6.33,,verified: -6.325,<home>/training/watmeoh/freeenergy/results_classical.json
+methanol,dG_solv,ML/MM,-4.77,0.22080803132731548,verified: -4.771,<home>/training/watmeoh/freeenergy/mlmm/M_ft59_T300_f1_v2/results.json
+methanol,dG_solv,ML/MM+density,-4.12,,"user-supplied, source not traced",
+methanol,dG_solv,TIP3P/CGenFF,-4.47,0.02306011328950283,verified: -4.474,<home>/training/watmeoh/freeenergy/results_classical.json
+methanol,dG_solv,experiment,-4.85,,verified: -4.850,<home>/training/watmeoh/freeenergy/results_classical.json
+water,dH_vap,ML/MM,10.59,,MISMATCH: thermo/dhvap_mlmm_ft59.json gives 10.315; 10.59 user-supplied,<home>/training/watmeoh/thermo/dhvap_mlmm_ft59.json
+water,dH_vap,ML/MM+density,9.0,,"user-supplied, source not traced",
+water,dH_vap,TIP3P/CGenFF,10.4,0.0006922911981734122,verified: 10.395,<home>/training/watmeoh/thermo/dhvap_classical.json
+water,dH_vap,experiment,10.51,,NIST 43.99 kJ/mol = 10.51 (scorecard/exp_reference.md),<home>/training/watmeoh/scorecard/exp_reference.md
+methanol,dH_vap,ML/MM,8.19,0.054319947037772646,verified: 8.193,<home>/training/watmeoh/thermo/dhvap_mlmm_ft59.json
+methanol,dH_vap,ML/MM+density,7.87,,"user-supplied, source not traced",
+methanol,dH_vap,TIP3P/CGenFF,8.79,0.0010277044494204346,verified: 8.787,<home>/training/watmeoh/thermo/dhvap_classical.json
+methanol,dH_vap,experiment,8.95,,NIST 37.46 kJ/mol = 8.95 (scorecard/exp_reference.md),<home>/training/watmeoh/scorecard/exp_reference.md

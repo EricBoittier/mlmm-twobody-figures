@@ -1,0 +1,4 @@
+out/
+out_smoke/
+__pycache__/
+*.pyc

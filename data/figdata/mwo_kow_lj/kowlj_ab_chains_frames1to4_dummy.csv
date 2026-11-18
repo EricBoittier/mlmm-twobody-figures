@@ -1,0 +1,18 @@
+# DUMMY synthetic placeholders for frames 1-4 (jobs 273901-273904 not finished): columns frame, box, direction, dG_MBAR, dG_MBAR_err, dG_BAR, dG_TI_cubic (kcal/mol). Gaussian scatter (sd 0.35) about frame-0 values; seed 20261117.
+frame,box,direction,dG_MBAR,dG_MBAR_err,dG_BAR,dG_TI_cubic
+1,water40,fwd,-5.718,0.216,-5.734,-5.576
+1,water40,rev,-6.225,0.280,-5.968,-6.240
+1,wetoct40,fwd,-5.401,0.151,-5.055,-5.547
+1,wetoct40,rev,-3.920,0.119,-3.679,-3.825
+2,water40,fwd,-6.344,0.195,-5.962,-6.200
+2,water40,rev,-5.559,0.240,-5.157,-5.533
+2,wetoct40,fwd,-5.500,0.246,-5.386,-5.213
+2,wetoct40,rev,-3.401,0.242,-3.023,-3.709
+3,water40,fwd,-6.502,0.161,-6.170,-6.453
+3,water40,rev,-5.393,0.180,-4.994,-5.564
+3,wetoct40,fwd,-4.765,0.220,-4.542,-4.583
+3,wetoct40,rev,-3.729,0.223,-3.392,-3.715
+4,water40,fwd,-6.470,0.188,-6.115,-6.502
+4,water40,rev,-5.582,0.108,-5.426,-5.645
+4,wetoct40,fwd,-5.128,0.226,-5.030,-4.830
+4,wetoct40,rev,-3.103,0.157,-3.005,-2.621

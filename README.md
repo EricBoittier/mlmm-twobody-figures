@@ -1,0 +1,72 @@
+# mlmm-twobody-figures
+
+Reproducer for every figure (main text and Supporting Information) of the ML/MM two-body liquids manuscript
+(DCM, acetone, water/methanol/octanol; karml / CHARMM + JAX-MD). Everything is redrawn **only from saved data in `data/`**:
+no MD, no GPU, no cluster paths. Python 3.10+ with `numpy`, `matplotlib`, `pillow` (see `requirements.txt`).
+
+```
+pip install -r requirements.txt
+python reproduce_all.py        # or: make        -> out/*.pdf (about 40 s)
+python tests/smoke_test.py     # or: make smoke  -> clean venv + fresh clone + file-access audit
+```
+
+## Layout
+- `scripts/` figure scripts (the manuscript repo's `make_fig*.py`, with data paths rewritten to `data/` and output to `out/`),
+  plus small vendored helpers (`acodcm_helpers.py`, `acodcm_exp_ir.py`); `figstyle.py` is the plotting-style module of the mmml package
+  (only matplotlib/numpy are needed); `esp_boot.py` the conformer-bootstrap helper.
+- `data/` minimal saved inputs (about 79 MB). `data/figdata/*` are the small per-panel csv tables (with `MANIFEST.csv` stating the source of each);
+  `data/analysis/...`, `data/handoff/...`, `data/training/...` mirror the original analysis directories but contain **only the arrays the plots read**
+  (npz keys not used by any figure were dropped; float64 kept; no downsampling except where noted below); `data/renders/` are the POV-Ray renderings (raster).
+- `extract/build_data.py` how `data/` was made from the original (cluster-side) directories. Provenance only: it needs those directories and is **not** run by `reproduce_all.py`.
+- `tests/smoke_test.py`, `tests/compare_to_manuscript.py` (optional pixel comparison against the manuscript PDFs).
+
+## Figure table
+Numbering follows the order of appearance in `v0.tex` at manuscript commit 853f05a; the LaTeX label is the stable key.
+All outputs are `out/<file>.pdf`.
+
+| Fig. | label | file | script | data (under `data/`) | status |
+|---|---|---|---|---|---|
+| 1 | fig:dcm | fig05_dcm | `make_figs_dcm_aco.py` | figdata/dcm_aco/{dcm_a_density,dcm_b_rdf,dcm_c_B2}.csv; analysis/figure_uq_audit/data/rdf_blocks_{ml,cg}.npz; renders/dcm439_36A_box.png | real; (d) raster render. No experimental partial-RDF curves drawn (tables unavailable) |
+| 2 | fig:pbc | fig01_pbc_validation | `make_figs_pbc_charges_ir.py` | figdata/pbc_charges_ir/{pbc_b,pbc_c,pbc_d_*}.csv | (a) schematic drawn in code (not data); (b)-(d) real |
+| 3 | fig:aco | fig06_acetone | `make_figs_dcm_aco.py` | figdata/dcm_aco/{aco_a_density,aco_c_B2}.csv; analysis/figure_uq_audit/data/rdf_blocks_{ml,cg}.npz; renders/aco379_36A_box.png | real; (d) raster render |
+| 4 | fig:dcmnet | fig09_dcmnet | `make_figs_pbc_charges_ir.py` (+ `make_fig09_farfield.py`) | analysis/dcmnet_rescore/data/{esp_points_distance,esp_points_farfield}.npz, esp_rmse_*.csv; analysis/esp_polarization/data/*; renders/aco_dcmnet_sites.png | real; (a) raster render |
+| 5 | fig:ir | fig07_ir | `make_figs_pbc_charges_ir.py` | figdata/pbc_charges_ir/{ir_a_spectra,ir_b_shifts}.csv | real (300 K column provenance is an open item of the manuscript) |
+| 6 | fig:mwo | fig06_water_methanol_octanol | `make_fig06_water_methanol_octanol.py` | figdata/mwo_kow_lj/{mwo_*,kowlj_ab_*}.csv; training/octanol/.../kow_results_multiframe.json (snapshot) | **frames 1-4 of the K_ow chains are DUMMY placeholders (marked in the figure)**; frame 0, schedule, mixing, overlap real; (d),(e) schematic parts drawn in code |
+| 7 | fig:kowlj | fig07_kow_lj | `make_fig07_simple.py` | figdata/mwo_kow_lj/kowlj_{ab_classical_replicas,c,d,e}*.csv; kow_results_multiframe.json; renders/octanol_kow_inset_meoh.png | real (frame 0 only); (a) raster render |
+| S1 | si:fig:data | fig02_data | `make_figs_si.py fig02` | training/acodcm/*/{train,valid}.npz (only `kind`, `r_com`); analysis/parity_report/data/student_vs_teacher_*.npz; analysis/si_figs/data_gen/renders/*.png | real |
+| S2 | si:fig:force-parity | figS02_force_parity | `make_figs_si.py S02` | analysis/parity_report/data/student_vs_teacher_*.npz | real |
+| S3 | si:fig:rotation | figS03_rotation_maps | `make_figs_si.py S03` | analysis/acodcm_figs/data/scan_*_dimer_{y,z}.npz | real |
+| S4 | si:fig:mp2 | figS10_mp2_transfer | `make_figs_si.py S10` | training/acodcm_mp2/results/*.npz; handoff/pbc_mlmm/results/s7/*.npz | real |
+| S5 | si:fig:stress | figS04_stress_fd | `make_figs_si.py S04` | handoff/pbc_mlmm/results/s1_raw/pbc_*_pet_{f32,f64}.json | real (one frame per liquid) |
+| S6 | si:fig:guard | figS05_virial_guard | `make_figs_si.py S05` | handoff/pbc_mlmm/results/s1_raw/viri_forensics_runs.json | real |
+| S7, S8 | si:fig:cons, si:fig:cons2 | figS14_conservation_dcm, figS14_conservation_aco | `make_figS14_conservation.py` | analysis/conservation_fp64/data/{inventory.json,series/*.npz} | real (script from the conservation analysis directory; also writes the drift table to out/) |
+| S9 | si:fig:engines | fig03_engines | `make_figs_si.py fig03` | analysis/engine_parity/data/sp_*.npz (forces only); analysis/acodcm_store/thermo/dcm_nve_long.npz; analysis/engine_parity/runs/restart/.../pbc_nve_jaxmd_nve.npz | **partial**: (b) pressure and (d) speed panels use numbers typed into the script from the SI tables (per-frame pressures and the benchmark logs were not saved); (c) CHARMM and JAX-MD runs do not share a start |
+| S10 | si:fig:cutoff | figS01_cost_cutoff | `make_figs_si.py S01` | analysis/cutoff_cost/frames/npt36_*.npz (energies only) | real (energy differences; timings still TBD in the manuscript) |
+| S11 | si:fig:msd | figS06_msd | `make_figs_si.py S06` | analysis/acodcm_store/traj/{dcm,aco}_nvt_long.npz; results/results.json; manifest.json | real |
+| S12 | si:fig:rdf | figS07_site_rdfs | `make_figs_si.py S07` | analysis/figure_uq_audit/data/rdf_blocks_{ml,cg}.npz | real |
+| S13 | si:fig:ljtune | figS13_lj_tuning | `make_fig07_simple.py` | figdata/mwo_kow_lj/kowlj_{d,e}*.csv | real |
+| S14 | si:fig:irfull | figS08_ir_full | `make_figs_si.py S08` | handoff/pbc_mlmm/results/s2_ir_spectra.npz; analysis/acodcm_store/exp_ir/ (NIST JCAMP-DX) | real |
+| S15 | si:fig:irwindow | figS09_ir_window | `make_figs_si.py S09` | handoff/pbc_mlmm/figs/s2/fig_s2_window_data.npz | real |
+| S16 | si:fig:manybody | figS12_manybody | `make_figs_si.py S12` | analysis/figure_uq_audit/data/manybody_clusters.csv | real |
+
+Not in the manuscript but written/available: `figS11_defects` (made by `make_figs_si.py S11`, panel b is a DUMMY; the section it belongs to was removed from `v0.tex`);
+`fig01_partitioning`, `fig04_validation` and `figures/unused/*` of the manuscript repo (superseded, not reproduced here).
+
+## What cannot be reproduced from saved data (and why)
+- Raster POV-Ray renderings (Fig. 1d, 3d, 4a, 7a, S1 a/d) are included as saved PNGs; the 3-D box/solute structures were rendered on the cluster and are not regenerated here.
+- Schematic elements drawn in code (Fig. 2a, parts of Fig. 6) carry no data.
+- Fig. 6: K_ow chain frames 1-4 do not exist yet; the figure marks them as DUMMY.
+- Fig. S9 b and d: hard-coded table values (see table).
+- Nothing in this repo reruns the simulations, the QM references or the training; those live in the (not included) analysis directories listed in `data/figdata/*/MANIFEST.csv`.
+
+## Provenance notes
+- Per-panel sources (analysis directory or job, relative to the original analysis root) are in `data/figdata/*/MANIFEST.csv`; machine-specific paths have been replaced by `<home>/`.
+  Slurm/sciCORE job ids appear there where a panel came from a specific job (ESP reference: jobs 33243802/33243845).
+- `data/training/octanol/freeenergy/mlmm_chain/ft3sol_100/kow_results_multiframe.json` is a **snapshot** of a file that running chains keep updating
+  (see `data/SNAPSHOT_NOTE.txt`); re-extracting later may add frames to Figs. 6/7.
+- Downsampling: only the pre-existing csv tables (e.g. MSD, mixing, NVE-drift series are stored at the stride noted in their MANIFEST rows); the npz arrays are not thinned.
+- `S06`, `S10`, `S11` run in one process on purpose: the original analysis module sets global matplotlib rcParams at import, which styles S10 and S11 in the published PDFs; `acodcm_helpers.py` reproduces that side effect.
+
+## Fidelity
+`python tests/compare_to_manuscript.py <manuscript checkout>` rasterises each reproduced PDF and the manuscript's (80 dpi, first page).
+At commit time all 23 manuscript figures (and S11) match pixel for pixel (0 differing pixels of the greyscale difference > 16/255).

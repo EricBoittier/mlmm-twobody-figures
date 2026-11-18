@@ -1,0 +1,1 @@
+Snapshot note: kow_results_multiframe.json is a live file written by running free-energy chains; the copy in data/ is the 17 Nov 2026 19:39 version (frame 0 complete, frames 1-4 pending) that the manuscript figures were drawn from. Copied 18 Nov 2026.

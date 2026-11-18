@@ -1,0 +1,14 @@
+{
+ "png": "dcm439_36A_box.png",
+ "n_atoms": 2195,
+ "n_bonds": 1756,
+ "canvas_width": 1400,
+ "renderer": "ASE->POV-Ray orthographic, PSF bonds, jmol colours, transparent bg",
+ "rotation": "-70x, 10y, 0z",
+ "source_trajectory": "<home>/analysis/acodcm_store/traj/dcm_npt_36A.npz",
+ "frame_index": 241,
+ "t_ps": 883.99999998899,
+ "box_length_A": 36.316585540771484,
+ "n_molecules": 439,
+ "psf": "<home>/boxes_scaling/dcm439_36A/model.psf"
+}
