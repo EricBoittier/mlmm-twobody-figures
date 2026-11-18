@@ -45,7 +45,7 @@ def main():
         if bad: ok = False; print("FAIL: files accessed outside repo/venv:\n  " + "\n  ".join(sorted(set(bad))[:30]))
         hits = []
         for f in clone.rglob("*"):
-            if f.is_file() and ".git" not in f.parts and f.suffix in (".py", ".md", ".txt", ".csv", ".json", ".sh", "") and f.name not in ("smoke_test.py", "build_data.py")   # the extractor holds the scrub patterns:
+            if f.is_file() and ".git" not in f.parts and f.suffix in (".py", ".md", ".txt", ".csv", ".json", ".sh", "") and f.name not in ("smoke_test.py", "build_data.py"):  # the extractor holds the scrub patterns
                 t = f.read_text(errors="ignore")
                 hits += [f"{f.relative_to(clone)}: {s}" for s in FORBIDDEN if s in t]
         if hits: ok = False; print("FAIL: machine-specific strings:\n  " + "\n  ".join(hits[:30]))
