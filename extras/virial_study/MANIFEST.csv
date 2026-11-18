@@ -7,5 +7,5 @@ virial_d,all,figures/virial_d_pressure_budget.{pdf,png},real,data/decomposition_
 virial_e,all,figures/virial_e_per_pair.{pdf,png},real,data/pairs_{aco,dcm}.npz,"per molecule pair gap vs centroid distance (20 000 random pairs drawn, seed 0)"
 data,-,data/frames/L1_*.json,real,virial_hybrid.py layer 1 (production calculator; float64 CPU),"raw per-frame results; 40 files"
 data,-,data/frames/L2_*.json + bins_*.npz,real,virial_hybrid.py layer 2 (pair-resolved kernel + Ewald),"raw per-frame results; 40 + 40 files"
-data,-,data/logged_virial_crosscheck.csv,real,DYNA log (VIRI/PRESSI/Ekin) of the production NpT runs vs recomputed values,"acetone agrees to 0.012 kcal/mol; DCM does not (open question in README.md)"
+data,-,data/logged_virial_crosscheck.csv,real,DYNA log (VIRI/PRESSI/Ekin) of the production NpT runs vs recomputed values,"energy, GRMS and virial: acetone agrees (virial 0.012 kcal/mol max); DCM energy/GRMS agree on 19/20 frames but the logged virial is lower by 331 +- 96 kcal/mol (SD); frame 206 is a different state (open question in README.md)"
 legacy,-,legacy_v1/*,superseded,v1 numerics (first package),"DCM taper width wrong (4.5 instead of 5.0); dP columns relabelled dP_at_minus_mol / dP_mol_minus_at"

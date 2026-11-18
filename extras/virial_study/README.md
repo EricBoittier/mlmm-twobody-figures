@@ -34,6 +34,7 @@ Nothing here touches the manuscript; the 23 manuscript figures of this repositor
   For the atomic estimator a **measured** value is also available from the production DYNA log (logged kinetic energy at the frame time; mean T 301.0 K acetone, 300.0 K DCM): 3412.9 atm (acetone), 1854.5 atm (DCM) vs equipartition 3402.5 / 1855.2.
   The centroid kinetic energy is not in any log. To get it, rerun the NpT segment around the frames with velocity output (`.res` restart files contain velocities only at segment ends, not at these frames).
 * Frames: `{aco,dcm}_npt_36A.npz` of the data store; acetone frames 4, 8, ..., 80 (16 ps apart), DCM 20 frames evenly spaced in 20..241 (about 11 ps apart); molecules unwrapped by MIC about the central atom.
+  The box shrinks along the stored run (acetone V = 52661 -> 44757 A^3 between the first and last frame, minimum 43955; DCM 51012 -> 47898, minimum 47410), i.e. the mandated frame set includes the density transient: the per-term means, SEs and `TOTAL P` pool a non-stationary stretch (frames are not an equilibrium ensemble of one state point; per-frame values are in `data/terms_per_frame.csv`).
   Mean +- SE over the 20 frames (treated as independent; autocorrelation not corrected). float64 everywhere (ML evaluated in float64; the production runs used float32 ML with a float64 box).
 
 ## 2. Results (mean +- SE over 20 frames; machine-readable: `data/decomposition_table.csv`, `data/key_numbers.json`)
@@ -138,12 +139,15 @@ The two estimators agree within error for both liquids, as the internal virial t
 
 ## 3. Closure and validation (`data/closure.json`; max over the 20 frames, both liquids)
 
+**Closure** (sum of terms = total) is the first, second and third rows plus the force-route and (at - mol) identities; the jvp-vs-finite-difference row is a separate check of the autodiff itself (its residual is finite-difference noise, not a closure failure).
+
+
 | test | result |
 |---|---|
 | sum of the term derivatives (ML monomer + ML two-body + MM + wall + MBD + flat-bottom + COM-restraint) vs the `jax.jvp` of the full `energy` of the production calculator, atomic and molecular | relative 2.6e-16 (abs 1.8e-12 kcal/mol) |
 | the same with the MM term replaced by the stand-alone pair kernel (Coulomb + LJ, production weights; this is what the splits use) | relative 1.0e-8 (acetone, atomic), 3.5e-7 (acetone, molecular; abs 6.9e-5 kcal/mol), 6.7e-9 / 6.4e-9 (DCM) |
 | stand-alone MM kernel vs production `mm_E`, energy | max abs 2.0e-5 kcal/mol (acetone), 1.4e-5 (DCM); derivative relative <= 4.3e-8 (acetone), 1.6e-7 (DCM) |
-| `jax.jvp` vs central finite difference of the full energy in `s` (h = 1e-5), both modes | max abs 5.6e-4 kcal/mol = 2.9e-4 atm; relative <= 3.5e-7 (atomic), 2.2e-6 (molecular acetone; abs 1.2e-4 kcal/mol, small denominator) |
+| *(separate check, not closure)* `jax.jvp` vs central finite difference of the full energy in `s` (h = 1e-5), both modes | max abs 5.6e-4 kcal/mol = 2.9e-4 atm; relative <= 3.5e-7 (atomic), 2.2e-6 (molecular acetone; abs 1.2e-4 kcal/mol, small denominator) |
 | explicit-force route used by the engines, `-sum F.x` (atomic) and `-sum F.c_m` (molecular) vs positions-only `jvp`, per term (ML monomer, ML two-body, MM, total) | <= 3.1e-11 kcal/mol |
 | `(dE/ds)_at - (dE/ds)_mol = -sum_i u_i . F_i` per term (explicit forces) | <= 1.9e-11 kcal/mol |
 | ML monomer term under molecular strain | exactly 0 |
@@ -151,7 +155,7 @@ The two estimators agree within error for both liquids, as the internal virial t
 | ML two-body weight part from the cutoff-scale difference (`s(R; on, w) -> s(lambda R)`, lambda = 1 +- 1e-4 vs 5e-4) | steps agree to 1.7e-6 relative (the MM weights are fixed at calculator-build time, so their weight part comes from the stand-alone kernel, whose analytic parts sum to the validated total) |
 | bins: sum of per-pair/per-bin values vs the frame total (asserted in the compute script, 1e-7 relative) | passed for all frames |
 | active ML dimers per frame vs the sparse-list cap (acetone 4005) | max 1507 (acetone), 1789 (DCM) |
-| **recomputed `-dE/ds_atomic` vs `-3 x VIRI` logged by CHARMM in the production run at the same time stamp** (`data/logged_virial_crosscheck.csv`) | **acetone: max |diff| 0.012 kcal/mol, 20/20 frames within 0.05 (of 4400-11300). DCM: does NOT agree, see open questions** |
+| **recomputed energy, force RMS and `-dE/ds_atomic` vs the production DYNA log (`USER`, `GRMS`, `-3 x VIRI`) at the same time stamp** (`data/logged_virial_crosscheck.csv`) | **acetone: energy max 2e-4 kcal/mol, GRMS 0.0026 kcal/mol/A (float32 vs float64), virial max 0.012 kcal/mol (of 4400-11300), 20/20 frames. DCM: energy 3e-4 and GRMS 0.0037 agree on 19/20 frames, but the virial does NOT (+331 +- 96 kcal/mol SD, median 323); frame 206 is a different state (energy off by 43 kcal/mol, GRMS 0.28): its 3108 kcal/mol offset is not a virial effect. See open questions** |
 
 Residual that is *not* closed: with the logged kinetic energy, the recomputed acetone pressure differs from the logged `PRESSI` by a constant `-20.4 +- 1.0 atm` (CHARMM kinetic convention; cause not investigated).
 
@@ -208,7 +212,7 @@ atomic and molecular differ here because the pair part differs. (`coul_prod`/`lj
 * (c) `virial_c_wR_vs_pair`: weight part vs pair part (atomic and molecular) per term. (d) `virial_d_pressure_budget`: pressure budget with kinetic and total, production terms separated from the what-if tail variants; the atomic bars (black outline) are what the engines feel.
 * (e) `virial_e_per_pair`: the gap of each molecule pair vs its centroid distance.
 
-Reproduce the data (cluster only): `source` an environment with the variables above, then `python virial_hybrid.py aco` and `... dcm` (about 1.5 / 1 min per frame on 6 cores of a shared workstation; run layers separately with `--layers 1` / `--layers 2` and re-run on a crash: finished frames are skipped), then `python aggregate_v2.py --frames-dir <out> --pairs-dir <out> --out data` (set `TRAJ_STORE`/`THERMO_STORE` for the DYNA cross-check).
+Reproduce the data (cluster only; the published numbers were computed directly on a shared workstation, 4 processes x 6 threads, not through a batch queue): `source` an environment with the variables above, then `python virial_hybrid.py aco` and `... dcm` (about 1.5 / 1 min per frame on 6 cores of a shared workstation; run layers separately with `--layers 1` / `--layers 2` and re-run on a crash: finished frames are skipped), then `python aggregate_v2.py --frames-dir <out> --pairs-dir <out> --out data` (set `TRAJ_STORE`/`THERMO_STORE` for the DYNA cross-check).
 A libOpenCL stub may be needed to import pyCHARMM on nodes without OpenCL (only the PSF is read; no dynamics is run).
 
 ## 6. What is NOT included, and why
@@ -223,7 +227,7 @@ A libOpenCL stub may be needed to import pyCHARMM on nodes without OpenCL (only 
 
 ## 7. Open questions
 
-1. **DCM: the logged virial of the production NpT run does not match a float64 recomputation.** The acetone run does (20/20 frames within 0.012 kcal/mol). For DCM `-3 VIRI_logged` is lower than the recomputed `dE/ds_atomic` by `+469.8 kcal/mol` on average (median 325; one frame, 206, by 3108), i.e. the logged pressure is higher by `~230 atm`: the logged `PRESSI` of these frames averages `+56 +- 125 atm` (consistent with the 1 atm target) while the recomputed total averages `-173 +- 128` (atomic) / `-176 +- 34 atm` (molecular). Excluding frame 206 the offset is `331 +- 94 kcal/mol` (SD, n = 19). This is the size of the documented bad-virial case of the call-1 check (DCM known-bad -1062.06 vs good -1392.2 kcal/mol in `training/acodcm_mp2/val_starts/call1_reference.json`; CPU float64 recompute -1391.1: a bias of +329 kcal/mol), which suggests that the barostat of the DCM 36 A run saw a biased virial, but no cause was established here (frame/time alignment checked: volumes agree to 1e-3 A^3; the offset does not correlate with any single term). If true, the DCM density of that run is affected; this should be checked before the DCM pressure numbers are used in the paper.
+1. **DCM: the logged virial of the production NpT run does not match a float64 recomputation, although energy and forces do.** On 19 of the 20 DCM frames the recomputed energy equals the logged `USER` to 3e-4 kcal/mol and the force RMS equals `GRMS` to 0.0037 kcal/mol/A (acetone: 2e-4 and 0.0026), so the frames and the Hamiltonian are those of the run; only the logged virial differs: `-3 VIRI_logged` is lower than the recomputed `dE/ds_atomic` by `+331 kcal/mol` on average (SD 96, median 323; acetone: -0.003, SD 0.006). The logged pressure is therefore higher by about 164 atm: on these 19 frames the logged `PRESSI` averages `+34 +- 129 atm` (consistent with the 1 atm target) while the recomputed atomic total (with the logged kinetic energy) averages `-130 +- 128 atm` (and the lower-variance molecular estimator on all 20 frames `-176 +- 34`). Frame 206 is a different state from the logged one (energy off by 43 kcal/mol, GRMS 0.28; a frame-time identity problem of the store at that frame; its virial offset of 3108 kcal/mol is not informative and is excluded from the statistics above, but the frame is kept in all tables). The offset is the size of the documented bad-virial case of the call-1 check (DCM known-bad -1062.06 vs good -1392.2 kcal/mol in `training/acodcm_mp2/val_starts/call1_reference.json`; CPU float64 recompute -1391.1: bias +329 kcal/mol) and does not correlate with the box-only tangent or any single term, so the barostat of the DCM 36 A run most likely saw a biased virial (the forces are exonerated); the mechanism was not established here. If so, the DCM density of that run is affected; check before the DCM pressure numbers are used in the paper.
 2. Constant `-20.4 atm` offset between the recomputed acetone pressure (with the logged kinetic energy) and CHARMM's `PRESSI`: a kinetic-term convention of CHARMM?
 3. Centroid kinetic energy: wanted for an exact molecular budget (needs velocities).
 

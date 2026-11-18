@@ -44,13 +44,13 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--frames-dir", default="out"); ap.add_argument("--out", default="agg"); ap.add_argument("--pairs-dir", default="out"); ap.add_argument("--traj-store", default=os.environ.get("TRAJ_STORE")); ap.add_argument("--thermo-store", default=os.environ.get("THERMO_STORE")); a = ap.parse_args()
     out = Path(a.out); out.mkdir(exist_ok=True, parents=True)
     P = lambda dEds, V: -dEds / (3 * V) * ATM
-    rows = []; closure = {}; keyn = {}
+    rows = []; closure = {}; keyn = {}; recs_by_mol = {}
     for mol in ("aco", "dcm"):
         recs = []
         for f1 in sorted(glob.glob(f"{a.frames_dir}/L1_{mol}_frame*.json")):
             r1 = json.load(open(f1)); r2 = json.load(open(f1.replace("/L1_", "/L2_"))); assert r1["frame"] == r2["frame"]
             recs.append({**r1, **r2})
-        recs.sort(key=lambda r: r["frame"])
+        recs.sort(key=lambda r: r["frame"]); recs_by_mol[mol] = recs
         assert len(recs) == 20 or os.environ.get("ALLOW_PARTIAL"), (mol, len(recs))
         n = len(recs)
         # ----------------------------------------------------------- per-frame long table
@@ -127,7 +127,10 @@ def main():
                 f = r["frame"]; k = int(np.argmin(abs(th["t_ps"] - tr["t_ps"][f]))); V = r["V_A3"]
                 nat = [x for x in rows if x["liquid"] == mol and x["frame"] == f and x["term"] == "kinetic_equipartition"][0]
                 Pk = 2 * float(th["Ekin"][k]) / (3 * V) * ATM
+                l1 = [q for q in recs_by_mol[mol] if q["frame"] == f][0]; E_rec = l1["L1.E0_kcal"][0]; g_rec = l1["L1.n_atoms_force_rms"] * 23.060547830619026
                 xc.append(dict(liquid=mol, frame=f, t_ps=float(tr["t_ps"][f]), t_ps_log=float(th["t_ps"][k]), V_A3=V, V_log_A3=float(th["V"][k]), T_log_K=float(th["T"][k]), Ekin_log_kcal=float(th["Ekin"][k]),
+                               E_recomputed_kcal=E_rec, USER_log_kcal=float(th["USER"][k]), dE_recomputed_minus_log_kcal=E_rec - float(th["USER"][k]),
+                               GRMS_recomputed=g_rec, GRMS_log=float(th["GRMS"][k]), dGRMS_recomputed_minus_log=g_rec - float(th["GRMS"][k]), same_state_dE_below_0p01=int(abs(E_rec - float(th["USER"][k])) < 0.01),
                                dEds_at_recomputed_kcal=r["dEds_at_kcal"], minus3VIRI_log_kcal=-3 * float(th["VIRI"][k]), diff_kcal=r["dEds_at_kcal"] + 3 * float(th["VIRI"][k]),
                                PRESSI_log_atm=float(th["PRESSI"][k]), P_kin_atomic_from_log_Ekin_atm=Pk, P_at_recomputed_with_log_kinetic_atm=r["P_at_atm"] + Pk,
                                P_diff_recomputed_minus_PRESSI_atm=r["P_at_atm"] + Pk - float(th["PRESSI"][k])))
@@ -138,6 +141,15 @@ def main():
         for mol in ("aco", "dcm"):
             d = [x for x in xc if x["liquid"] == mol]; df = np.array([x["diff_kcal"] for x in d]); closure[mol]["logged_VIRI_crosscheck_mean_diff_kcal"] = float(df.mean()); closure[mol]["logged_VIRI_crosscheck_max_abs_diff_kcal"] = float(np.abs(df).max())
             closure[mol]["logged_VIRI_crosscheck_median_abs_diff_kcal"] = float(np.median(np.abs(df))); closure[mol]["logged_VIRI_crosscheck_n_frames_within_0.05_kcal"] = int((np.abs(df) < 0.05).sum())
+            ss = [x for x in d if x["same_state_dE_below_0p01"]]; dfs = np.array([x["diff_kcal"] for x in ss])
+            closure[mol]["logged_cross_n_frames_same_state_energy_within_0.01_kcal"] = len(ss)
+            closure[mol]["logged_cross_energy_max_abs_dE_kcal_same_state"] = float(max(abs(x["dE_recomputed_minus_log_kcal"]) for x in ss)); closure[mol]["logged_cross_energy_max_abs_dE_kcal_all"] = float(max(abs(x["dE_recomputed_minus_log_kcal"]) for x in d))
+            closure[mol]["logged_cross_grms_max_abs_d_same_state"] = float(max(abs(x["dGRMS_recomputed_minus_log"]) for x in ss)); closure[mol]["logged_cross_grms_max_abs_d_all"] = float(max(abs(x["dGRMS_recomputed_minus_log"]) for x in d))
+            closure[mol]["logged_cross_virial_diff_same_state_mean_kcal"] = float(dfs.mean()); closure[mol]["logged_cross_virial_diff_same_state_sd_kcal"] = float(dfs.std(ddof=1)); closure[mol]["logged_cross_virial_diff_same_state_median_kcal"] = float(np.median(dfs))
+            closure[mol]["logged_cross_PRESSI_diff_same_state_mean_atm"] = float(np.mean([x["P_diff_recomputed_minus_PRESSI_atm"] for x in ss]))
+            closure[mol]["logged_cross_mean_PRESSI_log_same_state_atm"] = float(np.mean([x["PRESSI_log_atm"] for x in ss])); closure[mol]["logged_cross_se_PRESSI_log_same_state_atm"] = se([x["PRESSI_log_atm"] for x in ss])
+            closure[mol]["logged_cross_mean_P_at_recomputed_with_log_kinetic_same_state_atm"] = float(np.mean([x["P_at_recomputed_with_log_kinetic_atm"] for x in ss])); closure[mol]["logged_cross_se_P_at_recomputed_with_log_kinetic_same_state_atm"] = se([x["P_at_recomputed_with_log_kinetic_atm"] for x in ss])
+            closure[mol]["box_V_first_frame_A3"] = float(d[0]["V_A3"]); closure[mol]["box_V_last_frame_A3"] = float(d[-1]["V_A3"]); closure[mol]["box_V_min_A3"] = float(min(x["V_A3"] for x in d)); closure[mol]["box_V_max_A3"] = float(max(x["V_A3"] for x in d))
             pd_ = np.array([x["P_diff_recomputed_minus_PRESSI_atm"] for x in d]); closure[mol]["logged_PRESSI_crosscheck_mean_diff_atm"] = float(pd_.mean()); closure[mol]["logged_PRESSI_crosscheck_sd_diff_atm"] = float(pd_.std(ddof=1))
             closure[mol]["measured_atomic_kinetic_mean_atm"] = float(np.mean([x["P_kin_atomic_from_log_Ekin_atm"] for x in d])); closure[mol]["mean_T_log_K"] = float(np.mean([x["T_log_K"] for x in d]))
             closure[mol]["mean_PRESSI_log_atm"] = float(np.mean([x["PRESSI_log_atm"] for x in d])); closure[mol]["se_PRESSI_log_atm"] = se([x["PRESSI_log_atm"] for x in d])
