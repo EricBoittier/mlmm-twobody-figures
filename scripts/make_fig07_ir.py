@@ -26,8 +26,7 @@ def _first(*c):
     return next((str(p) for p in c if Path(p).exists()), str(c[0]))
 
 
-ap.add_argument('--bundle', default=os.environ.get('IR_BUNDLE', _first(REPO / 'data' / 'figdata' / 'ir_redesign', REPO / 'figdata' / 'ir_redesign',
-                                                                       '/mmhome/boittier/home/metatomic-runs/analysis/ir_figure_2026-11-18/data/bundle')))
+ap.add_argument('--bundle', default=os.environ.get('IR_BUNDLE', _first(REPO / 'data' / 'figdata' / 'ir_redesign', REPO / 'figdata' / 'ir_redesign')))
 ap.add_argument('--out', default=str(REPO / 'figures' / 'main') if (REPO / 'figures' / 'main').is_dir() else str(REPO / 'out'))
 ap.add_argument('--shifts', default=os.environ.get('IR_SHIFTS_CSV', _first(REPO / 'data' / 'figdata' / 'pbc_charges_ir' / 'ir_b_shifts.csv', REPO / 'figdata' / 'pbc_charges_ir' / 'ir_b_shifts.csv')))
 ap.add_argument('--ir-only', dest='ir_only', default='main,si,budget')
@@ -115,6 +114,9 @@ def ordering_stats():
     for tag in ('mlmm', 'cgenff'):
         z = np.load(BD / f'ordering_frames_{tag}.npz'); n = z['com'].shape[1]; rho = n / float(np.prod(z['box'][0]))
         res[tag] = dict(zip(('rc', 'c', 'nfr', 'n'), _order(z, rho)))
+        M2 = (z['mu'].astype(float).sum(1) ** 2).sum(-1); m2 = (z['mu'].astype(float) ** 2).sum(-1).mean(1)
+        blk = [M2[i].mean() / (n * m2[i].mean()) for i in np.array_split(np.arange(len(M2)), 5)]
+        res[tag]['GKbox'] = (float(M2.mean() / (n * m2.mean())), float(np.std(blk, ddof=1) / np.sqrt(5)))
     return res
 
 
@@ -202,7 +204,7 @@ def main_fig():
     ia.axvline(-19.0, ymax=0.50, color=INK, lw=0.7, zorder=0); ia.text(-20.3, 0.04, 'expt. $-$19.0', fontsize=5.8, color=INK, ha='right', va='bottom', rotation=90)
     for x0, col, ha, dx in ((sh_ml, ML, 'right', -1.5), (sh_cg, MM, 'left', 1.5)):
         ia.plot([x0, x0], [1.0, 1.10], color=col, lw=0.6); ia.text(x0 + dx, 1.10, sg(x0), fontsize=6.2, color=col, ha=ha, va='bottom', fontweight='bold')
-    bud = [(ML, f'ML/MM  peak {sg(sh_ml)} (band: 9 gas runs)'), (ML, f'bond coord. {sg(B["shift_pooled_raw"])} $\\pm$ {B["sampling_se_pooled"]:.2f} (sampling)'),
+    bud = [(ML, f'ML/MM  peak {sg(sh_ml)} $\\pm$ {rpk.std(ddof=1) / np.sqrt(len(rpk)):.1f} (gas only; band: 9 runs)'), (ML, f'bond coord. {sg(B["shift_pooled_raw"])} $\\pm$ {B["sampling_se_pooled"]:.2f} (sampling)'),
            (ML, f'  $\\pm$ {B["numerical_sd_all_variants"]:.2f} estimator; T-matched {sg(B["shift_Tmatched"])}'),
            (ML, f'  model: students $\\geq$ {B["epistemic_family_calibrated"]:.2f}; teacher'), (ML, f'  $-$ student {sg(B["teacher_cluster"]["teacher_minus_student"])} $\\pm$ {B["teacher_cluster"]["tms_se"]:.1f} (SI)'),
            (MM, f'CGenFF  peak {sg(sh_cg)} $\\pm$ 1.5; bond coord. {sg(B["tab_ir"]["CGenFF"]["bond coordinate"][0])} $\\pm$ 0.1')]
@@ -226,7 +228,7 @@ def main_fig():
     b.set_xlim(0.5, 11.0); b.set_ylim(-175, 125); b.set_yticks([-150, -100, -50, 0, 50, 100])
     b.text(hm - 0.15, 118, r'$\langle h\rangle$ = ' + f'{hm:.2f}\n' + r'($+RT$: ' + f'{dh_eq:.2f})', fontsize=6, color=ML, ha='right', va='top')
     b.text(7.462 - RT + 0.15, 118, 'expt.\n' + f'{7.462 - RT:.2f}' + ' (7.46)', fontsize=6, color=INK, ha='left', va='top')
-    b.set_xlabel(r'cohesive energy of the molecule, $h=-E_i/2$ (kcal mol$^{-1}$)'); b.set_ylabel(r'local C=O shift $\Delta\tilde\nu_i$ (cm$^{-1}$)')
+    b.set_xlabel(r'CGenFF-form cohesive energy, $h=-E_i/2$ (kcal mol$^{-1}$)'); b.set_ylabel(r'local C=O shift $\Delta\tilde\nu_i$ (cm$^{-1}$)')
     sl = st['slope'][0]; ci = st['slope_ci']
     b.text(0.03, 0.04, f'slope {sg(sl)} cm$^{{-1}}$/(kcal/mol)\n95% CI [{sg(ci[0])}, {sg(ci[1])}]', transform=b.transAxes, fontsize=5.7, ha='left', va='bottom', color=INK)
     lab(b, '(b)', dx=-0.20)
@@ -239,12 +241,11 @@ def main_fig():
         x, ex = dH[name]; y, ey = sh_bc[name]
         c.errorbar(x, y, ey, ex, fmt=mk, color=col, ms=4.5, capsize=1.8, lw=0.8, zorder=4)
     c.plot(7.462, -19.0, 'D', color=INK, ms=4.2, zorder=5)
-    c.axvline(dH['ML/MM_lambda_eps_0.821_300K_ljscan_basis'][0], color=ML, ls=':', lw=0.9, zorder=1)
     c.set_xlim(7.30, 7.66); c.set_ylim(-30, 12); c.set_xticks([7.3, 7.4, 7.5, 7.6])
     c.text(7.567, -19.8 + 3.0, 'ML/MM', fontsize=6, color=ML, ha='center', va='bottom')
     c.text(7.416, 1.37 + 2.2, 'CGenFF', fontsize=6, color=MM, ha='center', va='bottom')
     c.text(7.462 - 0.006, -19.0 + 3.0, 'expt.', fontsize=6, color=INK, ha='center', va='bottom')
-    c.text(7.418, -29.0, r'$\lambda_\epsilon$-scaled ML/MM:' + '\n' + 'shift not simulated', fontsize=5.6, color=ML, ha='left', va='bottom')
+    c.text(7.30 + 0.005, -29.0, r'$\lambda_\epsilon$-scaled ML/MM:' + '\n' + 'shift not simulated', fontsize=5.6, color=ML, ha='left', va='bottom')
     c.set_xlabel(r'$\Delta H_{\rm vap}$ (kcal mol$^{-1}$)'); c.set_ylabel(r'bond-coordinate shift (cm$^{-1}$)')
     lab(c, '(c)', dx=-0.26)
 
@@ -252,7 +253,7 @@ def main_fig():
     d = fig.add_subplot(bot[2]); o = ordering_stats()
     for tag, col in (('mlmm', ML), ('cgenff', MM)):
         rc, cu = o[tag]['rc'], o[tag]['c']; m, e = mse(cu['GK'])
-        d.fill_between(rc, m - e, m + e, color=col, alpha=0.3, lw=0); d.plot(rc, m, color=col, lw=1.1)
+        d.fill_between(rc, m - e, m + e, color=col, alpha=0.3, lw=0); d.plot(rc, m, color=col, lw=1.1, ls='-' if tag == 'mlmm' else (0, (3.5, 1.5)))
     d.axhline(1.0, color=INK2, lw=0.4, ls=':'); d.axhline(0.0, color=INK2, lw=0.4)
     d.set_xlim(0, 15); d.set_ylim(-1.2, 2.3); d.set_yticks([-1, 0, 1, 2]); d.set_xlabel(r'$r$ (Å)'); d.set_ylabel(r'cumulative Kirkwood $G_{\rm K}(r)$')
     d.text(8.5, 2.2, 'CGenFF', fontsize=6.3, color=MM, ha='left', va='top'); d.text(5.9, 1.95, 'ML/MM', fontsize=6.3, color=ML, ha='left', va='top')
@@ -261,7 +262,7 @@ def main_fig():
     for tag in ('mlmm', 'cgenff'):
         rc = o[tag]['rc']; cu = o[tag]['c']; m, e = mse(cu['GK']); j5 = np.argmin(abs(rc - 5.125)); j11 = np.argmin(abs(rc - 11.125))
         a1, e1 = mse(cu['anti'][:, 23:24] / cu['nnb'][:, 23:24])
-        print(f'  (d) {tag}: G_K(5.1 A) {m[j5]:.2f}+-{e[j5]:.2f}  G_K(11.1 A) {m[j11]:.2f}+-{e[j11]:.2f}  G_K(15 A) {m[-1]:.2f}+-{e[-1]:.2f}; antiparallel(cos<-0.5) fraction r<6 A {a1[0]:.3f}+-{e1[0]:.3f}')
+        print(f'  (d) {tag}: box G_K {o[tag]["GKbox"][0]:.3f} +- {o[tag]["GKbox"][1]:.3f}; G_K(5.1 A) {m[j5]:.2f}+-{e[j5]:.2f}  G_K(11.1 A) {m[j11]:.2f}+-{e[j11]:.2f}  G_K(15 A) {m[-1]:.2f}+-{e[-1]:.2f}; antiparallel(cos<-0.5) fraction r<6 A {a1[0]:.3f}+-{e1[0]:.3f}')
     finish(fig, 'fig07_ir')
 
 
@@ -276,7 +277,7 @@ def si_fig():
     for k, (key, yl, yr, base) in enumerate(spec):
         a = ax[k]
         for tag in ('mlmm', 'cgenff'):
-            rc = o[tag]['rc']; m, e = mse(o[tag]['c'][key]); a.fill_between(rc, m - e, m + e, color=col[tag], alpha=0.3, lw=0); a.plot(rc, m, color=col[tag], lw=1.0, label=nm[tag])
+            rc = o[tag]['rc']; m, e = mse(o[tag]['c'][key]); a.fill_between(rc, m - e, m + e, color=col[tag], alpha=0.3, lw=0); a.plot(rc, m, color=col[tag], lw=1.0, ls='-' if tag == 'mlmm' else (0, (3.5, 1.5)), label=nm[tag])
         a.axhline(base, color=INK2, lw=0.5, ls=':'); a.set_xlim(3.6 if key in ('g1', 'g2', 'anti_frac') else (2.5 if key == 'g' else 0), 15); a.set_ylim(*yr); a.set_xlabel(r'$r$ (Å)'); a.set_ylabel(yl, fontsize=6.8); ticks_inside(a)
         lab(a, f'({"abcdef"[k]})', dx=-0.03)
     ax[0].legend(frameon=False, loc='upper right', handlelength=1.4)
@@ -289,7 +290,7 @@ def si_fig():
             j = np.argmin(abs(rc + 0.125 - r1)); n_, ne = mse(cu['nnb'][:, j:j + 1]); a_, ae = mse(cu['anti'][:, j:j + 1] / cu['nnb'][:, j:j + 1]); p_, pe = mse(cu['par'][:, j:j + 1] / cu['nnb'][:, j:j + 1])
             out.append(f'r<{r1:.1f} Å: n {n_[0]:.1f}, anti {a_[0]:.3f}, par {p_[0]:.3f}')
         lines += [nm[tag] + ':'] + ['  ' + s for s in out]
-    lines += ['', 'isotropic: 0.250 each', 'block SE (5 blocks) <= 0.001', '(lower bound: frames correlated)']
+    lines += ['', 'isotropic: 0.250 each', 'block SE (5 blocks) <= 0.001', '(lower bound: frames correlated)', '', 'box G_K (these frames):', f'  ML/MM {o["mlmm"]["GKbox"][0]:.2f}$\\pm${o["mlmm"]["GKbox"][1]:.2f}, CGenFF {o["cgenff"]["GKbox"][0]:.2f}$\\pm${o["cgenff"]["GKbox"][1]:.2f}', 'SI S12 (CGenFF-q dipoles): 0.31, 1.88']
     a.text(0.0, 0.97, '\n'.join(lines), transform=a.transAxes, fontsize=5.7, va='top', ha='left', color=INK, linespacing=1.5)
     finish(fig, 'figS15_ir_ordering')
 

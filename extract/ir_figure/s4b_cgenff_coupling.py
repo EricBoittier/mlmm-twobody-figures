@@ -3,7 +3,7 @@ Output data/coupling_cgenff.npz (frames, E (30,266), r_CO (30,266))."""
 import sys, numpy as np
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent)); import envlib
-R = Path('/mmhome/boittier/home/metatomic-runs'); D = Path(__file__).resolve().parents[1]/'data'
+R = Path(__import__('os').environ['MLMM_ROOT']); D = Path(__file__).resolve().parents[1]/'data'
 X = np.load(R/'handoff/pbc_mlmm_2026-09-26/data/s2_dipoles/cgenff_aco_liquid_pos.npy', mmap_mode='r'); nf = X.shape[0]; print('cgenff frames', X.shape)
 idx = np.linspace(2500, nf-1, 30).round().astype(int)
 E = []; r = []; P = []

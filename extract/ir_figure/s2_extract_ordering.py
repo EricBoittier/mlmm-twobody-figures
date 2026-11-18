@@ -3,7 +3,7 @@
 Writes data/ordering_frames_{mlmm,cgenff}.npz (small float32 arrays; the figure script reads only these)."""
 import sys, numpy as np
 from pathlib import Path
-sys.path.insert(0, '/mmhome/boittier/home/metatomic-runs/analysis/dielectric')
+sys.path.insert(0, __import__('os').environ['MLMM_ROOT'] + '/analysis/dielectric')
 import traj_io
 OUT = Path(__file__).resolve().parents[1]/'data'
 reg = traj_io.registry()

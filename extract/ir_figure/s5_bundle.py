@@ -1,7 +1,8 @@
+# MLMM_ROOT = root of the original (cluster-side) directory tree that holds analysis/, handoff/ and student_md/; provenance only, not run by reproduce_all.py
 """Step 5: assemble the small data bundle that the reproducer figure script reads (data/figdata/ir_redesign/ in mlmm-twobody-figures)."""
 import json, shutil, numpy as np
 from pathlib import Path
-A = Path('/mmhome/boittier/home/metatomic-runs/analysis'); D = Path(__file__).resolve().parents[1]/'data'; OUT = D/'bundle'; OUT.mkdir(exist_ok=True)
+A = Path(__import__('os').environ['MLMM_ROOT']) / 'analysis'; D = Path(__file__).resolve().parents[1]/'data'; OUT = D/'bundle'; OUT.mkdir(exist_ok=True)
 for f in ('ir_full_spectra.npz', 'ordering_frames_mlmm.npz', 'ordering_frames_cgenff.npz', 'coupling_mlmm.npz', 'coupling_cgenff.npz', 'localk_energy_table.csv'):
     shutil.copy(D/f, OUT/f)
 R = A/'ir300_replicas_2026-11-18/results'

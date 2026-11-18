@@ -3,7 +3,7 @@ makes molecules whole, keeps all 266 molecules (positions) + the per-molecule k_
 import json, numpy as np, warnings; warnings.filterwarnings('ignore')
 from pathlib import Path
 from MDAnalysis.coordinates.DCD import DCDReader
-R = Path('/mmhome/boittier/home/metatomic-runs'); L = 32.0; APM = 10; NM = 266
+R = Path(__import__('os').environ['MLMM_ROOT']); L = 32.0; APM = 10; NM = 266
 J = json.load(open(R/'analysis/ir300_replicas_2026-11-18/results/epi/localk_prod_v2_best.json'))
 rd = DCDReader(str(R/'student_md/acodcm/ir2/aco/nve_liquid_300K_heat40_v2/nve.dcd'))
 P = []; frames = []; mols = []; ki = []; rco = []

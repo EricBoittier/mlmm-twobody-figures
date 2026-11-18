@@ -5,7 +5,7 @@
 Output: data/ir_full_spectra.npz (small).  Usage: python3 s1_ir_spectra.py"""
 import sys, json, numpy as np
 from pathlib import Path
-R = Path('/mmhome/boittier/home/metatomic-runs'); H = R/'handoff/pbc_mlmm_2026-09-26'
+R = Path(__import__('os').environ['MLMM_ROOT']); H = R/'handoff/pbc_mlmm_2026-09-26'
 sys.path.insert(0, str(H/'scripts/s2'))
 import importlib.util
 spec_ = importlib.util.spec_from_file_location('irs', H/'scripts/s2/ir_shifts.py'); irs = importlib.util.module_from_spec(spec_); spec_.loader.exec_module(irs)
