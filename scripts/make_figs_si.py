@@ -411,10 +411,8 @@ def fig03():
     ax = axs[1, 0]
     th = np.load(AN + 'acodcm_store/thermo/dcm_nve_long.npz'); t = th['t_ps']; E = th['Etot']; N = 308
     m = t > 10; ax.plot(t[m], (E[m] - E[m][0]) / N, color=MM, lw=0.6, label='PyCHARMM (1 ns production NVE)')
-    h = np.load(AN + 'engine_parity/runs/restart/J_from_S0/md/pbc_nve_jaxmd_nve.npz'); tj = h['time_ps']; Ej = h['total_energy'] * ev   # extracted from the original .h5 (see extract/build_data.py)
-    ax.plot(tj + 10, (Ej - Ej[0]) / N, color=ML, lw=1.0, label='JAX-MD float64 (0.5 ps from S0 state)')
     ax.set(xscale='log', xlabel='t (ps)', ylabel=r'$\Delta E_\mathrm{tot}$ per molecule ' + KC); ax.legend(frameon=False, loc='upper left', fontsize=5.8)
-    note(ax, 'DCM, 0.5 fs; JAX-MD time offset by 10 ps;\nnot the same start (same-start CHARMM run failed)', 'br', color='0.35'); L(ax, 'c')
+    note(ax, 'DCM, 0.5 fs; PyCHARMM only (JAX-MD NVE with the\ncorrected time step: replicas in preparation)', 'br', color='0.35'); L(ax, 'c')
     # (d) speed
     ax = axs[1, 1]
     sp = {'DCM': [1.62, 1.54, 1.15], 'Acetone': [0.63, 0.46, 0.40]}; names = ['PyCHARMM\nNVE', 'JAX-MD\nfloat32 NVT', 'JAX-MD\nfloat64 NVE']

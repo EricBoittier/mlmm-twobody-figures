@@ -47,29 +47,16 @@ FILEMAP = [
     ('$MR/analysis/acodcm_store/thermo/dcm_nve_long.npz', 'data/analysis/acodcm_store/thermo/dcm_nve_long.npz', ['Etot', 't_ps']),
     ('$MR/analysis/acodcm_store/traj/aco_nvt_long.npz', 'data/analysis/acodcm_store/traj/aco_nvt_long.npz', ['*ALL*', 'box', 'charges', 'masses', 'names', 'pos', 'resid', 'sources', 't_ps', 'types']),
     ('$MR/analysis/acodcm_store/traj/dcm_nvt_long.npz', 'data/analysis/acodcm_store/traj/dcm_nvt_long.npz', ['*ALL*', 'box', 'charges', 'masses', 'names', 'pos', 'resid', 'sources', 't_ps', 'types']),
-    ('$MR/analysis/conservation_fp64/data/inventory.json', 'data/analysis/conservation_fp64/data/inventory.json', None),
     ('$MR/analysis/conservation_fp64/data/series/aco_charmm_bench_nve_r1.npz', 'data/analysis/conservation_fp64/data/series/aco_charmm_bench_nve_r1.npz', None),
     ('$MR/analysis/conservation_fp64/data/series/aco_charmm_bench_nve_warm.npz', 'data/analysis/conservation_fp64/data/series/aco_charmm_bench_nve_warm.npz', None),
     ('$MR/analysis/conservation_fp64/data/series/aco_charmm_ir2_nve_105ps.npz', 'data/analysis/conservation_fp64/data/series/aco_charmm_ir2_nve_105ps.npz', None),
     ('$MR/analysis/conservation_fp64/data/series/aco_charmm_ir300_nve_105ps_v1.npz', 'data/analysis/conservation_fp64/data/series/aco_charmm_ir300_nve_105ps_v1.npz', None),
     ('$MR/analysis/conservation_fp64/data/series/aco_charmm_ir300_nve_105ps_v2.npz', 'data/analysis/conservation_fp64/data/series/aco_charmm_ir300_nve_105ps_v2.npz', None),
     ('$MR/analysis/conservation_fp64/data/series/aco_charmm_long_nve_1ns.npz', 'data/analysis/conservation_fp64/data/series/aco_charmm_long_nve_1ns.npz', None),
-    ('$MR/analysis/conservation_fp64/data/series/aco_jaxmd_bench1_f64_0.5ps.npz', 'data/analysis/conservation_fp64/data/series/aco_jaxmd_bench1_f64_0.5ps.npz', None),
-    ('$MR/analysis/conservation_fp64/data/series/aco_jaxmd_bench1_f64_2.5ps.npz', 'data/analysis/conservation_fp64/data/series/aco_jaxmd_bench1_f64_2.5ps.npz', None),
-    ('$MR/analysis/conservation_fp64/data/series/aco_jaxmd_bench_f64_r1.npz', 'data/analysis/conservation_fp64/data/series/aco_jaxmd_bench_f64_r1.npz', None),
-    ('$MR/analysis/conservation_fp64/data/series/aco_jaxmd_bench_f64_r2.npz', 'data/analysis/conservation_fp64/data/series/aco_jaxmd_bench_f64_r2.npz', None),
-    ('$MR/analysis/conservation_fp64/data/series/aco_jaxmd_bench_f64_warm.npz', 'data/analysis/conservation_fp64/data/series/aco_jaxmd_bench_f64_warm.npz', None),
-    ('$MR/analysis/conservation_fp64/data/series/aco_jaxmd_robust_f32_5ps.npz', 'data/analysis/conservation_fp64/data/series/aco_jaxmd_robust_f32_5ps.npz', None),
     ('$MR/analysis/conservation_fp64/data/series/dcm_charmm_bench_nve_r1.npz', 'data/analysis/conservation_fp64/data/series/dcm_charmm_bench_nve_r1.npz', None),
     ('$MR/analysis/conservation_fp64/data/series/dcm_charmm_bench_nve_warm.npz', 'data/analysis/conservation_fp64/data/series/dcm_charmm_bench_nve_warm.npz', None),
     ('$MR/analysis/conservation_fp64/data/series/dcm_charmm_ir2_nve_105ps.npz', 'data/analysis/conservation_fp64/data/series/dcm_charmm_ir2_nve_105ps.npz', None),
     ('$MR/analysis/conservation_fp64/data/series/dcm_charmm_long_nve_1ns.npz', 'data/analysis/conservation_fp64/data/series/dcm_charmm_long_nve_1ns.npz', None),
-    ('$MR/analysis/conservation_fp64/data/series/dcm_jaxmd_bench1_f64_0.5ps.npz', 'data/analysis/conservation_fp64/data/series/dcm_jaxmd_bench1_f64_0.5ps.npz', None),
-    ('$MR/analysis/conservation_fp64/data/series/dcm_jaxmd_bench1_f64_2.5ps.npz', 'data/analysis/conservation_fp64/data/series/dcm_jaxmd_bench1_f64_2.5ps.npz', None),
-    ('$MR/analysis/conservation_fp64/data/series/dcm_jaxmd_bench_f64_r1.npz', 'data/analysis/conservation_fp64/data/series/dcm_jaxmd_bench_f64_r1.npz', None),
-    ('$MR/analysis/conservation_fp64/data/series/dcm_jaxmd_bench_f64_warm.npz', 'data/analysis/conservation_fp64/data/series/dcm_jaxmd_bench_f64_warm.npz', None),
-    ('$MR/analysis/conservation_fp64/data/series/dcm_jaxmd_parity_f64_0.5ps.npz', 'data/analysis/conservation_fp64/data/series/dcm_jaxmd_parity_f64_0.5ps.npz', None),
-    ('$MR/analysis/conservation_fp64/data/series/dcm_jaxmd_robust_f32_5ps.npz', 'data/analysis/conservation_fp64/data/series/dcm_jaxmd_robust_f32_5ps.npz', None),
     ('$MR/analysis/cutoff_cost/frames/npt36_aco_rh6_mm9.npz', 'data/analysis/cutoff_cost/frames/npt36_aco_rh6_mm9.npz', ['E']),
     ('$MR/analysis/cutoff_cost/frames/npt36_aco_rh7_mm9.npz', 'data/analysis/cutoff_cost/frames/npt36_aco_rh7_mm9.npz', ['E']),
     ('$MR/analysis/cutoff_cost/frames/npt36_aco_rh8_mm9.npz', 'data/analysis/cutoff_cost/frames/npt36_aco_rh8_mm9.npz', ['E', 'meta']),
@@ -159,10 +146,9 @@ for src, dst, keys in FILEMAP:
         np.savez_compressed(d, **{k: scrub_arr(z[k]) for k in ks})
     print(dst, os.path.getsize(d))
 
-# Fig. 3c: JAX-MD float64 NVE series, stored as .h5 in the original run directory; only two datasets are plotted.
-import h5py
-h = h5py.File(os.path.join(MR, "analysis/engine_parity/runs/restart/J_from_S0/md/pbc_nve_jaxmd_nve.h5"))
-d = os.path.join(ROOT, "data/analysis/engine_parity/runs/restart/J_from_S0/md/pbc_nve_jaxmd_nve.npz")
-os.makedirs(os.path.dirname(d), exist_ok=True)
-np.savez_compressed(d, time_ps=h["time_ps"][:], total_energy=h["total_energy"][:])
-print(d, os.path.getsize(d))
+# Fig. 3c and Fig. S14 previously drew JAX-MD NVE series (code 13880bf90, dt passed in ps = 0.0051 fs per step); withdrawn, so the
+# JAX-MD entries are filtered out of the conservation inventory and no JAX-MD time series is stored any more.
+import json
+inv = json.load(open(os.path.join(MR, "analysis/conservation_fp64/data/inventory.json")))
+d = os.path.join(ROOT, "data/analysis/conservation_fp64/data/inventory.json")
+open(d, "w").write(scrub(json.dumps([r for r in inv if r["engine"] != "JAX-MD"], indent=1)))

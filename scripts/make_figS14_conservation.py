@@ -17,11 +17,12 @@ plt.rcParams.update({'font.size': 7, 'axes.labelsize': 7.5, 'xtick.labelsize': 6
                      'axes.titlesize': 8, 'pdf.fonttype': 42, 'axes.unicode_minus': True})
 W = DATA + 'analysis/conservation_fp64/'
 INV = json.load(open(W + 'data/inventory.json'))
+# JAX-MD NVE runs were made with commit 13880bf90, which passed dt in ps to jax-md (internal unit 1/98.2 ps): 0.0051 fs per step
+# instead of 0.5 fs, so they cover only 5-102 fs of physical time. They are withdrawn from this figure (dt_bug_audit, 18 Nov 2026).
+INV = [r for r in INV if r['engine'] != 'JAX-MD']
 # fixed order / colours (Okabe-Ito, colour-blind safe).  group key = (engine, precision class)
-GROUPS = [('jax64', 'JAX-MD, float64 (explicit)', '#0072B2'),
-          ('charmm64', 'CHARMM, float64 (explicit)', '#009E73'),
-          ('charmmdef', 'CHARMM, default env (x64 in-process)', '#D55E00'),
-          ('jax32', 'JAX-MD, float32/TF32 (default)', '#E69F00')]
+GROUPS = [('charmm64', 'CHARMM, float64 (explicit)', '#009E73'),
+          ('charmmdef', 'CHARMM, default env (x64 in-process)', '#D55E00')]
 GCOL = {g[0]: g[2] for g in GROUPS}; GLAB = {g[0]: g[1] for g in GROUPS}
 # trajectories duplicated bit-for-bit in the bench series (same seed/start, deterministic JAX): keep the longest only
 DUP = {'jaxmd_bench_f64_r2', 'jaxmd_bench_f64_warm', 'jaxmd_bench1_f64_0.5ps', 'jaxmd_bench1_f64_2.5ps'}
@@ -105,7 +106,7 @@ def draw_drift(ax, mol, minlen=4.5, ylab=True):
             ax.errorbar(x0 + 0.36, mu, yerr=se, fmt='D', color='k', ms=3, lw=0.9, capsize=2, zorder=4)
             ax.text(x0 + 0.36, mu, f' n={len(s)}', fontsize=5.5, va='bottom', ha='left')
     ax.axhline(0, color='0.5', lw=0.4); ax.set_yscale('symlog', linthresh=1e-5)
-    ax.set_xticks(range(len(GROUPS))); ax.set_xticklabels(['JAX\nf64', 'CHARMM\nf64', 'CHARMM\ndefault', 'JAX\nf32/\nTF32'], fontsize=5.8)
+    ax.set_xticks(range(len(GROUPS))); ax.set_xticklabels(['CHARMM\nf64', 'CHARMM\ndefault'], fontsize=5.8)
     ax.set_xlim(-0.5, len(GROUPS) - 0.35)
     if ylab: ax.set_ylabel('drift (kcal mol$^{-1}$ ns$^{-1}$ per mol.)', fontsize=6.5)
     return rs
@@ -113,10 +114,10 @@ def draw_drift(ax, mol, minlen=4.5, ylab=True):
 def fig_liquid(mol):
     name = {'ACO': 'acetone', 'DCM': 'dichloromethane'}[mol]
     fig = plt.figure(figsize=(7.2, 5.4)); gs = fig.add_gridspec(2, 4, hspace=0.62, wspace=0.62)
-    axs = [fig.add_subplot(gs[0, k]) for k in range(4)]
+    axs = [fig.add_subplot(gs[0, 2 * k:2 * k + 2]) for k in range(2)]
     for k, (gk, lab, c) in enumerate(GROUPS):
         ax = axs[k]; rs = draw_overlay(ax, mol, gk, c)
-        ax.set_title(f'({"abcd"[k]}) ' + lab.replace(', ', '\n', 1), loc='left', fontsize=6.3, fontweight='bold', color=c)
+        ax.set_title(f'({"ab"[k]}) ' + lab.replace(', ', '\n', 1), loc='left', fontsize=6.3, fontweight='bold', color=c)
         if k == 0: ax.set_ylabel(r'$[E_{\rm tot}-\langle E_{\rm tot}\rangle]/N$ ($10^{-3}$ kcal mol$^{-1}$)')
     d = fig.add_subplot(gs[1, 0:2]); c = fig.add_subplot(gs[1, 2:4])
     for r in usable(mol, 500):
@@ -129,13 +130,13 @@ def fig_liquid(mol):
         d.text(0.98, 0.95, rf"slope {r['slope_per_ns']:+.1e} $\pm$ {r['slope_se_per_ns']:.1e} kcal mol$^{{-1}}$ ns$^{{-1}}$ per mol. (MBB SE)",
                transform=d.transAxes, ha='right', va='top', fontsize=5.8)
     d.axhline(0, color='0.5', lw=0.4); d.set_xlim(0, 1000); d.set_xlabel('t since NVE start (ps)')
-    d.set_ylabel(r'$[E-\langle E\rangle]/N$ ($10^{-3}$ kcal mol$^{-1}$)'); d.set_title('(e) 1 ns CHARMM run: 20 ps bins, mean $\\pm$ 1 SD', loc='left', fontsize=6.5, fontweight='bold')
-    draw_drift(c, mol); c.set_title('(f) drift slope per run (MBB SE)', loc='left', fontsize=6.5, fontweight='bold')
+    d.set_ylabel(r'$[E-\langle E\rangle]/N$ ($10^{-3}$ kcal mol$^{-1}$)'); d.set_title('(c) 1 ns CHARMM run: 20 ps bins, mean $\\pm$ 1 SD', loc='left', fontsize=6.5, fontweight='bold')
+    draw_drift(c, mol); c.set_title('(d) drift slope per run (MBB SE)', loc='left', fontsize=6.5, fontweight='bold')
     h = [Line2D([], [], color='k', marker='D', ls='', ms=3), Line2D([], [], color='0.3', marker='o', ls='', ms=3.6), Line2D([], [], color='0.3', marker='s', ls='', ms=3.6), Line2D([], [], color='0.3', marker='^', mfc='none', ls='', ms=3.6),
          Line2D([], [], color='k', lw=0.9), matplotlib.patches.Patch(color='0.6', alpha=0.4)]
-    l = ['group mean $\\pm$ SE of run slopes', 'run $\\geq$100 ps', 'run 20-100 ps', 'run 4.5-20 ps', 'mean over runs (a-d)', '$\\pm$ 1 SD across runs']
+    l = ['group mean $\\pm$ SE of run slopes', 'run $\\geq$100 ps', 'run 20-100 ps', 'run 4.5-20 ps', 'mean over runs (a, b)', '$\\pm$ 1 SD across runs']
     fig.legend(h, l, loc='lower center', ncol=6, frameon=False, bbox_to_anchor=(0.5, -0.03), handlelength=1.5, columnspacing=1.0, fontsize=5.8)
-    fig.suptitle(f'{name}: NVE energy conservation, every available run overlaid (thin lines), by engine and precision', fontsize=7.2, y=0.99)
+    fig.suptitle(f'{name}: NVE energy conservation, every available CHARMM/MLpot run overlaid (thin lines), by precision', fontsize=7.2, y=0.99)
     fig.savefig(OUTD + f'figS14_conservation_{mol.lower()}.pdf', dpi=200, bbox_inches='tight')
     plt.close(fig)
 

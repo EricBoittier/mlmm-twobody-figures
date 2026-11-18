@@ -21,7 +21,7 @@ python tests/smoke_test.py     # or: make smoke  -> clean venv + fresh clone + f
 - `tests/smoke_test.py`, `tests/compare_to_manuscript.py` (optional pixel comparison against the manuscript PDFs).
 
 ## Figure table
-Numbering follows the order of appearance in `v0.tex` at manuscript commit 853f05a; the LaTeX label is the stable key.
+Numbering follows the order of appearance in `v0.tex` at manuscript commit 5ed4b22 (local, after 54c2425); the LaTeX label is the stable key.
 All outputs are `out/<file>.pdf`.
 
 | Fig. | label | file | script | data (under `data/`) | status |
@@ -39,8 +39,8 @@ All outputs are `out/<file>.pdf`.
 | S4 | si:fig:mp2 | figS10_mp2_transfer | `make_figs_si.py S10` | training/acodcm_mp2/results/*.npz; handoff/pbc_mlmm/results/s7/*.npz | real |
 | S5 | si:fig:stress | figS04_stress_fd | `make_figs_si.py S04` | handoff/pbc_mlmm/results/s1_raw/pbc_*_pet_{f32,f64}.json | real (one frame per liquid) |
 | S6 | si:fig:guard | figS05_virial_guard | `make_figs_si.py S05` | handoff/pbc_mlmm/results/s1_raw/viri_forensics_runs.json | real |
-| S7, S8 | si:fig:cons, si:fig:cons2 | figS14_conservation_dcm, figS14_conservation_aco | `make_figS14_conservation.py` | analysis/conservation_fp64/data/{inventory.json,series/*.npz} | real (script from the conservation analysis directory; also writes the drift table to out/) |
-| S9 | si:fig:engines | fig03_engines | `make_figs_si.py fig03` | analysis/engine_parity/data/sp_*.npz (forces only); analysis/acodcm_store/thermo/dcm_nve_long.npz; analysis/engine_parity/runs/restart/.../pbc_nve_jaxmd_nve.npz | **partial**: (b) pressure and (d) speed panels use numbers typed into the script from the SI tables (per-frame pressures and the benchmark logs were not saved); (c) CHARMM and JAX-MD runs do not share a start |
+| S7, S8 | si:fig:cons, si:fig:cons2 | figS14_conservation_dcm, figS14_conservation_aco | `make_figS14_conservation.py` | analysis/conservation_fp64/data/{inventory.json,series/*.npz} | real, CHARMM/MLpot runs only (JAX-MD series withdrawn, see below; script from the conservation analysis directory; also writes the drift table to out/) |
+| S9 | si:fig:engines | fig03_engines | `make_figs_si.py fig03` | analysis/engine_parity/data/sp_*.npz (forces only); analysis/acodcm_store/thermo/dcm_nve_long.npz | **partial**: (b) pressure and (d) speed panels use numbers typed into the script from the SI tables (per-frame pressures and the benchmark logs were not saved); (c) shows the 1 ns CHARMM NVE run only (the JAX-MD NVE curve was withdrawn, see below) |
 | S10 | si:fig:cutoff | figS01_cost_cutoff | `make_figs_si.py S01` | analysis/cutoff_cost/frames/npt36_*.npz (energies only) | real (energy differences; timings still TBD in the manuscript) |
 | S11 | si:fig:msd | figS06_msd | `make_figs_si.py S06` | analysis/acodcm_store/traj/{dcm,aco}_nvt_long.npz; results/results.json; manifest.json | real |
 | S12 | si:fig:rdf | figS07_site_rdfs | `make_figs_si.py S07` | analysis/figure_uq_audit/data/rdf_blocks_{ml,cg}.npz | real |
@@ -70,3 +70,9 @@ Not in the manuscript but written/available: `figS11_defects` (made by `make_fig
 ## Fidelity
 `python tests/compare_to_manuscript.py <manuscript checkout>` rasterises each reproduced PDF and the manuscript's (80 dpi, first page).
 The first commit matched `v0.tex` at 853f05a pixel for pixel. Later layout edits (labels moved off the data, colliding ticks and legends separated, the empty CHARMM float64 panel no longer quotes a Slurm id) keep the same numbers and are no longer a pixel match.
+
+## Withdrawn data: JAX-MD NVE/NpT dynamics made with the time-step unit bug
+JAX-MD runs made with karml/mmml commit `13880bf90` (and earlier) passed the time step in ps although jax-md works in units of 1/98.2 ps, so each
+step advanced 0.0051 fs instead of 0.5 fs (fixed in `f75310ec9`, 11 Oct 2026). The JAX-MD series formerly drawn in Fig. S9c (engine-parity restart run) and in
+Fig. S7/S8 (a, d, f; the `jaxmd_*` runs of the conservation inventory) cover only 5-102 fs of physical time and were removed from `data/`, from the scripts and from
+the figures. Static parity (forces, pressures) and ms/step timings are unaffected. JAX-MD conservation replicas with the corrected integrator are in preparation.
