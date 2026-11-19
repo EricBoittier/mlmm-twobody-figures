@@ -13,9 +13,9 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from figstyle import ROLE, apply_palette
 apply_palette()
-ML, MM, HY, REL, FT4 = ROLE['mlmm'], ROLE['q_fixed'], ROLE['q_ft3'], ROLE['q_released'], ROLE['q_ft4']
+ML, MM, HY, FT4 = ROLE['mlmm'], ROLE['q_fixed'], ROLE['q_ft3'], ROLE['q_ft4']
 NPZ = DATA + 'analysis/dcmnet_rescore/data/esp_points_farfield.npz'
-STYLE = {'fixed': ('CGenFF fixed', MM, '-'), 'released_n3': ('released n=3', REL, '--'), 'n3_cgenff': ('fine-tuned n=3', HY, '-'), 'n4_qm': ('fine-tuned n=4', FT4, '-')}
+STYLE = {'fixed': ('CGenFF fixed', MM, '-'), 'n3_cgenff': ('fine-tuned n=3', HY, '-'), 'n4_qm': ('fine-tuned n=4', FT4, '-')}
 
 
 def rms_by_r(P, key, rmin_atom=1.2):
@@ -34,7 +34,7 @@ def rms_by_r_boot(P, key, rmin_atom=1.2):
 
 def farfield_panel(ax, P=None, show_guides=True):
     P = P if P is not None else np.load(NPZ, allow_pickle=False)
-    models = [('V_fixed', 'fixed')] + [(f'V_{m}', m) for m in P['models']]
+    models = [('V_fixed', 'fixed')] + [(f'V_{m}', m) for m in P['models'] if not m.startswith('released')]   # released (QM9) DCMnet not shown
     slopes = {}
     ax.axvspan(4.5, 6.0, color='0.88', lw=0); ax.text(5.25, 0.97, 'ML/MM\nswitch', transform=ax.get_xaxis_transform(), ha='center', va='top', fontsize=5.8, color='0.35')
     ax.axvline(10.5, color='0.4', lw=0.7, ls=':'); ax.text(10.45, 0.97, 'MM cutoff', transform=ax.get_xaxis_transform(), ha='right', va='top', fontsize=5.8, color='0.35', rotation=90)

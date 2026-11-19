@@ -87,9 +87,9 @@ def curve(key, model):
 def coupling_stats():
     z = np.load(BD / 'coupling_mlmm.npz'); E = z['E'].astype(float); rc = z['r_CO'].astype(float)
     rows = list(csv.DictReader(open(BD / 'localk_energy_table.csv')))
-    e = np.array([float(r['E_i_kcal']) for r in rows]); nu = np.array([float(r['nu_local_cm1']) for r in rows]); fr = np.array([int(r['frame']) for r in rows])
+    rco_i = np.array([float(r['r_CO_A']) for r in rows]); e = np.array([float(r['E_i_kcal']) for r in rows]); nu = np.array([float(r['nu_local_cm1']) for r in rows]); fr = np.array([int(r['frame']) for r in rows])
     nu_gas = float(z['nu_gas_local']); h = -e / 2; d = nu - nu_gas
-    out = dict(h=h, dnu=d, frame=fr, h_all=(-E / 2).ravel(), rco_all=rc.ravel(), E=E, rc=rc, nu_gas=nu_gas, shift_local=float(z['shift_local']))
+    out = dict(h=h, dnu=d, rco_i=rco_i, frame=fr, h_all=(-E / 2).ravel(), rco_all=rc.ravel(), E=E, rc=rc, nu_gas=nu_gas, shift_local=float(z['shift_local']))
     uf = np.unique(fr); sl = []; cs = []; rs = []
     zc = np.load(BD / 'coupling_cgenff.npz'); Ec = zc['E'].astype(float); rcc = zc['r_CO'].astype(float)
     cc = []
@@ -217,7 +217,12 @@ def main_fig():
     # ---- (b) per-molecule link
     cp = coupling_stats(); st = cp
     b = fig.add_subplot(bot[0])
-    b.scatter(cp['h'], cp['dnu'], s=3.0, color=ML, alpha=0.30, lw=0, zorder=2, rasterized=True)
+    from matplotlib.colors import LinearSegmentedColormap
+    cm_r = LinearSegmentedColormap.from_list('rco', ['#00908F', '#E9E2D0', '#B4581B'])
+    sc = b.scatter(cp['h'], cp['dnu'], s=4.5, c=cp['rco_i'], cmap=cm_r, alpha=0.85, lw=0, zorder=2, rasterized=True, vmin=np.percentile(cp['rco_i'], 2), vmax=np.percentile(cp['rco_i'], 98))
+    cax = b.inset_axes([0.42, 1.10, 0.56, 0.045]); cb = fig.colorbar(sc, cax=cax, orientation='horizontal'); cb.ax.tick_params(labelsize=5.2, length=2, pad=1)
+    cax.set_title(r'instantaneous $r_{\rm CO}$ of the molecule (Å)', fontsize=5.4, pad=2); cb.outline.set_linewidth(0.4)
+    b.text(0.97, 0.20, r'$r(\Delta\tilde\nu_i,\,r_{\rm CO})=%.2f$' % np.corrcoef(cp['dnu'], cp['rco_i'])[0, 1] + '\n' + r'$r(\Delta\tilde\nu_i,\,h)=%.2f$' % np.corrcoef(cp['dnu'], cp['h'])[0, 1], transform=b.transAxes, fontsize=5.6, ha='right', va='bottom', color=INK)
     q = np.quantile(cp['h'], np.linspace(0, 1, 6)); xs, ys, es = [], [], []
     for lo, hi in zip(q[:-1], q[1:]):
         m = (cp['h'] >= lo) & (cp['h'] <= hi); xs.append(cp['h'][m].mean()); ys.append(cp['dnu'][m].mean()); es.append(cp['dnu'][m].std(ddof=1) / np.sqrt(m.sum()))

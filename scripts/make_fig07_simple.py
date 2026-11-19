@@ -107,7 +107,7 @@ def fig_si_lj():
     T = np.array([float(r['T_K']) for r in D]); st = np.array([float(r['dHvap_stock']) for r in D]) * KJ2KCAL
     ft = np.array([float(r['dHvap_fit']) for r in D]) * KJ2KCAL; tg = np.array([float(r['dHvap_target']) for r in D]) * KJ2KCAL
     rm_s = np.sqrt(np.mean((st - tg) ** 2)); rm_f = np.sqrt(np.mean((ft - tg) ** 2))
-    print(f'RMSE vs target (kcal/mol): stock {rm_s:.3f}  fit {rm_f:.4f}  (manuscript 0.55 / 0.016)')
+    print(f'RMSE vs target (kcal/mol): stock {rm_s:.3f}  fit {rm_f:.4f}  (manuscript 0.48 / 0.014)')
     o = np.argsort(T)
     ax.plot(T[o], tg[o], '-', color=K, lw=1.0, label='target')
     SE = {round(float(r['T_K']), 1): float(r['se_stock_kcal']) for r in load('kowlj_d_dcm_dHvap_T_se.csv')}
@@ -115,11 +115,11 @@ def fig_si_lj():
     ax.fill_between(T[o], (st - se)[o], (st + se)[o], color=ML, alpha=0.25, lw=0)
     ax.errorbar(T[o], st[o], yerr=se[o], fmt='none', ecolor=ML, elinewidth=0.8, capsize=1.5)
     ax.plot(T[o], st[o], 'o--', color=ML, mfc='w', ms=3.5, lw=0.9, label=r'stock ($\lambda_\epsilon$ = 1) $\pm$ SE')
-    ax.plot(T[o], ft[o], 's-.', color=LAM, ms=3, lw=0.9, label=r'fit ($\lambda_\epsilon$ = 1.201)')
+    ax.plot(T[o], ft[o], 's-.', color=LAM, ms=3, lw=0.9, label=r'fit ($\lambda_\epsilon$ = 1.175)')
     ax.set_xlim(255, 348); ax.set_xticks([260, 280, 300, 320, 340])
     ax.set_xlabel('T (K)'); ax.set_ylabel(r'$\Delta H_\mathrm{vap}$ (kcal mol$^{-1}$)')
-    ax.text(0.03, 0.04, 'RMSE vs target\nstock 0.55 kcal mol$^{-1}$\nfit 0.016 kcal mol$^{-1}$\n'
-            'fit at clean-replica volume', transform=ax.transAxes, ha='left', va='bottom', fontsize=6)
+    ax.text(0.03, 0.04, 'RMSE vs target\nstock 0.48 kcal mol$^{-1}$\nfit 0.014 kcal mol$^{-1}$\n'
+            'fit at NVT-EOS volume\n(1.273 g cm$^{-3}$)', transform=ax.transAxes, ha='left', va='bottom', fontsize=6)
     ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.22), ncol=3, columnspacing=1.2)
     # ---- (e) B2 vs lambda
     ax = fig.add_subplot(g[0, 1]); letter(ax, 'b', x=-0.16)

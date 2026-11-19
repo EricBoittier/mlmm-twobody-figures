@@ -35,7 +35,6 @@ plt.rcParams.update({'font.size': 7, 'axes.labelsize': 7.5, 'xtick.labelsize': 7
                      'pdf.fonttype': 42})
 ML, MM, REF, HY = ROLE['mlmm'], ROLE['cgenff'], ROLE['ref'], ROLE['hybrid']   # method colours only
 GR = '0.65'
-Q_FIX, C_REL, Q_FT3, C_FT4 = ROLE['q_fixed'], ROLE['q_released'], ROLE['q_ft3'], ROLE['q_ft4']   # charge models
 
 
 def load(f):
@@ -55,15 +54,6 @@ def legend_below(ax, handles=None, labels=None, ncol=2, dy=-0.20, **kw):
         handles, labels = ax.get_legend_handles_labels()
     return ax.legend(handles, labels, loc='upper center', bbox_to_anchor=(0.5, dy), ncol=ncol, frameon=False,
                      handletextpad=0.5, columnspacing=1.2, borderaxespad=0, **kw)
-
-
-def ticks_inside(ax):
-    """Drop major ticks that fall outside the view. Those labels otherwise spill into the next panel."""
-    x0, x1 = ax.get_xlim(); y0, y1 = ax.get_ylim()
-    ax.set_xticks([t for t in ax.get_xticks() if x0 <= t <= x1])
-    ys = [t for t in ax.get_yticks() if y0 <= t <= y1]
-    if ys:
-        ax.set_yticks(ys)
 
 
 def finish(fig, name, notes):
@@ -175,7 +165,7 @@ def fig2():
         b.plot(v, y, 'o', ms=3.2, mfc=ML, mec='none', alpha=0.85)
         im = int(np.argmax(v))
         b.plot(v[im], y[im], 'o', ms=5.5, mfc='none', mec='k', mew=0.6)
-        b.text(min(v[im] * 1.5, 3.8e-5), k + 0.33, rf'max' + '\n' + rf'${v[im] / 10 ** np.floor(np.log10(v[im])):.1f}\times10^{{{int(np.floor(np.log10(v[im])))}}}$', fontsize=6.5, ha='right', va='bottom', linespacing=1.0)
+        b.text(v[im] * 1.5, k + 0.33, rf'max ${v[im] / 10 ** np.floor(np.log10(v[im])):.1f}\times10^{{{int(np.floor(np.log10(v[im])))}}}$', fontsize=6.5, ha='right', va='bottom')
         print(f'  image invariance {liq}: n={len(v)} max={v.max():.3e} min={v.min():.3e}')
     b.set_xscale('log'); b.set_xlim(5e-8, 4e-5); b.set_ylim(-0.5, 1.75)
     b.set_yticks([0, 1]); b.set_yticklabels(['DCM', 'acetone'])
@@ -251,41 +241,28 @@ def fig2():
 # FIG. 4  acetone charges
 # =====================================================================================================
 def fig4():
+    # Fig. 4 uses the manuscript palette (figstyle.ROLE): fixed charges teal, fine-tuned DCMnet n=3 / n=4 plum tints.  The released (QM9) DCMnet is no longer shown.
+    sys.path.insert(0, ROOT)
+    from figstyle import ROLE, apply_palette
+    apply_palette()
+    MM, HY, C_FT4 = ROLE['q_fixed'], ROLE['q_ft3'], ROLE['q_ft4']
     fig = plt.figure(figsize=(7.0, 6.3))
-    gs = GridSpec(1, 3, figure=fig, width_ratios=[1.0, 1.3, 1.55], left=0.02, right=0.985, top=0.96, bottom=0.60, wspace=0.32)
-    # ---------------- (a)
+    gs = GridSpec(1, 3, figure=fig, width_ratios=[1.0, 1.3, 1.55], left=0.02, right=0.985, top=0.975, bottom=0.675, wspace=0.30)
+    # ---------------- (a) charge sites of the fine-tuned n=3 DCMnet (best repeat, n3_cgenff) on one liquid-phase conformer
     a = fig.add_subplot(gs[0])
-    have_render = os.path.exists(RENDER)
-    if have_render:
-        import matplotlib.image as mpimg
-        a.imshow(mpimg.imread(RENDER)); a.axis('off')
-        print('  fig4a: POV-Ray render used')
-    else:
-        d = np.load(ESP + 'desp_aco_min.npz')
-        Z = d['Z'][:10]; R = d['R'][:10]; q = d['q_dcm3_A'].reshape(10, 3) if False else d['q_dcm3_A']; pos = d['pos_dcm3_A']
-        keep = np.abs(q) > 1e-6
-        c0 = R.mean(0); u, s, vt = np.linalg.svd(R - c0)
-        proj = lambda X: (X - c0) @ vt[:2].T
-        P = proj(R); S = proj(pos)
-        # bonds
-        for ii in range(10):
-            for jj in range(ii + 1, 10):
-                dd = np.linalg.norm(R[ii] - R[jj])
-                if dd < (1.25 if (Z[ii] == 1 or Z[jj] == 1) else 1.6):
-                    a.plot(*zip(P[ii], P[jj]), '-', color='0.6', lw=1.2, zorder=1)
-        for z_, ms, fc in ((6, 5, '0.35'), (8, 6, '0.35'), (1, 3, '0.85')):
-            m = Z == z_
-            a.plot(P[m, 0], P[m, 1], 'o', ms=ms, mfc=fc, mec='0.4', mew=0.5, zorder=2)
-        sz = 14 + 140 * np.abs(q[keep]) / np.abs(q).max()
-        pos_m = q[keep] > 0
-        a.scatter(S[keep][pos_m, 0], S[keep][pos_m, 1], s=sz[pos_m], c='k', zorder=4, lw=0)
-        a.scatter(S[keep][~pos_m, 0], S[keep][~pos_m, 1], s=sz[~pos_m], facecolors='none', edgecolors='k', linewidths=0.6, zorder=4)
-        a.set_aspect('equal'); a.set_xticks([]); a.set_yticks([])
-        for s_ in a.spines.values():
-            s_.set_visible(False)
-        h = [Line2D([], [], marker='o', ls='', mfc='k', mec='k', ms=4), Line2D([], [], marker='o', ls='', mfc='none', mec='k', ms=4)]
-        legend_below(a, h, [r'site $q>0$', r'site $q<0$'], ncol=2, dy=0.0)
-        print(f'  fig4a: matplotlib fallback (no render yet); n sites {keep.sum()}, |q| max {np.abs(q).max():.2f} e')
+    d3 = np.load(DCMR + '../v2/charges_120.npz')
+    ic = 0   # conformer index in the 120-monomer test set (approved)
+    q = d3['q_n3_cgenff'][ic]; keep = np.abs(q) > 1e-6
+    # POV-Ray render (renders/render_aco_c0_sites.py): atoms ghosted, sites caramel (q>0) / teal (q<0), radius ~ sqrt|q|
+    from PIL import Image
+    im = Image.open(DATA + 'renders/aco_c0_sites.png').convert('RGBA'); bb = im.split()[3].getbbox(); im = im.crop(bb)
+    a.imshow(np.asarray(im), interpolation='lanczos'); a.set_xticks([]); a.set_yticks([])
+    for s2 in a.spines.values():
+        s2.set_visible(False)
+    h = [Line2D([], [], marker='o', ls='', mfc=ROLE['mlmm'], mec='none', ms=5), Line2D([], [], marker='o', ls='', mfc=ROLE['cgenff'], mec='none', ms=5)]
+    legend_below(a, h, [r'site $q>0$', r'site $q<0$'], ncol=2, dy=0.0)
+    a.text(0.5, -0.20, r'marker size $\propto\sqrt{|q|}$; atoms shaded', transform=a.transAxes, fontsize=5.5, ha='center', va='top', color=ROLE['ink2'])
+    print(f'  fig4a: fine-tuned n=3 (n3_cgenff) conformer {ic}; n sites {keep.sum()}, |q| max {np.abs(q).max():.2f} e, sum q {q.sum():.1e}; POV-Ray render')
     lab(a, '(a)')
 
     # ---------------- (b) histograms of per-conformer ESP RMSE
@@ -293,24 +270,19 @@ def fig4():
     base = np.genfromtxt(DCMR + 'esp_rmse_per_conformer.csv', delimiter=',', names=True)
     ft = np.genfromtxt(DCMR + 'esp_rmse_finetuned.csv', delimiter=',', names=True)
     assert np.array_equal(ft['conformer'], base['conformer'])
-    models = [('CGenFF fixed charges', base['rmse_fixed'], Q_FIX, '-'), ('DCMnet released, n=3', base['rmse_dcmnet3'], C_REL, '--'),
-              ('DCMnet fine-tuned, n=3', ft['rmse_dcmnet3'], Q_FT3, '-'), ('DCMnet fine-tuned, n=4', ft['rmse_dcmnet4'], C_FT4, '-')]
+    models = [('CGenFF fixed charges', base['rmse_fixed'], MM, '-'),
+              ('DCMnet fine-tuned, n=3', ft['rmse_dcmnet3'], HY, '-'), ('DCMnet fine-tuned, n=4', ft['rmse_dcmnet4'], C_FT4, '-')]
     edges = np.linspace(0.5, max(m[1].max() for m in models) * 1.02, 46)
     handles, labels = [], []
     for name, v, c, ls_ in models:
         b.hist(v, bins=edges, histtype='stepfilled', color=c, alpha=0.18, lw=0)
         b.hist(v, bins=edges, histtype='step', color=c, lw=1.0, ls=ls_)
         b.axvline(v.mean(), color=c, lw=0.8, ls=':')
-        handles.append(Line2D([], [], color=c, lw=1.2, ls=ls_))
-        short = name.replace('CGenFF fixed charges', 'CGenFF fixed').replace('DCMnet ', '')
-        labels.append(rf'{short}: ${v.mean():.2f}\pm{v.std(ddof=1)/np.sqrt(len(v)):.2f}$')
+        handles.append(Line2D([], [], color=c, lw=1.2, ls=ls_)); labels.append(rf'{name}: ${v.mean():.2f}\pm{v.std(ddof=1)/np.sqrt(len(v)):.2f}$')
         print(f'  {name}: {v.mean():.3f} +- {v.std(ddof=1)/np.sqrt(len(v)):.3f}; better than fixed on {100*np.mean(v<models[0][1]):.0f}%')
-    b.set_xlabel(r'ESP RMSE (kcal mol$^{-1}$ e$^{-1}$)'); b.set_ylabel('conformers (n = 120)')
-    b.set_xlim(0.5, edges[-1]); b.set_ylim(0, 78)
-    # coloured direct labels in the empty upper right; a legend covered the peak or the panel below
-    for i, lab_ in enumerate(labels):
-        b.text(0.98, 0.96 - i * 0.072, lab_, transform=b.transAxes, ha='right', va='top',
-               fontsize=6, color=ROLE['q_released_text'] if models[i][2] == C_REL else models[i][2])
+    b.set_xlabel(r'ESP RMSE per conformer (kcal mol$^{-1}$ e$^{-1}$)'); b.set_ylabel('conformers (n = 120)')
+    b.set_xlim(0.5, edges[-1]); b.set_ylim(bottom=0)
+    legend_below(b, handles, labels, ncol=1, dy=-0.2)
     lab(b, '(b)')
 
     # ---------------- (c) dESP maps in the dimer plane
@@ -343,7 +315,7 @@ def fig4():
         ax.set_xlim(-5.2, 5.2); ax.set_ylim(-5.2, 5.2); ax.set_aspect('equal'); ax.set_xticks([]); ax.set_yticks([])
         ax.set_title(title, fontsize=6.5, pad=2)
         rms = rms_plane if k == 0 else rms_cg_plane
-        ax.text(0.5, 0.03, (rf'RMS {rms:.2f}' if k == 0 else 'RMS 0\n(by construction)'), transform=ax.transAxes, fontsize=6.3, ha='center', va='bottom')
+        ax.text(0.5, 0.03, (rf'RMS {rms:.2f}' if k == 0 else 'RMS 0 (by construction)'), transform=ax.transAxes, fontsize=6.3, ha='center', va='bottom')
         if k == 0:
             ax.text(-0.02, 1.16, '(c)', transform=ax.transAxes, fontsize=8, fontweight='bold', ha='left', va='bottom')
             ax.plot([-4.8, -2.8], [-4.4, -4.4], '-', color='k', lw=0.8); ax.text(-3.8, -4.25, '2 Å', fontsize=5.5, ha='center', va='bottom')
@@ -356,15 +328,15 @@ def fig4():
     # ---------------- row 2: point-wise analysis (distance dependence, 1/r)
     P = np.load(DCMR + 'esp_points_distance.npz', allow_pickle=False)
     VQ = P['V_qm']
-    keys = [('V_fixed', 'CGenFF fixed', Q_FIX, '-'), ('V_released3', 'released n=3', C_REL, '--'), ('V_ft3', 'fine-tuned n=3', Q_FT3, '-'), ('V_ft4', 'fine-tuned n=4', C_FT4, '-')]
-    gs2 = GridSpec(1, 3, figure=fig, left=0.09, right=0.97, top=0.46, bottom=0.09, wspace=0.48)
+    keys = [('V_fixed', 'CGenFF fixed', MM, '-'), ('V_ft3', 'fine-tuned n=3', HY, '-'), ('V_ft4', 'fine-tuned n=4', C_FT4, '-')]
+    gs2 = GridSpec(1, 3, figure=fig, left=0.085, right=0.95, top=0.50, bottom=0.095, wspace=0.55)
     # (d) histogram of signed point errors
     d_ = fig.add_subplot(gs2[0]); ed = np.linspace(-14, 14, 113)
     for k, nm, c, ls_ in keys:
         e = P[k] - VQ
         d_.hist(e, bins=ed, histtype='step', color=c, lw=1.0, ls=ls_, density=True)
         print(f'  point error {nm}: mean {e.mean():+.2f}, SD {e.std():.2f}, 5-95% [{np.percentile(e,5):.1f},{np.percentile(e,95):.1f}], frac |e|<1: {100*np.mean(abs(e)<1):.0f}%')
-    d_.set_yscale('log'); d_.set_ylim(3e-4, 2); d_.set_yticks([1e-3, 1e-2, 1e-1, 1]); d_.set_xlim(-14, 14)
+    d_.set_yscale('log'); d_.set_ylim(3e-4, 2); d_.set_xlim(-14, 14)
     d_.set_xlabel(r'ESP error, model $-$ QM (kcal mol$^{-1}$ e$^{-1}$)'); d_.set_ylabel('density of grid points')
     d_.text(0.97, 0.97, f'{len(VQ):,} points', transform=d_.transAxes, ha='right', va='top', fontsize=6, color='0.35')
     lab(d_, '(d)', dx=-0.12)
@@ -373,6 +345,7 @@ def fig4():
     ix = np.digitize(P['d_atom'], eb) - 1
     def binrms(x):
         return np.array([np.sqrt(np.mean(x[ix == q] ** 2)) if (ix == q).sum() > 200 else np.nan for q in range(len(ctr))])
+    sys.path.insert(0, str(REPO / 'scripts'))
     from esp_boot import binned_rms_boot
     cnt = np.array([(ix == q).sum() for q in range(len(ctr))]); okb = cnt > 200
     e_.plot(ctr, binrms(VQ), color='k', lw=1.2, ls=(0, (3, 1.5)), label='QM ESP (rms)')
@@ -382,25 +355,26 @@ def fig4():
         e_.plot(ctr, est, color=c, ls=ls_, lw=1.1, marker='o', ms=2.5, label=nm); e_.fill_between(ctr, lo, hi, color=c, alpha=0.25, lw=0)
         print(f'  (e) {nm}: 95% conformer-bootstrap half-width / rms by bin: ' + ' '.join(f'{(h-l)/2/m:.2f}' for m, l, h in zip(est, lo, hi) if np.isfinite(m)))
     e_.set_yscale('log'); e_.set_xlabel(r'distance to nearest atom (Å)'); e_.set_ylabel(r'rms ESP (kcal mol$^{-1}$ e$^{-1}$)')
-    e_.set_ylim(0.2, 120); e_.legend(frameon=False, fontsize=5.8, loc='upper right', handlelength=1.4, labelspacing=0.25)
+    e_.set_ylim(0.2, 5000); e_.set_yticks([1, 10, 100]); e_.legend(frameon=False, fontsize=5.8, loc='upper right', ncol=1, handlelength=1.6, borderaxespad=0.3, labelspacing=0.25)
     lab(e_, '(e)', dx=-0.12)
     print('  rms by d_atom: ' + '; '.join(f'{c:.2f}: ' + ' '.join(f'{nm.split()[0]}{binrms(P[k]-VQ)[n]:.2f}' for k, nm, _, _ in keys) for n, c in enumerate(ctr)))
     # (f) far field on QM radial shells (no vdW-shell confound), from make_fig09_farfield.py
     sys.path.insert(0, ROOT)
     from make_fig09_farfield import farfield_panel
+    import make_fig09_farfield as _ff; _ff.STYLE.update({'fixed': ('CGenFF fixed', MM, '-'), 'n3_cgenff': ('fine-tuned n=3', HY, '-'), 'n4_qm': ('fine-tuned n=4', C_FT4, '-')})
     f_ = fig.add_subplot(gs2[2]); farfield_panel(f_); f_.set_xlabel(r'distance from centre of mass (Å)')
     lab(f_, '(f)', dx=-0.12)
-    for ax_ in (d_, e_, f_):
-        ticks_inside(ax_)
     finish(fig, 'fig09_dcmnet', None)
-    return have_render, True
+    return False, True
 
 
 # =====================================================================================================
 # FIG. 5  IR
 # =====================================================================================================
 def fig5():
-    """Fig. 5 (IR hero) is drawn by make_fig07_ir.py from data/figdata/ir_redesign (the former two-panel figure is superseded; its estimator panel is Fig. S16a)."""
+    """Fig. 5 (IR hero) is drawn by make_fig07_ir.py from figdata/ir_redesign (analysis/ir_figure_2026-11-18); the former two-panel figure is superseded,
+    its estimator panel is SI Fig. S16a (make_fig07_ir.py --ir-only budget)."""
+    sys.path.insert(0, ROOT)
     import make_fig07_ir
     make_fig07_ir.main_fig()
 

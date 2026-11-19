@@ -61,3 +61,11 @@ Check the publisher's reuse terms for digitised data (reproduction of data point
 ## Test
 
 `python tests/check_expt_rdf.py` checks every present file (monotonic r in [0, 15] A, g >= 0, header comment, columns) and passes when none exist.
+
+## Provenance of the shipped files (status as of 19 Nov 2026)
+
+`dcm_cc.csv`, `dcm_clcl.csv` and `dcm_hcl.csv` are RMC/NX partials of liquid CH2Cl2 digitised on 18 Nov 2026 from the embedded Fig. 4 JPEG of the source paper
+(the header lines carry the citation) by stroke tracing, with no smoothing. Their `# method:` header names a script, `digitize_pusztai2010.py`.
+**That script is not in this repository and could not be found on the authors' working machine on 19 Nov 2026** (searched the manuscript repo, the analysis tree and the scratch directories).
+It is therefore not possible to regenerate the three CSVs from the figure here; they must be taken as shipped. The digitisation was not independently repeated here.
+No raw tables from the authors of the paper were used. The tracing script and the source JPEG are still to be added if they are recovered.

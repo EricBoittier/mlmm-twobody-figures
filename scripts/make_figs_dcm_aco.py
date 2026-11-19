@@ -14,7 +14,7 @@ apply_plot_style("nature")
 apply_palette()
 plt.rcParams.update({'font.size':6.5,'axes.labelsize':7,'xtick.labelsize':6,'ytick.labelsize':6,'legend.fontsize':6.5,'lines.linewidth':0.8,'axes.linewidth':0.6,'pdf.fonttype':42})
 ML,MM,LAM,K=ROLE['mlmm'],ROLE['cgenff'],ROLE['lam'],ROLE['ref']
-JX,IP=ROLE['jaxmd'],ROLE.get('ipi','#7B2D5B')   # moss (JAX-MD engine) / aubergine (i-PI); i-PI classical dotted, PIGLET dash-dot
+JX,IP=ROLE['jaxmd'],ROLE.get('ipi','#7B2D5B')   # moss (JAX-MD engine) / aubergine (i-PI); i-PI classical dotted
 FD=DATA+'figdata/dcm_aco/'; OUT=OUTD
 def load(f): return list(csv.DictReader(l for l in open(FD+f) if not l.startswith('#')))
 def col(R,k,sel=None): return np.array([float(r[k]) if r[k]!='' else np.nan for r in R if (sel is None or sel(r))])
@@ -80,11 +80,10 @@ def density(ax,f,exp,exp_lab,disc,ylim):
         ax.text(0.98, 0.02+i*0.072, txt, transform=ax.transAxes, ha='right', va='bottom', fontsize=6.2, color=ink,
                 bbox=box, zorder=6)
     xe={}
-    # FIG_SHOW_ENGINES=1 adds the JAX-MD N1 and i-PI density lines (default 0: validated lines only; JAX-MD N1 is not stationary)
+    # FIG_SHOW_ENGINES=1 adds the JAX-MD N1 and classical i-PI density lines (default 0: validated lines only; JAX-MD N1 is not stationary). No PIGLET line: i-PI PIGLET (P=4,6,8) crashes by H dissociation from the ML monomer potential and is unusable with this model.
     if f=='dcm_a_density.csv' and os.environ.get('FIG_SHOW_ENGINES','0')=='1':
         xe['jaxmd']=extra_engine(ax,'dcm_a_density_jaxmd.csv','jaxmd',JX,'-','JAX-MD',exp,slot=0)
         xe['ipi_cl']=extra_engine(ax,'dcm_a_density_ipi.csv','ipi_cl',IP,':','i-PI cl.',exp,disc=50.0,slot=1,minlen=30.0)
-        xe['ipi_pg4']=extra_engine(ax,'dcm_a_density_ipi.csv','ipi_pg4',IP,'-.','i-PI P=4',exp,disc=50.0,slot=2,minlen=30.0)
         ax.set_ylim(ylim[0],max(ylim[1],1.46,(max(max(p[4] for p in xe['jaxmd']['parts']),1.0) if xe.get('jaxmd') else 0)+0.04))
     print('extra engines',xe)
     print('density',f,'replica means',np.round(means,4),'ML/MM',round(m,4),round(se,4),'CGenFF',round(mc,4),round(sc,4),'n pts',len(y))
