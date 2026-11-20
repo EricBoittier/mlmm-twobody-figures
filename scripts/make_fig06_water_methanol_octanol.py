@@ -27,7 +27,11 @@ FD = DATA + 'figdata/mwo_kow_lj/'; OUT = OUTD
 KT = 1.337  # 2.303RT kcal/mol at 292.15 K
 KJ2KCAL = 1 / 4.184
 # render scale: front face of the 39.84 A box measures ~840 px at 10 deg yaw -> 39.84*cos(10deg)=39.2 A -> 21.4 px/A (orthographic)
-RENDER_ANGSTROM_PER_PX = 1 / 58.0  # inset: ESTIMATED from longest projected C-C bonds (1.53 A ~ 88-90 px); full box would be 1/21.4
+RENDER_ANGSTROM_PER_PX = 1 / 45.5  # inset render: FITTED (20 Nov) by projecting the 13 heavy atoms of the 4 ML molecules of
+# $MLMM_ROOT/training/octanol/freeenergy/mlmm_inputs/wetoct40_r0/model.crd with the render rotation (-70x, 10y) onto the opaque-atom
+# blobs of the PNG (median residual 0.8 px); the earlier 1/58 was an estimate from bond lengths
+# projected centroids (px, col/row) and centroid distances R from the methanol, same fit:
+RENDER_ML_MOLS = {'MEOH': (583.5, 505.9, 0.0), 'TIP3 a': (503.3, 399.8, 3.40), 'OCOH': (719.3, 461.1, 3.91), 'TIP3 b': (637.8, 314.8, 5.59)}
 
 
 def load(f):
@@ -45,10 +49,13 @@ def save(fig, n):
 
 # =====================================================================  FIG 6
 def fig6():
-    fig = plt.figure(figsize=(7, 5.9))
-    g = GridSpec(2, 3, figure=fig, left=0.085, right=0.925, top=0.86, bottom=0.07, hspace=0.78, wspace=0.62)
+    FW, FH = 7.0, 6.3
+    fig = plt.figure(figsize=(FW, FH))
+    gt = GridSpec(1, 3, figure=fig, left=0.075, right=0.975, top=0.915, bottom=0.595, wspace=0.42)
+    def axin(x, y, w, h):   # axes placed in inches (bottom row)
+        return fig.add_axes([x / FW, y / FH, w / FW, h / FH])
     # ---- (a) schedule
-    ax = fig.add_subplot(g[0, 0]); letter(ax, 'a')
+    ax = fig.add_subplot(gt[0, 0]); letter(ax, 'a')
     S = load('mwo_a_schedule_v2.csv')
     i = np.array([int(r['state_index']) for r in S])
     for key, c, lab, lw, mk, ms in (('lambda_ML', ML, r'$\lambda_\mathrm{ML}$', 3.0, 'o', 0),
@@ -69,9 +76,12 @@ def fig6():
         ax.text((x0 + x1) / 2, yb + 0.015, lab, transform=ax.get_xaxis_transform(), ha='center', va='bottom',
                 fontsize=6)
     ax.set_ylim(-0.1, 1.1)
-    ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.2), ncol=3, columnspacing=0.8, handlelength=1.4)
+    # direct labels in the colour of their line (no legend keys)
+    for (xx, yy, t, c, ha) in ((0.1, 0.13, r'$\lambda_\mathrm{ML}$', ML, 'left'), (9.3, 0.2, r'$\lambda_\mathrm{elec}$', EL, 'left'),
+                               (22.5, 0.52, r'$\lambda_\mathrm{vdW}$', VW, 'left')):
+        ax.text(xx, yy, t, color=c, fontsize=8, ha=ha, va='center')
     # ---- (b) dG_solv bars
-    ax = fig.add_subplot(g[0, 1]); letter(ax, 'b')
+    ax = fig.add_subplot(gt[0, 1]); letter(ax, 'b')
     B = [r for r in load('mwo_b_dGsolv_dHvap.csv') if r['quantity'] == 'dG_solv']
     meths = [('ML/MM', ML), ('TIP3P/CGenFF', MM), ('experiment', K)]
     w = 0.25
@@ -82,15 +92,16 @@ def fig6():
             ax.bar(x, v, w * 0.9, color=c, label=m if si == 0 else None)
             if r['sem_kcal_mol'] != '': ax.errorbar(x, v, yerr=float(r['sem_kcal_mol']), color='k', lw=0.8, capsize=1.8, capthick=0.8)
             dag = 'source not traced' in r['verification']
-            ax.text(x, 0.25, f'{v:.2f}' + (r'$^\dagger$' if dag else ''), ha='center', va='bottom', fontsize=5.8,
-                    rotation=90)
+            ax.text(x, 0.25, f'{v:.2f}' + (r'$^\dagger$' if dag else ''), ha='center', va='bottom', fontsize=6.3,
+                    rotation=90, color=c)
     ax.axhline(0, color='k', lw=0.6)
     ax.set_xticks([0, 1]); ax.set_xticklabels(['water', 'methanol']); ax.set_xlim(-0.55, 1.55)
-    ax.set_ylim(-9.6, 2.8); ax.set_ylabel(r'$\Delta G_\mathrm{solv}$ (kcal mol$^{-1}$)')
+    ax.set_ylim(-9.6, 2.9); ax.set_ylabel(r'$\Delta G_\mathrm{solv}$ (kcal mol$^{-1}$)')
     ax.tick_params(axis='x', length=0)
-    ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.12), ncol=2, columnspacing=0.8, handlelength=1.0)
+    ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.11), ncol=2, columnspacing=0.8, handlelength=0.8, handletextpad=0.3,
+              labelcolor=[c for _, c in meths], fontsize=6.5)
     # ---- (c) mixing
-    ax = fig.add_subplot(g[0, 2]); letter(ax, 'c')
+    ax = fig.add_subplot(gt[0, 2]); letter(ax, 'c')
     A = load('mwo_c_mixing_At.csv')
     runs = collections.OrderedDict()
     for r in A:
@@ -129,37 +140,60 @@ def fig6():
         lines[k].set_label(f'{short}: {t}'.replace('ML/MM original','ML/MM orig.').replace('ML/MM guard','ML/MM guard').replace('; ',', '))
     ax.plot([], [], 'x', color='0.3', ms=3.5, mew=0.9, label='run ended early')
     ax.fill_between([], [], [], color='0.35', alpha=figstyle.SD_ALPHA + 0.08, lw=0, label='$\\pm$1 SD / $\\pm$SE between runs (light/dark)')
-    ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.27), ncol=1, handlelength=1.6, fontsize=5.6, bbox_transform=ax.transAxes, borderaxespad=0)
-    # ---- (d) scheme
-    ax = fig.add_subplot(g[1, 0]); letter(ax, 'd')
-    rend = sorted(glob.glob(DATA + 'renders/*octanol*inset*.png')) or sorted(glob.glob(DATA + 'renders/*octanol*.png'))
-    if rend:
-        img = plt.imread(rend[-1])
-        if img.shape[2] == 4:  # composite transparent background on white
-            a_ = img[..., 3:4]; img = img[..., :3] * a_ + (1 - a_)
-        ax.imshow(img); ax.set_xticks([]); ax.set_yticks([])
-        for s in ax.spines.values(): s.set_visible(False)
-        if RENDER_ANGSTROM_PER_PX:
-            L = 5.0 / RENDER_ANGSTROM_PER_PX; h, wd = img.shape[:2]
-            x0 = wd * 0.05; y0 = h * 0.95
-            ax.plot([x0, x0 + L], [y0, y0], color='k', lw=2, solid_capstyle='butt')
-            ax.text(x0 + L / 2, y0 - h * 0.015, '5 Å', ha='center', va='bottom', fontsize=6.5)
-    else:
-        ax.set_aspect('equal'); ax.axis('off'); ax.set_xlim(-8.4, 16.5); ax.set_ylim(-9.2, 8.4)
-        ax.add_patch(Circle((0, 0), 8.0, fc=ROLE['panel_fill2'], ec='k', lw=0.6))
-        ax.add_patch(Circle((0, 0), 6.0, fc=ROLE['snapshot_ml'], ec='k', lw=0.6))
-        ax.add_patch(Circle((0, 0), 4.5, fc=ML, ec='k', lw=0.6, alpha=0.9))
-        ax.add_patch(Circle((0, 0), 0.6, fc='w', ec='k', lw=0.5))
-        for (rx, ry, ty, t) in ((3.2, 3.2, 5.2, 'ML  (< 4.5 \u00c5)'), (4.24, 4.24, 1.2, 'switched\n(4.5\u20136 \u00c5)'),
-                                (5.66, -5.66, -4.0, 'classical MM\n(> 6 \u00c5)')):
-            if ty == 5.2: rx, ry = 3.0, 2.5
-            if ty == 1.2: rx, ry = 5.4, 0.0
-            ax.plot([rx, 9.2], [ry, ty], color='k', lw=0.5); ax.plot(rx, ry, 'o', color='k', ms=1.5)
-            ax.text(9.5, ty, t, fontsize=6, va='center')
-        ax.plot([-8, -3], [-8.8, -8.8], color='k', lw=2, solid_capstyle='butt')
-        ax.text(-5.5, -8.5, '5 \u00c5', ha='center', va='bottom', fontsize=6)
+    leg = ax.legend(loc='upper right', bbox_to_anchor=(1.04, -0.2), ncol=1, handlelength=1.6, fontsize=6.2, bbox_transform=ax.transAxes,
+                    borderaxespad=0, labelspacing=0.25)
+    for t_, c_ in zip(leg.get_texts(), [m[2] for m in models] + ['0.3', '0.3']): t_.set_color(c_)
+    # ---- (d) ML/MM/MM partitioning: render + pair-treatment key (scheme: karml KARML_ML_SOLUTE solute mode, Sec. octanol)
+    ax = axin(0.03, 0.32, 1.68, 1.68 * 1133 / 1100)
+    for t_, xin in (('d', 0.14), ('e', 3.52), ('f', 5.12)):   # bottom-row letters on one baseline
+        fig.text(xin / FW, 2.56 / FH, t_, fontsize=9, fontweight='bold', va='bottom', ha='right')
+    rend = sorted(glob.glob(DATA + 'renders/*octanol*inset*.png'))
+    raw = plt.imread(rend[-1]); alpha = raw[..., 3]
+    img = raw[..., :3] * alpha[..., None] + (1 - alpha[..., None])      # composite the transparent background on white
+    h, wd = img.shape[:2]; cx, cy = RENDER_ML_MOLS['MEOH'][:2]   # projected methanol centroid (see RENDER_ML_MOLS)
+    ax.imshow(img); ax.set_xticks([]); ax.set_yticks([])
+    for sp_ in ax.spines.values(): sp_.set_visible(False)
+    pxA = 1 / RENDER_ANGSTROM_PER_PX
+    from matplotlib.patches import Wedge
+    ax.add_patch(Wedge((cx, cy), 6.0 * pxA, 0, 360, width=1.5 * pxA, fc=ROLE['ink2'], alpha=0.16, lw=0))   # switching shell
+    ax.add_patch(Circle((cx, cy), 4.5 * pxA, fc=ML, alpha=0.13, lw=0))                                      # ML pairs
+    ax.add_patch(Circle((cx, cy), 4.5 * pxA, fill=False, ec=ML, lw=0.9, ls=(0, (3, 1.5))))
+    ax.add_patch(Circle((cx, cy), 6.0 * pxA, fill=False, ec=ROLE['ink2'], lw=0.9, ls=(0, (3, 1.5))))
+    import matplotlib.patheffects as pe
+    HALO = [pe.withStroke(linewidth=1.6, foreground='w')]
+    for r_, c_, t_, ang in ((4.5, ML, '4.5 Å', -125), (6.0, ROLE['ink2'], '6 Å', -60)):   # radius labels just outside each circle
+        rr = r_ * pxA + 30; ax.text(cx + rr * np.cos(np.radians(ang)), cy - rr * np.sin(np.radians(ang)), t_, color=c_, fontsize=6.5,
+                                    ha='center', va='center', fontweight='bold', path_effects=HALO)
+    for k_, (px_, py_, R_) in RENDER_ML_MOLS.items():   # centroid distance of each ML neighbour, coloured by its pair treatment
+        if R_ == 0: continue
+        dx_, dy_ = {'TIP3 a': (-75, -10), 'OCOH': (85, 40), 'TIP3 b': (85, -5)}[k_]
+        ax.text(px_ + dx_, py_ + dy_, f'{R_:.1f}', color=ML if R_ < 4.5 else ROLE['ink2'], fontsize=6.3,
+                ha='center', va='center', fontweight='bold', path_effects=HALO)
+    ax.text(0.5, 1.01, 'methanol in wet octanol;\nML neighbours labelled with $R$ (Å)', transform=ax.transAxes, ha='center', va='bottom', fontsize=6.5)
+    ax.text(0.98, 0.0, 'classical\nsolvent', transform=ax.transAxes, ha='right', va='bottom', fontsize=6.5, color=MM)
+    L = 5.0 * pxA; x0 = wd * 0.03; y0 = h * 0.97
+    ax.plot([x0, x0 + L], [y0, y0], color='k', lw=2, solid_capstyle='butt')
+    ax.text(x0 + L / 2, y0 - h * 0.015, '5 Å', ha='center', va='bottom', fontsize=6.5)
+    ax.set_xlim(0, wd); ax.set_ylim(h, 0)
+    # pair-treatment key, text in the colour of its region (ML caramel, switching shell grey, classical teal; as Fig. 2a)
+    kx = axin(1.72, 0.10, 1.5, 2.45); kx.axis('off'); kx.set_xlim(0, 1); kx.set_ylim(0, 1)
+    SH = ROLE['ink2']
+    key = [('pair terms ($R$: centroid distance)', 'k', 'bold'),
+           ('methanol–solvent, $R$ < 4.5 Å:\nML pair term', ML, 'normal'),
+           ('methanol–solvent, 4.5–6 Å:\nML switched to\nCGenFF/TIP3P LJ + Coulomb', SH, 'normal'),
+           ('methanol–solvent, $R$ > 6 Å:\nCGenFF/TIP3P LJ + Coulomb', MM, 'normal'),
+           ('solvent–solvent, all $R$\n(also between ML neighbours):\nCGenFF/TIP3P LJ + Coulomb', MM, 'normal'),
+           ('intramolecular terms', 'k', 'bold'),
+           ('methanol: ML', ML, 'normal'),
+           ('solvent: CGenFF, flexible TIP3P', MM, 'normal')]
+    KF = 6.8; LH = KF * 1.18 / 72 / 2.45   # one text line in axes fraction (2.45 in tall)
+    y_ = 1.0
+    for k_, (t_, c_, fw) in enumerate(key):
+        if k_ in (1, 2, 3, 4, 5): y_ -= 0.55 * LH
+        kx.text(0.0, y_, t_, color=c_, fontsize=KF, fontweight=fw, ha='left', va='top', linespacing=1.1)
+        y_ -= LH * (t_.count('\n') + 1)
     # ---- (e) thermodynamic cycle
-    ax = fig.add_subplot(g[1, 1]); letter(ax, 'e'); ax.axis('off'); ax.set_xlim(0, 10); ax.set_ylim(0, 10)
+    ax = axin(3.28, 0.10, 1.75, 2.45); ax.axis('off'); ax.set_xlim(0, 10); ax.set_ylim(0, 10)
     def box(x, y, t):
         ax.text(x, y, t, ha='center', va='center', fontsize=6.5,
                 bbox=dict(boxstyle='round,pad=0.35', fc='w', ec='k', lw=0.6))
@@ -170,16 +204,14 @@ def fig6():
                                      shrinkA=2, shrinkB=2, **kw))
     arr((4.1, 8.0), (2.0, 4.9), ML); arr((5.9, 8.0), (8.0, 4.9), ML)
     arr((3.35, 3.7), (6.65, 3.7), K)
-    ax.text(2.4, 6.5, r'$\Delta G_\mathrm{w}$ = $-$6.00' + '\nML$\\to$elec$\\to$vdW\n32 states', ha='right', va='center',
-            fontsize=6.3, color=ML)
-    ax.text(7.6, 6.5, r'$\Delta G_\mathrm{o}$ = $-$4.57' + '\nML$\\to$elec$\\to$vdW\n32 states', ha='left', va='center',
-            fontsize=6.3, color=ML)
+    ax.text(2.6, 6.6, r'$\Delta G_\mathrm{w}$' + '\n$-$6.00\n32 states', ha='right', va='center', fontsize=6.5, color=ML)
+    ax.text(7.4, 6.6, r'$\Delta G_\mathrm{o}$' + '\n$-$4.57\n32 states', ha='left', va='center', fontsize=6.5, color=ML)
     ax.text(5, 4.05, 'transfer', ha='center', fontsize=6.3)
     ax.text(5, 1.5, r'$\log K_\mathrm{ow}=\dfrac{\Delta G_\mathrm{w}-\Delta G_\mathrm{o}}{2.303\,RT}$',
             ha='center', va='center', fontsize=8)
-    ax.text(5, 0.1, r'$2.303RT$ = 1.337 kcal mol$^{-1}$ (292.15 K); frame 0: $-$1.07', ha='center', va='center', fontsize=6)
+    ax.text(5, 0.25, r'$2.303RT$ = 1.337 kcal mol$^{-1}$' + '\n(292.15 K); frame 0: $-$1.07', ha='center', va='center', fontsize=6.3)
     # ---- (f) overlap
-    ax = fig.add_subplot(g[1, 2]); letter(ax, 'f')
+    ax = axin(5.45, 0.62, 1.1, 1.65); 
     M = np.full((32, 32), np.nan)
     for r in load('mwo_f_overlap_water_fwd.csv'):
         if r['overlap'] != '': M[int(r['state_i']), int(r['state_j'])] = float(r['overlap'])
@@ -195,7 +227,7 @@ def fig6():
     ax.text(2.5, 8.2, 'S1', ha='center', va='center', fontsize=6)
     ax.text(22, 12, 'S2', ha='center', va='center', fontsize=6)
     ax.set_xlabel('state $j$'); ax.set_ylabel('state $i$')
-    ax.set_xticks([0, 5, 10, 15, 20, 25, 31]); ax.set_yticks([0, 5, 10, 15, 20, 25, 31])
+    ax.set_xticks([0, 10, 20, 31]); ax.set_yticks([0, 5, 10, 20, 31])
     cb = fig.colorbar(im, ax=ax, fraction=0.05, pad=0.03, shrink=0.85); cb.set_label('MBAR overlap'); cb.outline.set_linewidth(0.4)
     save(fig, 'fig06_water_methanol_octanol')
 
