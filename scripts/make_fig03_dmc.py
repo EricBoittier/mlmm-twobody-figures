@@ -71,7 +71,7 @@ ga = fig.add_subplot(gs[0, 0]); ga.axis("off")
 posA = ga.get_position(); Wa, Ha = posA.width * 7.1, posA.height * 6.8          # inches
 ga.set_xlim(0, Wa); ga.set_ylim(0, Ha); ga.set_position(posA)
 ga.set_axis_on(); [s.set_visible(False) for s in ga.spines.values()]; ga.set_xticks([]); ga.set_yticks([])
-letter(ga, "a", x=0.0, y=1.0)
+letter(ga, "a", x=-0.02, y=1.0)
 cells = [  # name, title, pet, rep, mp2, idx
     ("ordinary", "ordinary walker", 25), ("monohole", "monomer hole walker", 21),
     ("dimerhole", "dimer hole walker", 0), ("repaired_walker", "repaired-model walker", None)]

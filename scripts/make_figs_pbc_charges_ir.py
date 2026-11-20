@@ -13,6 +13,8 @@ import sys, csv, os, argparse
 import numpy as np, matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import matplotlib.transforms
+import matplotlib.ticker
 from matplotlib.patches import Circle, Rectangle, Wedge
 from matplotlib.lines import Line2D
 from matplotlib.gridspec import GridSpec, GridSpecFromSubplotSpec
@@ -165,9 +167,10 @@ def fig2():
         b.plot(v, y, 'o', ms=3.2, mfc=ML, mec='none', alpha=0.85)
         im = int(np.argmax(v))
         b.plot(v[im], y[im], 'o', ms=5.5, mfc='none', mec='k', mew=0.6)
-        b.text(v[im] * 1.5, k + 0.33, rf'max ${v[im] / 10 ** np.floor(np.log10(v[im])):.1f}\times10^{{{int(np.floor(np.log10(v[im])))}}}$', fontsize=6.5, ha='right', va='bottom')
+        b.text(0.97, k + 0.33, rf'max ${v[im] / 10 ** np.floor(np.log10(v[im])):.1f}\times10^{{{int(np.floor(np.log10(v[im])))}}}$', fontsize=6.5, ha='right', va='bottom', transform=matplotlib.transforms.blended_transform_factory(b.transAxes, b.transData))   # x in axes fraction: stays inside the panel
         print(f'  image invariance {liq}: n={len(v)} max={v.max():.3e} min={v.min():.3e}')
     b.set_xscale('log'); b.set_xlim(5e-8, 4e-5); b.set_ylim(-0.5, 1.75)
+    b.set_xticks([1e-7, 1e-6, 1e-5]); b.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter()); b.tick_params(axis='x', labelsize=5.6, pad=1.5)
     b.set_yticks([0, 1]); b.set_yticklabels(['DCM', 'acetone'])
     b.set_xlabel(r'$|\Delta E|/N$ (kcal mol$^{-1}$)')
     lab(b, '(b)')
@@ -315,7 +318,7 @@ def fig4():
         ax.set_xlim(-5.2, 5.2); ax.set_ylim(-5.2, 5.2); ax.set_aspect('equal'); ax.set_xticks([]); ax.set_yticks([])
         ax.set_title(title, fontsize=6.5, pad=2)
         rms = rms_plane if k == 0 else rms_cg_plane
-        ax.text(0.5, 0.03, (rf'RMS {rms:.2f}' if k == 0 else 'RMS 0 (by construction)'), transform=ax.transAxes, fontsize=6.3, ha='center', va='bottom')
+        ax.text(0.5, 0.03, (rf'RMS {rms:.2f}' if k == 0 else 'RMS 0 by construction'), transform=ax.transAxes, fontsize=5.8, ha='center', va='bottom')
         if k == 0:
             ax.text(-0.02, 1.16, '(c)', transform=ax.transAxes, fontsize=8, fontweight='bold', ha='left', va='bottom')
             ax.plot([-4.8, -2.8], [-4.4, -4.4], '-', color='k', lw=0.8); ax.text(-3.8, -4.25, '2 Å', fontsize=5.5, ha='center', va='bottom')

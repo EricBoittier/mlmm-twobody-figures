@@ -23,7 +23,7 @@ plt.rcParams.update({'font.size': 9, 'axes.edgecolor': ink, 'text.color': ink, '
 f, (a, b) = plt.subplots(1, 2, figsize=(7.2, 2.9), gridspec_kw=dict(width_ratios=[1, 1.1]))
 a.hist(ra, bins=np.arange(0.98, 1.42, 0.03), color=teal, edgecolor='white')
 a.axvline(ra.mean(), color=car, lw=1.6)
-a.set_xlim(0.95, 1.5); a.text(1.42, 20, f'mean {ra.mean():.2f}', color=car, ha='left', va='top', fontsize=8)
+a.set_xlim(0.95, 1.5); a.text(1.48, 20, f'mean {ra.mean():.2f}', color=car, ha='right', va='top', fontsize=8)
 a.set_xlabel(r'$|\mu|$ embedded / $|\mu|$ gas (QM)'); a.set_ylabel('conformers'); a.set_title('(a) 120 liquid conformers', loc='left', fontsize=9)
 names = ['CGenFF', 'fine-tuned\nn=3', 'fine-tuned\nn=4']; keys = ['cgenff', 'ft_n3', 'ft_n4']; cols = [car, teal, moss]
 v = [R[k]['mean'] for k in keys]; e = [R[k]['se'] for k in keys]
