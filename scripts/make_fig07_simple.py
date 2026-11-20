@@ -98,5 +98,59 @@ def fig7():
     save(fig, 'fig07_kow_lj')
 
 
+def fig_si_lj():
+    fig = plt.figure(figsize=(7, 2.9))
+    g = GridSpec(1, 2, figure=fig, left=0.09, right=0.98, top=0.90, bottom=0.30, wspace=0.38)
+    # ---- (d) DCM dHvap(T)
+    ax = fig.add_subplot(g[0, 0]); letter(ax, 'a', x=-0.12)
+    D = load('kowlj_d_dcm_dHvap_T.csv')
+    T = np.array([float(r['T_K']) for r in D]); st = np.array([float(r['dHvap_stock']) for r in D]) * KJ2KCAL
+    ft = np.array([float(r['dHvap_fit']) for r in D]) * KJ2KCAL; tg = np.array([float(r['dHvap_target']) for r in D]) * KJ2KCAL
+    rm_s = np.sqrt(np.mean((st - tg) ** 2)); rm_f = np.sqrt(np.mean((ft - tg) ** 2))
+    print(f'RMSE vs target (kcal/mol): stock {rm_s:.3f}  fit {rm_f:.4f}  (manuscript 0.39 / 0.011)')
+    o = np.argsort(T)
+    ax.plot(T[o], tg[o], '-', color=K, lw=1.0, label='target')
+    SE = {round(float(r['T_K']), 1): float(r['se_stock_kcal']) for r in load('kowlj_d_dcm_dHvap_T_se.csv')}
+    se = np.array([SE[round(t, 1)] for t in T])
+    ax.fill_between(T[o], (st - se)[o], (st + se)[o], color=ML, alpha=0.25, lw=0)
+    ax.errorbar(T[o], st[o], yerr=se[o], fmt='none', ecolor=ML, elinewidth=0.8, capsize=1.5)
+    ax.plot(T[o], st[o], 'o--', color=ML, mfc='w', ms=3.5, lw=0.9, label=r'stock ($\lambda_\epsilon$ = 1) $\pm$ SE')
+    ax.plot(T[o], ft[o], 's-.', color=LAM, ms=3, lw=0.9, label=r'fit ($\lambda_\epsilon$ = 1.142)')
+    ax.set_xlim(255, 348); ax.set_xticks([260, 280, 300, 320, 340])
+    ax.set_xlabel('T (K)'); ax.set_ylabel(r'$\Delta H_\mathrm{vap}$ (kcal mol$^{-1}$)')
+    ax.text(0.03, 0.04, f'RMSE vs target\nstock {rm_s:.2f} kcal mol$^{{-1}}$\nfit {rm_f:.3f} kcal mol$^{{-1}}$\n'
+            'fit at the 1 ns NVT density\n(1.290 g cm$^{-3}$)', transform=ax.transAxes, ha='left', va='bottom', fontsize=6)
+    ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.22), ncol=3, columnspacing=1.2)
+    # ---- (e) B2 vs lambda
+    ax = fig.add_subplot(g[0, 1]); letter(ax, 'b', x=-0.16)
+    E = load('kowlj_e_B2_vs_lambda_eps.csv')
+    xs = {}
+    for mol, mk, lab in (('dcm', 'o', 'DCM'), ('aco', 's', 'acetone')):
+        rows = [r for r in E if r['molecule'] == mol and r['lambda_eps'] != '']
+        lam = [float(r['lambda_eps']) for r in rows]; b2 = [float(r['B2_300K_cm3mol']) for r in rows]; se = [float(r['se']) for r in rows]
+        ax.errorbar(lam, b2, se, fmt='none', ecolor=ROLE['ink2'], lw=0.8, capsize=1.5)
+        ax.plot(lam[0], b2[0], mk, color=ML, ms=4, mfc='w'); ax.plot(lam[1], b2[1], mk, color=LAM, ms=4)
+        ax.annotate('', xy=(lam[1], b2[1]), xytext=(lam[0], b2[0]), arrowprops=dict(arrowstyle='-|>', color=ROLE['ink2'], lw=0.9,
+                    shrinkA=3, shrinkB=3))
+        d = b2[1] - b2[0]
+        ax.text((lam[0] + lam[1]) / 2, (b2[0] + b2[1]) / 2 + (30 if mol == 'dcm' else 90), f'{lab}: {b2[0]:.0f} $\\to$ {b2[1]:.0f}\n({d:+.0f} cm$^3$ mol$^{{-1}}$)',
+                ha='center', va='bottom', fontsize=6, color=ROLE['ink'])
+        for r in E:
+            if r['molecule'] == mol and r['label'].startswith('experiment'):
+                ls = '-' if 'NH1970' in r['label'] else ':'
+                ax.axhline(float(r['B2_300K_cm3mol']), color=K, lw=0.8, ls=ls)
+                up = 'LS2006' not in r['label'] and not (mol == 'aco')
+                ax.text(1.38, float(r['B2_300K_cm3mol']) + (18 if up or 'LS2006' in r['label'] else -18), f"{lab} {r['label'].split()[1]}: {float(r['B2_300K_cm3mol']):.0f}", ha='right', va='bottom' if (up or 'LS2006' in r['label']) else 'top', fontsize=6)
+    ax.set_xlim(0.78, 1.40); ax.set_ylim(-2100, -280)
+    ax.set_xticks([0.8, 1.0, 1.2, 1.4]); ax.set_yticks([-2000, -1600, -1200, -800, -400])
+    ax.set_xlabel(r'$\lambda_\epsilon$ (LJ well-depth scale)'); ax.set_ylabel(r'$B_2$(300 K) (cm$^3$ mol$^{-1}$)')
+    ax.plot([], [], 'o', color=ML, mfc='w', ms=4, label='stock ($\\lambda_\\epsilon$ = 1)')
+    ax.plot([], [], 'o', color=LAM, ms=4, label='tuned')
+    ax.plot([], [], '-', color=K, lw=0.8, label='experiment (NH1970)')
+    ax.plot([], [], ':', color=K, lw=0.8, label='acetone EOS (LS2006)')
+    ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.22), ncol=2, columnspacing=1.0, handletextpad=0.3)
+    save(fig, 'figS13_lj_tuning')
+
+
 if __name__ == '__main__':
     fig7(); fig_si_lj()
