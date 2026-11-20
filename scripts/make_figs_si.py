@@ -125,6 +125,39 @@ def figS02():
     save(fig, SI + 'figS02_force_parity.pdf')
 
 
+# ---------------------------------------------------------------------------------------------- S03
+def figS03():
+    fig, axs = plt.subplots(2, 3, figsize=(7, 4.1), constrained_layout=True)
+    for i, mol in enumerate(('dcm', 'aco')):
+        mae = []
+        for ax_ in 'yz':
+            z = np.load(AN + f'acodcm_figs/data/scan_{mol}_dimer_{ax_}.npz')
+            ref, ml, dmin = z['E_pet_omol_l'], z['E_student'], z['min_intermolecular_distance']
+            sel = (ref < 5) & (dmin >= 1.4); mae.append(np.abs(ml - ref)[sel].mean())
+            if ax_ == 'y':
+                R, th = z['R_com'], z['angle_deg']; Ry, ry, my, dy = R, ref, ml, dmin
+                sel_y = sel
+        dR = (R[1] - R[0]) / 2; dT = 5
+        Rg = np.r_[R - dR, R[-1] + dR]; Tg = np.r_[th - dT, th[-1] + dT]
+        for j, (Z, ttl, cm, nm) in enumerate(((ry, 'PET-OMol-L', 'caramel', Normalize(-6, 20)),
+                                              (my, 'ML', 'caramel', Normalize(-6, 20)),
+                                              (my - ry, 'ML - ref', 'teal_caramel', Normalize(-2, 2)))):
+            ax = axs[i, j]
+            Zm = np.ma.masked_where(dy.T < 1.4, Z.T)
+            pc = ax.pcolormesh(Rg, Tg, Zm, cmap=cm, norm=nm, rasterized=True)
+            ax.set_facecolor('0.8')
+            ax.set(xlabel=r'$R$ (Å)', ylabel=r'$\theta$ (deg)')
+            cb = fig.colorbar(pc, ax=ax, shrink=0.85, pad=0.02, extend='both' if j < 2 else 'both')
+            cb.set_label((r'$E_\mathrm{int}$ ' + KC) if j < 2 else r'$\Delta E$ ' + KC, fontsize=6.5)
+            L(ax, 'abcdef'[3 * i + j], dx=-0.2)
+            if j == 2:
+                note(ax, f"MAE ($E_\\mathrm{{ref}}<5$):\n{mae[0]:.2f} (y), {mae[1]:.2f} (z)\nmax |err| {np.abs(my - ry)[sel_y].max():.2f} (y)", 'br', color=K,
+                     bbox=dict(fc='white', ec='none', alpha=0.7, pad=1))
+            ax.text(0.04, 0.96 if j < 2 else 0.04, ('DCM' if mol == 'dcm' else 'Acetone') if j == 0 else '', transform=ax.transAxes,
+                    fontsize=6.5, va='top' if j < 2 else 'bottom', color='w', weight='bold')
+    save(fig, SI + 'figS03_rotation_maps.pdf')
+
+
 ALL = dict(fig02=fig02, S01=figS01, S02=figS02, S03=figS03, S04=figS04, S05=figS05, S06=figS06, S07=figS07, S08=figS08, S09=figS09,
            S10=figS10, S11=figS11, S12=figS12, fig03=fig03)
 if __name__ == '__main__':
