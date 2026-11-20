@@ -1,0 +1,123 @@
+"""SI figures S01-S12 (+ fig02_data, fig03_engines) written to out/. Run:  python scripts/make_figs_si.py [fig02 S01 ... S12 fig03]
+Style: mmml 'nature' preset, autumn-caramel Okabe semantic colours from figstyle.ROLE (ML/MM burnt caramel, CGenFF deep teal, reference black).
+DUMMY watermark only on panels that truly lack data (S11 panel b, not in the manuscript).
+Run:  python make_figs_si.py [name ...]   (no args = all)
+"""
+import sys, os
+from pathlib import Path
+REPO = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO)); sys.path.insert(0, str(REPO / 'scripts'))
+DATA = str(REPO / 'data') + '/'; OUTD = str(REPO / 'out') + '/'
+os.makedirs(OUTD, exist_ok=True)
+import sys, json, glob, importlib.util, traceback
+import numpy as np, matplotlib, matplotlib.ticker
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+from matplotlib.colors import LinearSegmentedColormap, Normalize
+from figstyle import apply_plot_style, ROLE, apply_palette
+apply_plot_style('nature')
+apply_palette()
+plt.rcParams.update({'font.size': 7, 'axes.labelsize': 7.5, 'xtick.labelsize': 6.5, 'ytick.labelsize': 6.5,
+                     'legend.fontsize': 6.2, 'axes.titlesize': 7, 'lines.linewidth': 1.0, 'axes.linewidth': 0.6,
+                     'pdf.fonttype': 42, 'savefig.dpi': 300})
+ML, MM, K = ROLE['mlmm'], ROLE['cgenff'], ROLE['ref']
+LRN = ROLE['q_ft3']                       # learned (E3x one-body) dipoles: learned/distributed charge-model colour
+DCMC, ACOC = ROLE['dcm'], ROLE['acetone']   # molecule identity (where two molecules share one axes)
+MR = DATA
+H = MR + 'handoff/pbc_mlmm/'
+AN = MR + 'analysis/'
+TR = MR + 'training/acodcm/'
+SI = OUTD
+MAIN = OUTD
+KC = r'(kcal mol$^{-1}$)'
+KCA = r'(kcal mol$^{-1}$ Å$^{-1}$)'
+DENS = 'caramel'   # sequential map (white -> caramel -> dark chocolate), registered by apply_palette()
+
+
+def L(ax, s, dx=-0.16, dy=1.04):
+    ax.text(dx, dy, s, transform=ax.transAxes, fontsize=9, fontweight='bold', va='bottom', ha='left')
+
+
+def dummy(ax, t='DUMMY DATA'):
+    ax.text(.5, .5, t, transform=ax.transAxes, ha='center', va='center', color='0.7', fontsize=14, rotation=25,
+            weight='bold', zorder=0)
+
+
+def note(ax, s, loc='tl', **kw):
+    xy = {'tl': (0.04, 0.96, 'left', 'top'), 'tr': (0.96, 0.96, 'right', 'top'), 'bl': (0.04, 0.04, 'left', 'bottom'),
+          'br': (0.96, 0.04, 'right', 'bottom')}[loc]
+    ax.text(xy[0], xy[1], s, transform=ax.transAxes, ha=xy[2], va=xy[3], fontsize=6, **kw)
+
+
+def mae_rmse(a, b):
+    d = np.asarray(a) - np.asarray(b)
+    return np.abs(d).mean(), np.sqrt((d ** 2).mean())
+
+
+def save(fig, path):
+    fig.savefig(path)
+    plt.close(fig)
+    print('wrote', path)
+
+
+def parity(ax, x, y, lim=None, gs=70, unit='kcal/mol', pct=0.2):
+    if lim is None:
+        lo, hi = np.percentile(np.r_[x, y], [pct, 100 - pct]); pad = 0.05 * (hi - lo); lim = (lo - pad, hi + pad)
+    hb = ax.hexbin(x, y, gridsize=gs, extent=(lim[0], lim[1], lim[0], lim[1]), bins='log', cmap=DENS, mincnt=1,
+                   linewidths=0, rasterized=True)
+    ax.plot(lim, lim, color=K, lw=0.5, zorder=3)
+    ax.set_xlim(lim); ax.set_ylim(lim); ax.set_aspect('equal')
+    m, r = mae_rmse(x, y)
+    note(ax, f'MAE {m:.3g}\nRMSE {r:.3g} {unit}\nn = {len(x):,}', 'tl')
+    return hb
+
+
+# ---------------------------------------------------------------------------------------------- shared data
+def student_vs_teacher(mol):
+    z = np.load(AN + f'parity_report/data/student_vs_teacher_{mol}.npz')
+    return z
+
+
+def split_forces(z):
+    kind = np.repeat(z['kind'], z['N'])
+    return kind, z['F_ref'], z['F_pred']
+
+
+# ---------------------------------------------------------------------------------------------- fig02 data
+def fig02():
+    import matplotlib.image as mpimg
+    fig = plt.figure(figsize=(7, 4.7), constrained_layout=True)
+    gs = fig.add_gridspec(2, 3, width_ratios=[1, 1.1, 1.1])
+    ln = {'dcm': ('DCM', 'dcm_clusters_multiseed_pet-omol-l_seedsplit_frags_v2'),
+          'aco': ('Acetone', 'aco_clusters_multiseed_pet-omol-l_seedsplit_frags_v2')}
+    EDGE = np.arange(2.5, 12.01, 0.25)
+    for row, mol in enumerate(('dcm', 'aco')):
+        name, d = ln[mol]
+        ax = fig.add_subplot(gs[row, 0]); ax.axis('off')
+        img = mpimg.imread(AN + f'si_figs/data_gen/renders/{mol}_box_md.png')
+        ax.imshow(img); L(ax, 'ad'[row] if False else ('a', 'd')[row], dx=0.0, dy=0.98)
+        ax.text(0.5, -0.02, f'{name}, periodic box (PET-MAD-xs MD frame)', transform=ax.transAxes, ha='center', va='top', fontsize=6)
+        tr = np.load(TR + d + '/train.npz', allow_pickle=True); va = np.load(TR + d + '/valid.npz', allow_pickle=True)
+        rt, rv = tr['r_com'][tr['kind'] == 1], va['r_com'][va['kind'] == 1]
+        ax = fig.add_subplot(gs[row, 1])
+        ax.hist(rt, EDGE, density=True, color=ROLE['dens'], alpha=0.9, lw=0, label=f'train (n = {len(rt):,})')
+        ax.hist(rv, EDGE, density=True, histtype='step', color=K, lw=0.8, label=f'validation (n = {len(rv):,})')
+        ax.set(xlabel=r'$R_{AB}$ (Å)', ylabel='density (Å$^{-1}$)'); ax.legend(frameon=False, loc='upper right')
+        ax.axvline(6.0, color='0.5', lw=0.5, ls=':'); L(ax, ('b', 'e')[row])
+        ax = fig.add_subplot(gs[row, 2])
+        z = student_vs_teacher(mol)
+        hb = parity(ax, z['E_ref'], z['E_pred'])
+        ax.set(xlabel=r'$E_\mathrm{PET\text{-}OMol\text{-}L}$ ' + KC, ylabel=r'$E_\mathrm{ML}$ ' + KC)
+        L(ax, ('c', 'f')[row])
+    save(fig, MAIN + 'fig02_data.pdf')
+
+
+ALL = dict(fig02=fig02, S01=figS01, S02=figS02, S03=figS03, S04=figS04, S05=figS05, S06=figS06, S07=figS07, S08=figS08, S09=figS09,
+           S10=figS10, S11=figS11, S12=figS12, fig03=fig03)
+if __name__ == '__main__':
+    want = sys.argv[1:] or list(ALL)
+    for k in want:
+        try:
+            ALL[k]()
+        except Exception:
+            print('FAILED', k); traceback.print_exc()
