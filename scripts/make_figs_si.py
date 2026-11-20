@@ -278,6 +278,27 @@ def figS08():
     save(fig, SI + 'figS08_ir_full.pdf')
 
 
+# ---------------------------------------------------------------------------------------------- S09
+def figS09():
+    z = np.load(H + 'figs/s2/fig_s2_window_data.npz', allow_pickle=True)
+    fig, axs = plt.subplots(1, 2, figsize=(7 * 0.9, 2.7), constrained_layout=True)
+    spec = [('ACO|C=O stretch', 'acetone C=O'), ('DCM|C-Cl asym. stretch', r'DCM C$-$Cl asym.')]
+    for ax, (pre, ttl), l in zip(axs, spec, 'ab'):
+        for lab, c, mk in (('ML/MM, fixed CGenFF charges (JAX gas, liquid T)', ML, 'o'), ('ML/MM, E3x one-body (JAX gas, liquid T)', LRN, 's'),
+                           ('full CGenFF, fixed CGenFF charges (CHARMM gas)', MM, '^')):
+            k = f'{pre}|{lab}'
+            if k in z.files:
+                a = z[k]; ax.plot(a[0], a[1], marker=mk, ms=3.5, color=c, ls='-', label=lab.split(' (')[0].replace('ML/MM, ', 'ML/MM ').replace('fixed CGenFF charges', 'fixed charges').replace('E3x one-body', 'learned dipole'))
+        if pre.startswith('ACO'):
+            ax.axhline(-19.0, color=K, lw=0.7, ls=':'); ax.text(0.5, -18.0, 'experiment $-$19.0', fontsize=5.8, ha='left', va='bottom')
+        ax.axhline(0, color='0.75', lw=0.5, zorder=0)
+        ax.set(xscale='log', xlabel='correlation window (ps)', ylabel=r'$\Delta\tilde\nu$ gas$\to$liquid (cm$$^{-1}$$)'.replace('$$', '') if False else r'$\Delta\tilde\nu$ (cm$^{-1}$)')
+        ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())   # sparse minor labels (3x10^0, 4x10^0) overlapped
+        ax.text(0.04, 0.96, ttl, transform=ax.transAxes, va='top', fontsize=7, weight='bold'); L(ax, l)
+    h, l_ = axs[1].get_legend_handles_labels(); fig.legend(h, l_, loc='outside lower center', ncol=3, frameon=False, fontsize=5.8)
+    save(fig, SI + 'figS09_ir_window.pdf')
+
+
 # ---------------------------------------------------------------------------------------------- S10
 def figS10():
     R = H + 'results/s7/'; T = MR + 'training/acodcm_mp2/results/'
