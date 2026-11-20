@@ -1,0 +1,1526 @@
+{
+ "aco_Tscan_T260": {
+  "L0_A": 32,
+  "T_K": 260,
+  "dcd": "equi",
+  "dir": "<home>/student_md/acodcm/pvscan3/aco266_L32_rho1.00_T260",
+  "ensemble": "NVT",
+  "group": "T_scan",
+  "mass_g_mol": 58.08,
+  "mol": "ACO",
+  "n_frames": 25,
+  "n_mol": 266,
+  "n_thermo": 161,
+  "name": "aco_Tscan_T260",
+  "note": "",
+  "sources": {
+   "<home>/student_md/acodcm/pvscan3/aco266_L32_rho1.00_T260/equi.dcd": {
+    "mtime": 1790030569.1891572,
+    "size": 800196
+   },
+   "<home>/student_md/acodcm/pvscan3/aco266_L32_rho1.00_T260/run.log": {
+    "mtime": 1790030572.5651681,
+    "size": 1390267
+   }
+  },
+  "t_end_ps": 40.0,
+  "traj_t_ps": [
+   1.5999998590720297,
+   39.99999647680074
+  ]
+ },
+ "aco_Tscan_T280": {
+  "L0_A": 32,
+  "T_K": 280,
+  "dcd": "equi",
+  "dir": "<home>/student_md/acodcm/pvscan3/aco266_L32_rho1.00_T280",
+  "ensemble": "NVT",
+  "group": "T_scan",
+  "mass_g_mol": 58.08,
+  "mol": "ACO",
+  "n_frames": 25,
+  "n_mol": 266,
+  "n_thermo": 161,
+  "name": "aco_Tscan_T280",
+  "note": "",
+  "sources": {
+   "<home>/student_md/acodcm/pvscan3/aco266_L32_rho1.00_T280/equi.dcd": {
+    "mtime": 1790028983.564213,
+    "size": 800196
+   },
+   "<home>/student_md/acodcm/pvscan3/aco266_L32_rho1.00_T280/run.log": {
+    "mtime": 1790028986.806781,
+    "size": 1390188
+   }
+  },
+  "t_end_ps": 40.0,
+  "traj_t_ps": [
+   1.5999998590720297,
+   39.99999647680074
+  ]
+ },
+ "aco_Tscan_T300_dyn": {
+  "L0_A": 32,
+  "T_K": 300,
+  "dcd": "equi",
+  "dir": "<home>/student_md/acodcm/pvscan3/aco266_L32_rho1.00_T300_dyn",
+  "ensemble": "NVT",
+  "group": "T_scan",
+  "mass_g_mol": 58.08,
+  "mol": "ACO",
+  "n_frames": 25,
+  "n_mol": 266,
+  "n_thermo": 161,
+  "name": "aco_Tscan_T300_dyn",
+  "note": "",
+  "sources": {
+   "<home>/student_md/acodcm/pvscan3/aco266_L32_rho1.00_T300_dyn/equi.dcd": {
+    "mtime": 1790050009.9292774,
+    "size": 800196
+   },
+   "<home>/student_md/acodcm/pvscan3/aco266_L32_rho1.00_T300_dyn/run.log": {
+    "mtime": 1790050016.9468443,
+    "size": 1390094
+   }
+  },
+  "t_end_ps": 40.0,
+  "traj_t_ps": [
+   1.5999998590720297,
+   39.99999647680074
+  ]
+ },
+ "aco_Tscan_T300_s7": {
+  "L0_A": 32,
+  "T_K": 300,
+  "dcd": "equi",
+  "dir": "<home>/student_md/acodcm/pvscan3/aco266_L32_rho1.00_T300_s7",
+  "ensemble": "NVT",
+  "group": "T_scan",
+  "mass_g_mol": 58.08,
+  "mol": "ACO",
+  "n_frames": 25,
+  "n_mol": 266,
+  "n_thermo": 161,
+  "name": "aco_Tscan_T300_s7",
+  "note": "",
+  "sources": {
+   "<home>/student_md/acodcm/pvscan3/aco266_L32_rho1.00_T300_s7/equi.dcd": {
+    "mtime": 1790026605.674357,
+    "size": 800196
+   },
+   "<home>/student_md/acodcm/pvscan3/aco266_L32_rho1.00_T300_s7/run.log": {
+    "mtime": 1790026608.9012794,
+    "size": 1395407
+   }
+  },
+  "t_end_ps": 40.0,
+  "traj_t_ps": [
+   1.5999998590720297,
+   39.99999647680074
+  ]
+ },
+ "aco_Tscan_T320": {
+  "L0_A": 32,
+  "T_K": 320,
+  "dcd": "equi",
+  "dir": "<home>/student_md/acodcm/pvscan3/aco266_L32_rho1.00_T320",
+  "ensemble": "NVT",
+  "group": "T_scan",
+  "mass_g_mol": 58.08,
+  "mol": "ACO",
+  "n_frames": 25,
+  "n_mol": 266,
+  "n_thermo": 161,
+  "name": "aco_Tscan_T320",
+  "note": "",
+  "sources": {
+   "<home>/student_md/acodcm/pvscan3/aco266_L32_rho1.00_T320/equi.dcd": {
+    "mtime": 1790029267.0126374,
+    "size": 800196
+   },
+   "<home>/student_md/acodcm/pvscan3/aco266_L32_rho1.00_T320/run.log": {
+    "mtime": 1790029270.3240495,
+    "size": 1390238
+   }
+  },
+  "t_end_ps": 40.0,
+  "traj_t_ps": [
+   1.5999998590720297,
+   39.99999647680074
+  ]
+ },
+ "aco_Tscan_T340": {
+  "L0_A": 32,
+  "T_K": 340,
+  "dcd": "equi",
+  "dir": "<home>/student_md/acodcm/pvscan3/aco266_L32_rho1.00_T340",
+  "ensemble": "NVT",
+  "group": "T_scan",
+  "mass_g_mol": 58.08,
+  "mol": "ACO",
+  "n_frames": 25,
+  "n_mol": 266,
+  "n_thermo": 161,
+  "name": "aco_Tscan_T340",
+  "note": "",
+  "sources": {
+   "<home>/student_md/acodcm/pvscan3/aco266_L32_rho1.00_T340/equi.dcd": {
+    "mtime": 1790034157.868305,
+    "size": 800196
+   },
+   "<home>/student_md/acodcm/pvscan3/aco266_L32_rho1.00_T340/run.log": {
+    "mtime": 1790034161.1536279,
+    "size": 1390164
+   }
+  },
+  "t_end_ps": 40.0,
+  "traj_t_ps": [
+   1.5999998590720297,
+   39.99999647680074
+  ]
+ },
+ "aco_gas_100A": {
+  "L0_A": 100,
+  "T_K": 300,
+  "dcd": null,
+  "dir": "<home>/student_md/acodcm/ir2/aco/nve_gas_100A_25frames",
+  "ensemble": "NVE",
+  "group": "gas",
+  "mass_g_mol": 58.08,
+  "mol": "ACO",
+  "n_mol": 8,
+  "n_thermo": 81,
+  "name": "aco_gas_100A",
+  "note": "first ir2 gas attempt: complete 20 ps, but DCD capped at 25 frames; energies only",
+  "sources": {
+   "<home>/student_md/acodcm/ir2/aco/nve_gas_100A_25frames/run.log": {
+    "mtime": 1790170166.8464308,
+    "size": 503994
+   }
+  },
+  "t_end_ps": 19.84
+ },
+ "aco_gas_mp2": {
+  "L0_A": 400,
+  "T_K": 300,
+  "dcd": "nve",
+  "dir": "<home>/student_md/acodcm/mp2/aco_gas_spread_105ps_mp2",
+  "ensemble": "NVE",
+  "group": "gas",
+  "mass_g_mol": 58.08,
+  "model": "mp2",
+  "mol": "ACO",
+  "n_frames": 52500,
+  "n_mol": 8,
+  "n_thermo": 424,
+  "name": "aco_gas_mp2",
+  "note": "8 monomers 150 A apart in 400 A box, 2 fs frames; replaces crashed 214719",
+  "psf": "<home>/boxes_scaling/aco8_gas/model.psf",
+  "sources": {
+   "<home>/student_md/acodcm/mp2/aco_gas_spread_105ps_mp2/nve.dcd": {
+    "mtime": 1790456352.4497197,
+    "size": 54600196
+   },
+   "<home>/student_md/acodcm/mp2/aco_gas_spread_105ps_mp2/run.log": {
+    "mtime": 1790456355.758262,
+    "size": 2368662
+   }
+  },
+  "t_end_ps": 104.904,
+  "traj_t_ps": [
+   0.001999999823840037,
+   104.99999075160194
+  ]
+ },
+ "aco_ir_gas": {
+  "L0_A": 100,
+  "T_K": 300,
+  "dcd": "nve",
+  "dir": "<home>/student_md/acodcm/ir2/aco/nve_gas",
+  "ensemble": "NVE",
+  "group": "ir",
+  "mass_g_mol": 58.08,
+  "mol": "ACO",
+  "n_mol": 8,
+  "n_thermo": 30,
+  "name": "aco_ir_gas",
+  "note": "",
+  "psf": "<home>/boxes_scaling/aco8_gas/model.psf",
+  "sources": {
+   "<home>/student_md/acodcm/ir2/aco/nve_gas/run.log": {
+    "mtime": 1790177270.249511,
+    "size": 748694
+   }
+  },
+  "t_end_ps": 7.25
+ },
+ "aco_ir_liquid": {
+  "L0_A": 32,
+  "T_K": 300,
+  "dcd": "nve",
+  "dir": "<home>/student_md/acodcm/ir2/aco/nve_liquid",
+  "ensemble": "NVE",
+  "group": "ir",
+  "mass_g_mol": 58.08,
+  "mol": "ACO",
+  "n_frames": 52500,
+  "n_mol": 266,
+  "n_thermo": 421,
+  "name": "aco_ir_liquid",
+  "note": "",
+  "sources": {
+   "<home>/student_md/acodcm/ir2/aco/nve_liquid/nve.dcd": {
+    "mtime": 1790187618.2806935,
+    "size": 1680000196
+   },
+   "<home>/student_md/acodcm/ir2/aco/nve_liquid/run.log": {
+    "mtime": 1790187705.9647365,
+    "size": 2426703
+   }
+  },
+  "t_end_ps": 105.0,
+  "traj_t_ps": [
+   0.001999999823840037,
+   104.99999075160194
+  ]
+ },
+ "aco_jaxmd_npt": {
+  "L0_A": 32,
+  "T_K": 300,
+  "dcd": "h5",
+  "dir": "<home>/student_md/acodcm/jaxmd/aco_npt_100ps",
+  "ensemble": "NPT",
+  "group": "jaxmd",
+  "mass_g_mol": 58.08,
+  "mol": "ACO",
+  "n_mol": 266,
+  "name": "aco_jaxmd_npt",
+  "note": "",
+  "sources": {}
+ },
+ "aco_jaxmd_nve": {
+  "L0_A": 32,
+  "T_K": 300,
+  "dcd": "h5",
+  "dir": "<home>/student_md/acodcm/jaxmd/aco_nve_100ps",
+  "ensemble": "NVE",
+  "group": "jaxmd",
+  "mass_g_mol": 58.08,
+  "mol": "ACO",
+  "n_mol": 266,
+  "name": "aco_jaxmd_nve",
+  "note": "",
+  "sources": {}
+ },
+ "aco_jaxmd_nvt": {
+  "L0_A": 32,
+  "T_K": 300,
+  "dcd": "h5",
+  "dir": "<home>/student_md/acodcm/jaxmd/aco_nvt_100ps",
+  "ensemble": "NVT",
+  "group": "jaxmd",
+  "mass_g_mol": 58.08,
+  "mol": "ACO",
+  "n_frames": 16,
+  "n_mol": 266,
+  "name": "aco_jaxmd_nvt",
+  "note": "",
+  "sources": {
+   "<home>/student_md/acodcm/jaxmd/aco_nvt_100ps/md/pbc_nvt_jaxmd_nvt.h5": {
+    "mtime": 1790051041.7347875,
+    "size": 1007491
+   }
+  },
+  "t_end_ps": 0.8000000000000002
+ },
+ "aco_npt_36A": {
+  "L0_A": 36,
+  "T_K": 300,
+  "dcd": "npt_segments",
+  "dir": "<home>/student_md/acodcm/long/aco_npt_1000ps_36A",
+  "ensemble": "NPT",
+  "group": "long",
+  "mass_g_mol": 58.08,
+  "mol": "ACO",
+  "n_frames": 81,
+  "n_mol": 379,
+  "n_thermo": 2521,
+  "name": "aco_npt_36A",
+  "note": "mm-switch-width 4.5",
+  "sources": {
+   "<home>/student_md/acodcm/long/aco_npt_1000ps_36A/equi.0.dcd": {
+    "mtime": 1790171357.0323882,
+    "size": 1139196
+   },
+   "<home>/student_md/acodcm/long/aco_npt_1000ps_36A/equi.1.dcd": {
+    "mtime": 1790290954.4736922,
+    "size": 1139196
+   },
+   "<home>/student_md/acodcm/long/aco_npt_1000ps_36A/equi.2.dcd": {
+    "mtime": 1790410033.0658906,
+    "size": 1139196
+   },
+   "<home>/student_md/acodcm/long/aco_npt_1000ps_36A/equi.3.cptsub031.dcd": {
+    "mtime": 1790414781.779095,
+    "size": 91316
+   },
+   "<home>/student_md/acodcm/long/aco_npt_1000ps_36A/equi.3.cptsub063.dcd": {
+    "mtime": 1790419535.3298361,
+    "size": 91316
+   },
+   "<home>/student_md/acodcm/long/aco_npt_1000ps_36A/equi.3.cptsub095.dcd": {
+    "mtime": 1790424292.1726768,
+    "size": 91316
+   },
+   "<home>/student_md/acodcm/long/aco_npt_1000ps_36A/run.log": {
+    "mtime": 1790427891.2433224,
+    "size": 46372898
+   }
+  },
+  "t_end_ps": 315.0,
+  "traj_t_ps": [
+   3.9999996476800743,
+   311.99999998899
+  ]
+ },
+ "aco_nve_long": {
+  "L0_A": 32,
+  "T_K": 300,
+  "dcd": null,
+  "dir": "<home>/student_md/acodcm/long/aco_nve_1000ps",
+  "ensemble": "NVE",
+  "group": "long",
+  "mass_g_mol": 58.08,
+  "mol": "ACO",
+  "n_mol": 266,
+  "n_thermo": 4001,
+  "name": "aco_nve_long",
+  "note": "",
+  "sources": {
+   "<home>/student_md/acodcm/long/aco_nve_1000ps/run.log": {
+    "mtime": 1790423446.0148544,
+    "size": 22301654
+   }
+  },
+  "t_end_ps": 1000.0
+ },
+ "aco_nvt_long": {
+  "L0_A": 32,
+  "T_K": 300,
+  "dcd": "equi",
+  "dir": "<home>/student_md/acodcm/long/aco_nvt_1000ps",
+  "ensemble": "NVT",
+  "group": "long",
+  "mass_g_mol": 58.08,
+  "mol": "ACO",
+  "n_frames": 225,
+  "n_mol": 266,
+  "n_thermo": 4008,
+  "name": "aco_nvt_long",
+  "note": "mm-switch-width 4.5",
+  "sources": {
+   "<home>/student_md/acodcm/long/aco_nvt_1000ps/equi.1.dcd": {
+    "mtime": 1790084364.882856,
+    "size": 800196
+   },
+   "<home>/student_md/acodcm/long/aco_nvt_1000ps/equi.2.dcd": {
+    "mtime": 1790108375.203199,
+    "size": 800196
+   },
+   "<home>/student_md/acodcm/long/aco_nvt_1000ps/equi.3.dcd": {
+    "mtime": 1790132355.3351965,
+    "size": 800196
+   },
+   "<home>/student_md/acodcm/long/aco_nvt_1000ps/equi.4.dcd": {
+    "mtime": 1790156350.6547647,
+    "size": 800196
+   },
+   "<home>/student_md/acodcm/long/aco_nvt_1000ps/equi.5.dcd": {
+    "mtime": 1790180384.9071262,
+    "size": 800196
+   },
+   "<home>/student_md/acodcm/long/aco_nvt_1000ps/equi.6.dcd": {
+    "mtime": 1790204413.3543966,
+    "size": 800196
+   },
+   "<home>/student_md/acodcm/long/aco_nvt_1000ps/equi.7.dcd": {
+    "mtime": 1790228460.7364714,
+    "size": 800196
+   },
+   "<home>/student_md/acodcm/long/aco_nvt_1000ps/equi.8.dcd": {
+    "mtime": 1790252491.247464,
+    "size": 800196
+   },
+   "<home>/student_md/acodcm/long/aco_nvt_1000ps/equi.9.dcd": {
+    "mtime": 1790276540.464321,
+    "size": 800196
+   },
+   "<home>/student_md/acodcm/long/aco_nvt_1000ps/run.log": {
+    "mtime": 1790277002.008811,
+    "size": 32509165
+   }
+  },
+  "t_end_ps": 1001.75,
+  "traj_t_ps": [
+   103.99999083968193,
+   999.9999119200186
+  ]
+ },
+ "aco_nvt_mp2": {
+  "L0_A": 32,
+  "T_K": 300,
+  "dcd": "first_pass",
+  "dir": "<home>/student_md/acodcm/mp2/aco_nvt_200ps_mp2",
+  "ensemble": "NVT",
+  "group": "mp2_md",
+  "mass_g_mol": 58.08,
+  "model": "mp2",
+  "mol": "ACO",
+  "n_frames": 100,
+  "n_mol": 266,
+  "n_thermo": 661,
+  "name": "aco_nvt_mp2",
+  "note": "partial: Slurm 214716 still running mm-switch-width 4.5",
+  "sources": {
+   "<home>/student_md/acodcm/mp2/aco_nvt_200ps_mp2/first_pass/equi.0.dcd": {
+    "mtime": 1790468665.9425898,
+    "size": 3200196
+   },
+   "<home>/student_md/acodcm/mp2/aco_nvt_200ps_mp2/run.log": {
+    "mtime": 1790493084.6878154,
+    "size": 5370101
+   }
+  },
+  "t_end_ps": 165.0,
+  "t_max_ps": 200.0,
+  "traj_t_ps": [
+   0.9999999119200186,
+   99.99999119200186
+  ]
+ },
+ "aco_nvt_mp2lj": {
+  "L0_A": 32,
+  "T_K": 300,
+  "dcd": "first_pass",
+  "dir": "<home>/student_md/acodcm/mp2/aco_nvt_200ps_mp2lj",
+  "ensemble": "NVT",
+  "group": "mp2_md",
+  "mass_g_mol": 58.08,
+  "model": "mp2lj",
+  "mol": "ACO",
+  "n_frames": 200,
+  "n_mol": 266,
+  "n_thermo": 801,
+  "name": "aco_nvt_mp2lj",
+  "note": " mm-switch-width 4.5",
+  "sources": {
+   "<home>/student_md/acodcm/mp2/aco_nvt_200ps_mp2lj/first_pass/equi.0.dcd": {
+    "mtime": 1790455247.3565934,
+    "size": 3200196
+   },
+   "<home>/student_md/acodcm/mp2/aco_nvt_200ps_mp2lj/first_pass/equi.1.dcd": {
+    "mtime": 1790479235.6837378,
+    "size": 3200196
+   },
+   "<home>/student_md/acodcm/mp2/aco_nvt_200ps_mp2lj/run.log": {
+    "mtime": 1790479240.4835052,
+    "size": 6535267
+   }
+  },
+  "t_end_ps": 200.0,
+  "t_max_ps": 200.0,
+  "traj_t_ps": [
+   0.9999999119200186,
+   199.99998238400372
+  ]
+ },
+ "aco_pvscan_rho0.90": {
+  "L0_A": 33.1438,
+  "T_K": 300,
+  "dcd": "equi",
+  "dir": "<home>/student_md/acodcm/pvscan/aco_rho0.90",
+  "ensemble": "NVT",
+  "group": "density_scan",
+  "mass_g_mol": 58.08,
+  "mol": "ACO",
+  "n_frames": 25,
+  "n_mol": 266,
+  "n_thermo": 169,
+  "name": "aco_pvscan_rho0.90",
+  "note": "",
+  "rho_factor": 0.9,
+  "sources": {
+   "<home>/student_md/acodcm/pvscan/aco_rho0.90/equi.dcd": {
+    "mtime": 1790017754.6035016,
+    "size": 800196
+   },
+   "<home>/student_md/acodcm/pvscan/aco_rho0.90/run.log": {
+    "mtime": 1790017759.531809,
+    "size": 1555591
+   }
+  },
+  "t_end_ps": 42.0,
+  "traj_t_ps": [
+   1.5999998590720297,
+   39.99999647680074
+  ]
+ },
+ "aco_pvscan_rho0.95": {
+  "L0_A": 32.5518,
+  "T_K": 300,
+  "dcd": "equi",
+  "dir": "<home>/student_md/acodcm/pvscan/aco_rho0.95",
+  "ensemble": "NVT",
+  "group": "density_scan",
+  "mass_g_mol": 58.08,
+  "mol": "ACO",
+  "n_frames": 25,
+  "n_mol": 266,
+  "n_thermo": 161,
+  "name": "aco_pvscan_rho0.95",
+  "note": "",
+  "rho_factor": 0.95,
+  "sources": {
+   "<home>/student_md/acodcm/pvscan/aco_rho0.95/equi.dcd": {
+    "mtime": 1790030486.4571922,
+    "size": 800196
+   },
+   "<home>/student_md/acodcm/pvscan/aco_rho0.95/run.log": {
+    "mtime": 1790030493.5427136,
+    "size": 1390306
+   }
+  },
+  "t_end_ps": 40.0,
+  "traj_t_ps": [
+   1.5999998590720297,
+   39.99999647680074
+  ]
+ },
+ "aco_pvscan_rho1.00": {
+  "L0_A": 32.0,
+  "T_K": 300,
+  "dcd": "equi",
+  "dir": "<home>/student_md/acodcm/pvscan/aco_rho1.00",
+  "ensemble": "NVT",
+  "group": "density_scan",
+  "mass_g_mol": 58.08,
+  "mol": "ACO",
+  "n_frames": 25,
+  "n_mol": 266,
+  "n_thermo": 169,
+  "name": "aco_pvscan_rho1.00",
+  "note": "",
+  "rho_factor": 1.0,
+  "sources": {
+   "<home>/student_md/acodcm/pvscan/aco_rho1.00/equi.dcd": {
+    "mtime": 1790017751.9108114,
+    "size": 800196
+   },
+   "<home>/student_md/acodcm/pvscan/aco_rho1.00/run.log": {
+    "mtime": 1790017760.3438237,
+    "size": 1549720
+   }
+  },
+  "t_end_ps": 42.0,
+  "traj_t_ps": [
+   1.5999998590720297,
+   39.99999647680074
+  ]
+ },
+ "aco_pvscan_rho1.05": {
+  "L0_A": 31.4838,
+  "T_K": 300,
+  "dcd": "equi",
+  "dir": "<home>/student_md/acodcm/pvscan/aco_rho1.05",
+  "ensemble": "NVT",
+  "group": "density_scan",
+  "mass_g_mol": 58.08,
+  "mol": "ACO",
+  "n_frames": 25,
+  "n_mol": 266,
+  "n_thermo": 169,
+  "name": "aco_pvscan_rho1.05",
+  "note": "",
+  "rho_factor": 1.05,
+  "sources": {
+   "<home>/student_md/acodcm/pvscan/aco_rho1.05/equi.dcd": {
+    "mtime": 1790017934.3150713,
+    "size": 800196
+   },
+   "<home>/student_md/acodcm/pvscan/aco_rho1.05/run.log": {
+    "mtime": 1790017937.8110294,
+    "size": 1550734
+   }
+  },
+  "t_end_ps": 42.0,
+  "traj_t_ps": [
+   1.5999998590720297,
+   39.99999647680074
+  ]
+ },
+ "aco_size_L36": {
+  "L0_A": 36,
+  "T_K": 300,
+  "dcd": "equi",
+  "dir": "<home>/student_md/acodcm/pvscan3/aco379_L36_rho1.00_T300",
+  "ensemble": "NVT",
+  "group": "size_scan",
+  "mass_g_mol": 58.08,
+  "mol": "ACO",
+  "n_frames": 25,
+  "n_mol": 379,
+  "n_thermo": 161,
+  "name": "aco_size_L36",
+  "note": "",
+  "sources": {
+   "<home>/student_md/acodcm/pvscan3/aco379_L36_rho1.00_T300/equi.dcd": {
+    "mtime": 1790049999.879725,
+    "size": 1139196
+   },
+   "<home>/student_md/acodcm/pvscan3/aco379_L36_rho1.00_T300/run.log": {
+    "mtime": 1790050004.8346384,
+    "size": 1406606
+   }
+  },
+  "t_end_ps": 40.0,
+  "traj_t_ps": [
+   1.5999998590720297,
+   39.99999647680074
+  ]
+ },
+ "dcm_Tscan_T260": {
+  "L0_A": 32,
+  "T_K": 260,
+  "dcd": "equi",
+  "dir": "<home>/student_md/acodcm/pvscan3/dcm308_L32_rho1.00_T260",
+  "ensemble": "NVT",
+  "group": "T_scan",
+  "mass_g_mol": 84.93,
+  "mol": "DCM",
+  "n_frames": 25,
+  "n_mol": 308,
+  "n_thermo": 161,
+  "name": "dcm_Tscan_T260",
+  "note": "",
+  "sources": {
+   "<home>/student_md/acodcm/pvscan3/dcm308_L32_rho1.00_T260/equi.dcd": {
+    "mtime": 1790022865.7388265,
+    "size": 464196
+   },
+   "<home>/student_md/acodcm/pvscan3/dcm308_L32_rho1.00_T260/run.log": {
+    "mtime": 1790022867.707755,
+    "size": 1390731
+   }
+  },
+  "t_end_ps": 40.0,
+  "traj_t_ps": [
+   1.5999998590720297,
+   39.99999647680074
+  ]
+ },
+ "dcm_Tscan_T280": {
+  "L0_A": 32,
+  "T_K": 280,
+  "dcd": "equi",
+  "dir": "<home>/student_md/acodcm/pvscan3/dcm308_L32_rho1.00_T280",
+  "ensemble": "NVT",
+  "group": "T_scan",
+  "mass_g_mol": 84.93,
+  "mol": "DCM",
+  "n_frames": 25,
+  "n_mol": 308,
+  "n_thermo": 161,
+  "name": "dcm_Tscan_T280",
+  "note": "",
+  "sources": {
+   "<home>/student_md/acodcm/pvscan3/dcm308_L32_rho1.00_T280/equi.dcd": {
+    "mtime": 1790021723.123399,
+    "size": 464196
+   },
+   "<home>/student_md/acodcm/pvscan3/dcm308_L32_rho1.00_T280/run.log": {
+    "mtime": 1790021725.368895,
+    "size": 1390993
+   }
+  },
+  "t_end_ps": 40.0,
+  "traj_t_ps": [
+   1.5999998590720297,
+   39.99999647680074
+  ]
+ },
+ "dcm_Tscan_T300_dyn": {
+  "L0_A": 32,
+  "T_K": 300,
+  "dcd": "equi",
+  "dir": "<home>/student_md/acodcm/pvscan3/dcm308_L32_rho1.00_T300_dyn",
+  "ensemble": "NVT",
+  "group": "T_scan",
+  "mass_g_mol": 84.93,
+  "mol": "DCM",
+  "n_frames": 25,
+  "n_mol": 308,
+  "n_thermo": 161,
+  "name": "dcm_Tscan_T300_dyn",
+  "note": "",
+  "sources": {
+   "<home>/student_md/acodcm/pvscan3/dcm308_L32_rho1.00_T300_dyn/equi.dcd": {
+    "mtime": 1790031872.8643923,
+    "size": 464196
+   },
+   "<home>/student_md/acodcm/pvscan3/dcm308_L32_rho1.00_T300_dyn/run.log": {
+    "mtime": 1790031875.1958797,
+    "size": 1391027
+   }
+  },
+  "t_end_ps": 40.0,
+  "traj_t_ps": [
+   1.5999998590720297,
+   39.99999647680074
+  ]
+ },
+ "dcm_Tscan_T300_s7": {
+  "L0_A": 32,
+  "T_K": 300,
+  "dcd": "equi",
+  "dir": "<home>/student_md/acodcm/pvscan3/dcm308_L32_rho1.00_T300_s7",
+  "ensemble": "NVT",
+  "group": "T_scan",
+  "mass_g_mol": 84.93,
+  "mol": "DCM",
+  "n_frames": 25,
+  "n_mol": 308,
+  "n_thermo": 161,
+  "name": "dcm_Tscan_T300_s7",
+  "note": "",
+  "sources": {
+   "<home>/student_md/acodcm/pvscan3/dcm308_L32_rho1.00_T300_s7/equi.dcd": {
+    "mtime": 1790021870.4539769,
+    "size": 464196
+   },
+   "<home>/student_md/acodcm/pvscan3/dcm308_L32_rho1.00_T300_s7/run.log": {
+    "mtime": 1790021872.8166,
+    "size": 1396021
+   }
+  },
+  "t_end_ps": 40.0,
+  "traj_t_ps": [
+   1.5999998590720297,
+   39.99999647680074
+  ]
+ },
+ "dcm_Tscan_T320": {
+  "L0_A": 32,
+  "T_K": 320,
+  "dcd": "equi",
+  "dir": "<home>/student_md/acodcm/pvscan3/dcm308_L32_rho1.00_T320",
+  "ensemble": "NVT",
+  "group": "T_scan",
+  "mass_g_mol": 84.93,
+  "mol": "DCM",
+  "n_frames": 25,
+  "n_mol": 308,
+  "n_thermo": 161,
+  "name": "dcm_Tscan_T320",
+  "note": "",
+  "sources": {
+   "<home>/student_md/acodcm/pvscan3/dcm308_L32_rho1.00_T320/equi.dcd": {
+    "mtime": 1790021809.871502,
+    "size": 464196
+   },
+   "<home>/student_md/acodcm/pvscan3/dcm308_L32_rho1.00_T320/run.log": {
+    "mtime": 1790021812.1874886,
+    "size": 1391018
+   }
+  },
+  "t_end_ps": 40.0,
+  "traj_t_ps": [
+   1.5999998590720297,
+   39.99999647680074
+  ]
+ },
+ "dcm_Tscan_T340": {
+  "L0_A": 32,
+  "T_K": 340,
+  "dcd": "equi",
+  "dir": "<home>/student_md/acodcm/pvscan3/dcm308_L32_rho1.00_T340",
+  "ensemble": "NVT",
+  "group": "T_scan",
+  "mass_g_mol": 84.93,
+  "mol": "DCM",
+  "n_frames": 25,
+  "n_mol": 308,
+  "n_thermo": 161,
+  "name": "dcm_Tscan_T340",
+  "note": "",
+  "sources": {
+   "<home>/student_md/acodcm/pvscan3/dcm308_L32_rho1.00_T340/equi.dcd": {
+    "mtime": 1790025538.6839128,
+    "size": 464196
+   },
+   "<home>/student_md/acodcm/pvscan3/dcm308_L32_rho1.00_T340/run.log": {
+    "mtime": 1790025542.983683,
+    "size": 1391204
+   }
+  },
+  "t_end_ps": 40.0,
+  "traj_t_ps": [
+   1.5999998590720297,
+   39.99999647680074
+  ]
+ },
+ "dcm_gas_mp2": {
+  "L0_A": 400,
+  "T_K": 300,
+  "dcd": "nve",
+  "dir": "<home>/student_md/acodcm/mp2/dcm_gas_100ps_mp2",
+  "ensemble": "NVE",
+  "group": "gas",
+  "mass_g_mol": 84.93,
+  "model": "mp2",
+  "mol": "DCM",
+  "n_frames": 1000,
+  "n_mol": 8,
+  "n_thermo": 401,
+  "name": "dcm_gas_mp2",
+  "note": "8 monomers, 400 A box, NVE (non-canonical: use S3 Langevin gas)",
+  "psf": "<home>/boxes_scaling/dcm8_gas/model.psf",
+  "sources": {
+   "<home>/student_md/acodcm/mp2/dcm_gas_100ps_mp2/nve.dcd": {
+    "mtime": 1790455646.704931,
+    "size": 560196
+   },
+   "<home>/student_md/acodcm/mp2/dcm_gas_100ps_mp2/run.log": {
+    "mtime": 1790455651.1119354,
+    "size": 9422199
+   }
+  },
+  "t_end_ps": 100.0,
+  "traj_t_ps": [
+   0.09999999119200186,
+   99.99999119200186
+  ]
+ },
+ "dcm_ir_gas": {
+  "L0_A": 100,
+  "T_K": 300,
+  "dcd": "nve",
+  "dir": "<home>/student_md/acodcm/ir2/dcm/nve_gas",
+  "ensemble": "NVE",
+  "group": "ir",
+  "mass_g_mol": 84.93,
+  "mol": "DCM",
+  "n_frames": 50000,
+  "n_mol": 8,
+  "n_thermo": 401,
+  "name": "dcm_ir_gas",
+  "note": "",
+  "psf": "<home>/boxes_scaling/dcm8_gas/model.psf",
+  "sources": {
+   "<home>/student_md/acodcm/ir2/dcm/nve_gas/nve.dcd": {
+    "mtime": 1790177104.128197,
+    "size": 28000196
+   },
+   "<home>/student_md/acodcm/ir2/dcm/nve_gas/run.log": {
+    "mtime": 1790177107.7476494,
+    "size": 9407445
+   }
+  },
+  "t_end_ps": 100.0,
+  "traj_t_ps": [
+   0.001999999823840037,
+   99.99999119200186
+  ]
+ },
+ "dcm_ir_liquid": {
+  "L0_A": 32,
+  "T_K": 300,
+  "dcd": "nve",
+  "dir": "<home>/student_md/acodcm/ir2/dcm/nve_liquid",
+  "ensemble": "NVE",
+  "group": "ir",
+  "mass_g_mol": 84.93,
+  "mol": "DCM",
+  "n_frames": 52500,
+  "n_mol": 308,
+  "n_thermo": 421,
+  "name": "dcm_ir_liquid",
+  "note": "",
+  "sources": {
+   "<home>/student_md/acodcm/ir2/dcm/nve_liquid/nve.dcd": {
+    "mtime": 1790180712.6316018,
+    "size": 974400196
+   },
+   "<home>/student_md/acodcm/ir2/dcm/nve_liquid/run.log": {
+    "mtime": 1790180768.473747,
+    "size": 2419407
+   }
+  },
+  "t_end_ps": 105.0,
+  "traj_t_ps": [
+   0.001999999823840037,
+   104.99999075160194
+  ]
+ },
+ "dcm_jaxmd_npt": {
+  "L0_A": 32,
+  "T_K": 300,
+  "dcd": "h5",
+  "dir": "<home>/student_md/acodcm/jaxmd/dcm_npt_100ps",
+  "ensemble": "NPT",
+  "group": "jaxmd",
+  "mass_g_mol": 84.93,
+  "mol": "DCM",
+  "n_mol": 308,
+  "name": "dcm_jaxmd_npt",
+  "note": "",
+  "sources": {}
+ },
+ "dcm_jaxmd_nve": {
+  "L0_A": 32,
+  "T_K": 300,
+  "dcd": "h5",
+  "dir": "<home>/student_md/acodcm/jaxmd/dcm_nve_100ps",
+  "ensemble": "NVE",
+  "group": "jaxmd",
+  "mass_g_mol": 84.93,
+  "mol": "DCM",
+  "n_mol": 308,
+  "name": "dcm_jaxmd_nve",
+  "note": "",
+  "sources": {}
+ },
+ "dcm_jaxmd_nvt": {
+  "L0_A": 32,
+  "T_K": 300,
+  "dcd": "h5",
+  "dir": "<home>/student_md/acodcm/jaxmd/dcm_nvt_100ps",
+  "ensemble": "NVT",
+  "group": "jaxmd",
+  "mass_g_mol": 84.93,
+  "mol": "DCM",
+  "n_frames": 863,
+  "n_mol": 308,
+  "name": "dcm_jaxmd_nvt",
+  "note": "",
+  "sources": {
+   "<home>/student_md/acodcm/jaxmd/dcm_nvt_100ps/md/pbc_nvt_jaxmd_nvt.h5": {
+    "mtime": 1790053638.6494987,
+    "size": 29285773
+   }
+  },
+  "t_end_ps": 43.149999999999686
+ },
+ "dcm_npt_36A": {
+  "L0_A": 36,
+  "T_K": 300,
+  "dcd": "npt_segments",
+  "dir": "<home>/student_md/acodcm/long/dcm_npt_1000ps_36A",
+  "ensemble": "NPT",
+  "group": "long",
+  "mass_g_mol": 84.93,
+  "mol": "DCM",
+  "n_frames": 242,
+  "n_mol": 439,
+  "n_thermo": 7095,
+  "name": "dcm_npt_36A",
+  "note": "",
+  "sources": {
+   "<home>/student_md/acodcm/long/dcm_npt_1000ps_36A/equi.0.dcd": {
+    "mtime": 1790049303.620538,
+    "size": 660696
+   },
+   "<home>/student_md/acodcm/long/dcm_npt_1000ps_36A/equi.1.dcd": {
+    "mtime": 1790065555.0258079,
+    "size": 660696
+   },
+   "<home>/student_md/acodcm/long/dcm_npt_1000ps_36A/equi.2.dcd": {
+    "mtime": 1790081693.1837602,
+    "size": 660696
+   },
+   "<home>/student_md/acodcm/long/dcm_npt_1000ps_36A/equi.3.dcd": {
+    "mtime": 1790097853.6636639,
+    "size": 660696
+   },
+   "<home>/student_md/acodcm/long/dcm_npt_1000ps_36A/equi.4.dcd": {
+    "mtime": 1790114007.5601778,
+    "size": 660696
+   },
+   "<home>/student_md/acodcm/long/dcm_npt_1000ps_36A/equi.5.dcd": {
+    "mtime": 1790130116.8873422,
+    "size": 660696
+   },
+   "<home>/student_md/acodcm/long/dcm_npt_1000ps_36A/equi.6.dcd": {
+    "mtime": 1790146235.3500853,
+    "size": 660696
+   },
+   "<home>/student_md/acodcm/long/dcm_npt_1000ps_36A/equi.7.dcd": {
+    "mtime": 1790162358.7565079,
+    "size": 660696
+   },
+   "<home>/student_md/acodcm/long/dcm_npt_1000ps_36A/equi.8.cptsub031.dcd": {
+    "mtime": 1790163002.6998312,
+    "size": 53036
+   },
+   "<home>/student_md/acodcm/long/dcm_npt_1000ps_36A/equi.8.cptsub063.dcd": {
+    "mtime": 1790163648.457663,
+    "size": 53036
+   },
+   "<home>/student_md/acodcm/long/dcm_npt_1000ps_36A/equi.8.cptsub095.dcd": {
+    "mtime": 1790164293.0034761,
+    "size": 53036
+   },
+   "<home>/student_md/acodcm/long/dcm_npt_1000ps_36A/equi.8.cptsub127.dcd": {
+    "mtime": 1790164938.857348,
+    "size": 53036
+   },
+   "<home>/student_md/acodcm/long/dcm_npt_1000ps_36A/equi.8.cptsub159.dcd": {
+    "mtime": 1790165586.1152153,
+    "size": 53036
+   },
+   "<home>/student_md/acodcm/long/dcm_npt_1000ps_36A/equi.8.cptsub191.dcd": {
+    "mtime": 1790166230.3770695,
+    "size": 53036
+   },
+   "<home>/student_md/acodcm/long/dcm_npt_1000ps_36A/equi.8.cptsub223.dcd": {
+    "mtime": 1790166874.5109322,
+    "size": 53036
+   },
+   "<home>/student_md/acodcm/long/dcm_npt_1000ps_36A/equi.8.cptsub255.dcd": {
+    "mtime": 1790167518.3128035,
+    "size": 53036
+   },
+   "<home>/student_md/acodcm/long/dcm_npt_1000ps_36A/equi.8.cptsub287.dcd": {
+    "mtime": 1790168162.5306785,
+    "size": 53036
+   },
+   "<home>/student_md/acodcm/long/dcm_npt_1000ps_36A/equi.8.cptsub319.dcd": {
+    "mtime": 1790168812.6685634,
+    "size": 53036
+   },
+   "<home>/student_md/acodcm/long/dcm_npt_1000ps_36A/equi.8.cptsub351.dcd": {
+    "mtime": 1790169459.1024697,
+    "size": 53036
+   },
+   "<home>/student_md/acodcm/long/dcm_npt_1000ps_36A/equi.8.cptsub383.dcd": {
+    "mtime": 1790170106.1923814,
+    "size": 53036
+   },
+   "<home>/student_md/acodcm/long/dcm_npt_1000ps_36A/equi.8.cptsub415.dcd": {
+    "mtime": 1790170753.6942697,
+    "size": 53036
+   },
+   "<home>/student_md/acodcm/long/dcm_npt_1000ps_36A/equi.8.cptsub447.dcd": {
+    "mtime": 1790171400.0279868,
+    "size": 53036
+   },
+   "<home>/student_md/acodcm/long/dcm_npt_1000ps_36A/equi.8.cptsub479.dcd": {
+    "mtime": 1790172048.965736,
+    "size": 53036
+   },
+   "<home>/student_md/acodcm/long/dcm_npt_1000ps_36A/equi.8.cptsub511.dcd": {
+    "mtime": 1790172701.2595088,
+    "size": 53036
+   },
+   "<home>/student_md/acodcm/long/dcm_npt_1000ps_36A/equi.8.cptsub543.dcd": {
+    "mtime": 1790173359.5692484,
+    "size": 53036
+   },
+   "<home>/student_md/acodcm/long/dcm_npt_1000ps_36A/equi.8.cptsub575.dcd": {
+    "mtime": 1790174050.3908825,
+    "size": 53036
+   },
+   "<home>/student_md/acodcm/long/dcm_npt_1000ps_36A/equi.8.cptsub607.dcd": {
+    "mtime": 1790174749.429809,
+    "size": 53036
+   },
+   "<home>/student_md/acodcm/long/dcm_npt_1000ps_36A/equi.8.cptsub639.dcd": {
+    "mtime": 1790175408.5240903,
+    "size": 53036
+   },
+   "<home>/student_md/acodcm/long/dcm_npt_1000ps_36A/equi.8.cptsub671.dcd": {
+    "mtime": 1790176066.9026434,
+    "size": 53036
+   },
+   "<home>/student_md/acodcm/long/dcm_npt_1000ps_36A/run.log": {
+    "mtime": 1790176517.5862577,
+    "size": 130577815
+   }
+  },
+  "t_end_ps": 886.75,
+  "traj_t_ps": [
+   3.9999996476800743,
+   883.99999998899
+  ]
+ },
+ "dcm_npt_cont150": {
+  "L0_A": 36,
+  "T_K": 300,
+  "dcd": "equi",
+  "dir": "<home>/student_md/acodcm/mp2_val/dcm_npt_T300_150ps_pet_cont",
+  "ensemble": "NPT",
+  "group": "npt_control",
+  "mass_g_mol": 84.93,
+  "model": "pet",
+  "mol": "DCM",
+  "n_frames": 150,
+  "n_mol": 439,
+  "n_thermo": 601,
+  "name": "dcm_npt_cont150",
+  "note": "MMML_CPT_DYNAMICS_CHUNK_NSTEP=300000 (continuous velocities), code ~/mmml-s1-fix, local gpu08",
+  "sources": {
+   "<home>/student_md/acodcm/mp2_val/dcm_npt_T300_150ps_pet_cont/equi.dcd": {
+    "mtime": 1790474524.119546,
+    "size": 3963196
+   },
+   "<home>/student_md/acodcm/mp2_val/dcm_npt_T300_150ps_pet_cont/run.log": {
+    "mtime": 1790474527.2336338,
+    "size": 4912382
+   }
+  },
+  "t_end_ps": 150.0,
+  "t_max_ps": 150.0,
+  "traj_t_ps": [
+   0.9999999119200186,
+   149.9999867880028
+  ]
+ },
+ "dcm_nve_long": {
+  "L0_A": 32,
+  "T_K": 300,
+  "dcd": null,
+  "dir": "<home>/student_md/acodcm/long/dcm_nve_1000ps",
+  "ensemble": "NVE",
+  "group": "long",
+  "mass_g_mol": 84.93,
+  "mol": "DCM",
+  "n_mol": 308,
+  "n_thermo": 4001,
+  "name": "dcm_nve_long",
+  "note": "",
+  "sources": {
+   "<home>/student_md/acodcm/long/dcm_nve_1000ps/run.log": {
+    "mtime": 1790226132.9189959,
+    "size": 22299676
+   }
+  },
+  "t_end_ps": 1000.0
+ },
+ "dcm_nvt_long": {
+  "L0_A": 32,
+  "T_K": 300,
+  "dcd": "rescue_dcm_nvt",
+  "dir": "<home>/student_md/acodcm/long/dcm_nvt_1000ps",
+  "ensemble": "NVT",
+  "group": "long",
+  "mass_g_mol": 84.93,
+  "mol": "DCM",
+  "n_frames": 225,
+  "n_mol": 308,
+  "n_thermo": 6366,
+  "name": "dcm_nvt_long",
+  "note": "1 ns + 584 ps of an unintended 2nd pass; pass-1 frames 0-600 ps were deleted by the 2nd pass",
+  "sources": {
+   "<home>/student_md/acodcm/long/dcm_nvt_1000ps/run.log": {
+    "mtime": 1790169460.3569906,
+    "size": 51565844
+   },
+   "<home>/student_md/acodcm/long_rescue_20260923/dcm_nvt_1000ps/equi.0.dcd": {
+    "mtime": 1790126975.45197,
+    "size": 464196
+   },
+   "<home>/student_md/acodcm/long_rescue_20260923/dcm_nvt_1000ps/equi.1.dcd": {
+    "mtime": 1790135637.6917217,
+    "size": 464196
+   },
+   "<home>/student_md/acodcm/long_rescue_20260923/dcm_nvt_1000ps/equi.2.dcd": {
+    "mtime": 1790144272.4431791,
+    "size": 464196
+   },
+   "<home>/student_md/acodcm/long_rescue_20260923/dcm_nvt_1000ps/equi.3.dcd": {
+    "mtime": 1790152912.3177235,
+    "size": 464196
+   },
+   "<home>/student_md/acodcm/long_rescue_20260923/dcm_nvt_1000ps/equi.4.dcd": {
+    "mtime": 1790161559.509424,
+    "size": 464196
+   },
+   "<home>/student_md/acodcm/long_rescue_20260923/dcm_nvt_1000ps/equi.6.dcd": {
+    "mtime": 1790092414.9221418,
+    "size": 464196
+   },
+   "<home>/student_md/acodcm/long_rescue_20260923/dcm_nvt_1000ps/equi.7.dcd": {
+    "mtime": 1790101056.037881,
+    "size": 464196
+   },
+   "<home>/student_md/acodcm/long_rescue_20260923/dcm_nvt_1000ps/equi.8.dcd": {
+    "mtime": 1790109695.068895,
+    "size": 464196
+   },
+   "<home>/student_md/acodcm/long_rescue_20260923/dcm_nvt_1000ps/equi.9.dcd": {
+    "mtime": 1790118342.3412127,
+    "size": 464196
+   }
+  },
+  "t_end_ps": 1591.25,
+  "traj_t_ps": [
+   603.9999467996912,
+   1499.9999559600092
+  ]
+ },
+ "dcm_nvt_mp2": {
+  "L0_A": 32,
+  "T_K": 300,
+  "dcd": "first_pass",
+  "dir": "<home>/student_md/acodcm/mp2/dcm_nvt_200ps_mp2",
+  "ensemble": "NVT",
+  "group": "mp2_md",
+  "mass_g_mol": 84.93,
+  "model": "mp2",
+  "mol": "DCM",
+  "n_frames": 200,
+  "n_mol": 308,
+  "n_thermo": 801,
+  "name": "dcm_nvt_mp2",
+  "note": "",
+  "sources": {
+   "<home>/student_md/acodcm/mp2/dcm_nvt_200ps_mp2/first_pass/equi.0.dcd": {
+    "mtime": 1790454181.4681513,
+    "size": 1856196
+   },
+   "<home>/student_md/acodcm/mp2/dcm_nvt_200ps_mp2/first_pass/equi.1.dcd": {
+    "mtime": 1790473274.1135547,
+    "size": 1856196
+   },
+   "<home>/student_md/acodcm/mp2/dcm_nvt_200ps_mp2/run.log": {
+    "mtime": 1790473283.6005898,
+    "size": 6533460
+   }
+  },
+  "t_end_ps": 200.0,
+  "t_max_ps": 200.0,
+  "traj_t_ps": [
+   0.9999999119200186,
+   199.99998238400372
+  ]
+ },
+ "dcm_nvt_mp2lj": {
+  "L0_A": 32,
+  "T_K": 300,
+  "dcd": "first_pass",
+  "dir": "<home>/student_md/acodcm/mp2/dcm_nvt_200ps_mp2lj",
+  "ensemble": "NVT",
+  "group": "mp2_md",
+  "mass_g_mol": 84.93,
+  "model": "mp2lj",
+  "mol": "DCM",
+  "n_frames": 200,
+  "n_mol": 308,
+  "n_thermo": 801,
+  "name": "dcm_nvt_mp2lj",
+  "note": "",
+  "sources": {
+   "<home>/student_md/acodcm/mp2/dcm_nvt_200ps_mp2lj/first_pass/equi.0.dcd": {
+    "mtime": 1790446569.0682292,
+    "size": 1856196
+   },
+   "<home>/student_md/acodcm/mp2/dcm_nvt_200ps_mp2lj/first_pass/equi.1.dcd": {
+    "mtime": 1790455229.612579,
+    "size": 1856196
+   },
+   "<home>/student_md/acodcm/mp2/dcm_nvt_200ps_mp2lj/run.log": {
+    "mtime": 1790455236.2266784,
+    "size": 6533502
+   }
+  },
+  "t_end_ps": 200.0,
+  "t_max_ps": 200.0,
+  "traj_t_ps": [
+   0.9999999119200186,
+   199.99998238400372
+  ]
+ },
+ "dcm_pvscan_rho0.90": {
+  "L0_A": 33.1438,
+  "T_K": 300,
+  "dcd": "equi",
+  "dir": "<home>/student_md/acodcm/pvscan/dcm_rho0.90",
+  "ensemble": "NVT",
+  "group": "density_scan",
+  "mass_g_mol": 84.93,
+  "mol": "DCM",
+  "n_frames": 25,
+  "n_mol": 308,
+  "n_thermo": 161,
+  "name": "dcm_pvscan_rho0.90",
+  "note": "",
+  "rho_factor": 0.9,
+  "sources": {
+   "<home>/student_md/acodcm/pvscan/dcm_rho0.90/equi.dcd": {
+    "mtime": 1790017307.536659,
+    "size": 464196
+   },
+   "<home>/student_md/acodcm/pvscan/dcm_rho0.90/run.log": {
+    "mtime": 1790017312.686738,
+    "size": 1391006
+   }
+  },
+  "t_end_ps": 40.0,
+  "traj_t_ps": [
+   1.5999998590720297,
+   39.99999647680074
+  ]
+ },
+ "dcm_pvscan_rho0.95": {
+  "L0_A": 32.5518,
+  "T_K": 300,
+  "dcd": "equi",
+  "dir": "<home>/student_md/acodcm/pvscan/dcm_rho0.95",
+  "ensemble": "NVT",
+  "group": "density_scan",
+  "mass_g_mol": 84.93,
+  "mol": "DCM",
+  "n_frames": 25,
+  "n_mol": 308,
+  "n_thermo": 161,
+  "name": "dcm_pvscan_rho0.95",
+  "note": "",
+  "rho_factor": 0.95,
+  "sources": {
+   "<home>/student_md/acodcm/pvscan/dcm_rho0.95/equi.dcd": {
+    "mtime": 1790014685.971457,
+    "size": 464196
+   },
+   "<home>/student_md/acodcm/pvscan/dcm_rho0.95/run.log": {
+    "mtime": 1790014689.5417268,
+    "size": 1391211
+   }
+  },
+  "t_end_ps": 40.0,
+  "traj_t_ps": [
+   1.5999998590720297,
+   39.99999647680074
+  ]
+ },
+ "dcm_pvscan_rho1.00": {
+  "L0_A": 32.0,
+  "T_K": 300,
+  "dcd": "equi",
+  "dir": "<home>/student_md/acodcm/pvscan/dcm_rho1.00",
+  "ensemble": "NVT",
+  "group": "density_scan",
+  "mass_g_mol": 84.93,
+  "mol": "DCM",
+  "n_frames": 25,
+  "n_mol": 308,
+  "n_thermo": 161,
+  "name": "dcm_pvscan_rho1.00",
+  "note": "",
+  "rho_factor": 1.0,
+  "sources": {
+   "<home>/student_md/acodcm/pvscan/dcm_rho1.00/equi.dcd": {
+    "mtime": 1790013780.9424217,
+    "size": 464196
+   },
+   "<home>/student_md/acodcm/pvscan/dcm_rho1.00/run.log": {
+    "mtime": 1790013783.3542426,
+    "size": 1395946
+   }
+  },
+  "t_end_ps": 40.0,
+  "traj_t_ps": [
+   1.5999998590720297,
+   39.99999647680074
+  ]
+ },
+ "dcm_pvscan_rho1.05": {
+  "L0_A": 31.4838,
+  "T_K": 300,
+  "dcd": "equi",
+  "dir": "<home>/student_md/acodcm/pvscan/dcm_rho1.05",
+  "ensemble": "NVT",
+  "group": "density_scan",
+  "mass_g_mol": 84.93,
+  "mol": "DCM",
+  "n_frames": 25,
+  "n_mol": 308,
+  "n_thermo": 161,
+  "name": "dcm_pvscan_rho1.05",
+  "note": "",
+  "rho_factor": 1.05,
+  "sources": {
+   "<home>/student_md/acodcm/pvscan/dcm_rho1.05/equi.dcd": {
+    "mtime": 1790016667.798469,
+    "size": 464196
+   },
+   "<home>/student_md/acodcm/pvscan/dcm_rho1.05/run.log": {
+    "mtime": 1790016670.3381405,
+    "size": 1396600
+   }
+  },
+  "t_end_ps": 40.0,
+  "traj_t_ps": [
+   1.5999998590720297,
+   39.99999647680074
+  ]
+ },
+ "dcm_size_L36": {
+  "L0_A": 36,
+  "T_K": 300,
+  "dcd": "equi",
+  "dir": "<home>/student_md/acodcm/pvscan3/dcm439_L36_rho1.00_T300",
+  "ensemble": "NVT",
+  "group": "size_scan",
+  "mass_g_mol": 84.93,
+  "mol": "DCM",
+  "n_frames": 25,
+  "n_mol": 439,
+  "n_thermo": 161,
+  "name": "dcm_size_L36",
+  "note": "",
+  "sources": {
+   "<home>/student_md/acodcm/pvscan3/dcm439_L36_rho1.00_T300/equi.dcd": {
+    "mtime": 1790036221.4325798,
+    "size": 660696
+   },
+   "<home>/student_md/acodcm/pvscan3/dcm439_L36_rho1.00_T300/run.log": {
+    "mtime": 1790036226.8151457,
+    "size": 1408248
+   }
+  },
+  "t_end_ps": 40.0,
+  "traj_t_ps": [
+   1.5999998590720297,
+   39.99999647680074
+  ]
+ },
+ "dcm_size_L40": {
+  "L0_A": 40,
+  "T_K": 300,
+  "dcd": "equi",
+  "dir": "<home>/student_md/acodcm/pvscan3/dcm602_L40_rho1.00_T300",
+  "ensemble": "NVT",
+  "group": "size_scan",
+  "mass_g_mol": 84.93,
+  "mol": "DCM",
+  "n_frames": 25,
+  "n_mol": 602,
+  "n_thermo": 161,
+  "name": "dcm_size_L40",
+  "note": "",
+  "sources": {
+   "<home>/student_md/acodcm/pvscan3/dcm602_L40_rho1.00_T300/equi.dcd": {
+    "mtime": 1790036193.6989632,
+    "size": 905196
+   },
+   "<home>/student_md/acodcm/pvscan3/dcm602_L40_rho1.00_T300/run.log": {
+    "mtime": 1790036197.1175792,
+    "size": 1414777
+   }
+  },
+  "t_end_ps": 40.0,
+  "traj_t_ps": [
+   1.5999998590720297,
+   39.99999647680074
+  ]
+ }
+}

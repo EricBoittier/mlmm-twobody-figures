@@ -215,6 +215,62 @@ def figS10():
     save(fig, SI + 'figS10_mp2_transfer.pdf')
 
 
+# ---------------------------------------------------------------------------------------------- fig03 engines
+def fig03():
+    EP = AN + 'engine_parity/'
+    fig, axs = plt.subplots(2, 2, figsize=(7, 4.9), constrained_layout=True)
+    ax = axs[0, 0]
+    ev = 23.060548
+    for mol, mk in (('dcm', 'DCM'), ('aco', 'Acetone')):
+        a = np.load(EP + f'data/sp_{mol}_f32_charmm_callback.npz'); b = np.load(EP + f'data/sp_{mol}_f32_jaxmd_ase.npz')
+        Fc, Fj = a['F_charmm'].ravel() * ev, b['F_jaxmd'].ravel() * ev
+        ax.plot(Fc[::3], Fj[::3], '.', ms=1.2, color=DCMC if mol == 'dcm' else ACOC, alpha=0.4, rasterized=True, label=f'{mk} (float32 JAX-MD)', zorder=2 if mol == 'dcm' else 1)
+        print(mol, 'F f32 MAE,RMSE,max', np.abs(Fc - Fj).mean(), np.sqrt(((Fc - Fj) ** 2).mean()), np.abs(Fc - Fj).max())
+        if mol == 'dcm': mm = (np.abs(Fc - Fj).mean(), np.sqrt(((Fc - Fj) ** 2).mean()), np.abs(Fc - Fj).max())
+        else: ma = (np.abs(Fc - Fj).mean(), np.sqrt(((Fc - Fj) ** 2).mean()), np.abs(Fc - Fj).max())
+        b64 = np.load(EP + f'data/sp_{mol}_f64_jaxmd_ase.npz'); a64 = np.load(EP + f'data/sp_{mol}_f64_charmm_callback.npz')
+        d64 = np.abs(a64['F_charmm'] - b64['F_jaxmd']).max() * ev
+        if mol == 'dcm': m64 = d64
+        else: a64m = d64
+    lim = (-150, 150); ax.plot(lim, lim, color=K, lw=0.4); ax.set(xlim=lim, ylim=lim, aspect='equal', xlabel=r'$F_\mathrm{PyCHARMM}$ ' + KCA, ylabel=r'$F_\mathrm{JAX\text{-}MD}$ ' + KCA)
+    note(ax, f'float32 MAE: DCM {mm[0]:.3f}, acetone {ma[0]:.3f}\nfloat32 max: {mm[2]:.2f}, {ma[2]:.2f}\nfloat64 max: {m64:.1e}, {a64m:.1e}', 'tl')
+    ax.legend(frameon=False, loc='lower right', markerscale=4); L(ax, 'a')
+    # (b) pressure: JAX-MD vs CHARMM configurational pressure error (SI table of the manuscript; per-frame data not stored)
+    ax = axs[0, 1]
+    sysn = ['Acetone\n379/36 Å', 'DCM\n439/36 Å', 'Acetone\n266/32 Å']
+    rms = {'float64': [2, 1, 3], 'float32, fd': [1354, 824, 205], 'float32, fd64': [2, 2, 2]}
+    mx = {'float64': [4, 2, 5], 'float32, fd': [2096, 1255, 356], 'float32, fd64': [3, 3, 5]}
+    x = np.arange(3)
+    for j, (k, c) in enumerate((('float64', ROLE['jaxmd_f64']), ('float32, fd', ROLE['jaxmd']), ('float32, fd64', ROLE['jaxmd_fd64']))):
+        ax.bar(x + (j - 1) * 0.26, rms[k], 0.24, color=c, label=k); ax.plot(x + (j - 1) * 0.26, mx[k], 'v', color=K, ms=3, ls='none', label='maximum' if j == 0 else None)
+    ax.set(yscale='log', ylabel='JAX-MD $-$ CHARMM\n' + r'$|\Delta P_\mathrm{conf}|$ RMS (atm)'); ax.set_xticks(x, sysn, fontsize=6)
+    ax.set_ylim(0.5, 3e4); ax.legend(frameon=False, fontsize=5.8, loc='upper center', ncol=2); L(ax, 'b'); ax.set_title('31 identical frames (SI table values)', fontsize=6.5, loc='left')
+    # (c) NVE
+    ax = axs[1, 0]
+    th = np.load(AN + 'acodcm_store/thermo/dcm_nve_long.npz'); t = th['t_ps']; E = th['Etot']; N = 308
+    m = t > 10; y = (E[m] - E[m][0]) / N; tt = t[m]; C = ROLE['charmm']
+    import figstyle as _fs
+    ax.plot(tt, y, color=C, lw=_fs.REP_LW, alpha=_fs.REP_ALPHA, label='PyCHARMM, 1 ns production NVE (one run)')
+    # one run, no repeats: bold mean and light +-1 SD of the fluctuation within log-spaced bins (not a between-run spread)
+    be = np.geomspace(tt[0], tt[-1], 41); ib = np.digitize(tt, be) - 1
+    bm = np.array([[tt[ib == k].mean(), y[ib == k].mean(), y[ib == k].std()] for k in range(40) if np.sum(ib == k) > 3])
+    ax.fill_between(bm[:, 0], bm[:, 1] - bm[:, 2], bm[:, 1] + bm[:, 2], color=C, alpha=_fs.SD_ALPHA, lw=0, label=r'bin mean $\pm$1 SD within bin')
+    ax.plot(bm[:, 0], bm[:, 1], color=C, lw=1.3)
+    ax.set(xscale='log', xlabel='t (ps)', ylabel=r'$\Delta E_\mathrm{tot}$ per molecule ' + KC); ax.legend(frameon=False, loc='upper left', fontsize=5.8)
+    note(ax, 'DCM, 0.5 fs; PyCHARMM only (JAX-MD NVE with the\ncorrected time step: replicas in preparation)', 'br', color='0.35'); L(ax, 'c')
+    # (d) speed
+    ax = axs[1, 1]
+    sp = {'DCM': [1.62, 1.54, 1.15], 'Acetone': [0.63, 0.46, 0.40]}; names = ['PyCHARMM\nNVE', 'JAX-MD\nfloat32 NVT', 'JAX-MD\nfloat64 NVE']
+    cols = [ROLE['charmm'], ROLE['jaxmd'], ROLE['jaxmd_f64']]
+    for i, (mol, v) in enumerate(sp.items()):
+        for j, val in enumerate(v):
+            ax.bar(i * 4 + j, val, 0.8, color=cols[j], label=names[j].replace('\n', ' ') if i == 0 else None); ax.text(i * 4 + j, val + 0.03, f'{val:.2f}', ha='center', fontsize=5.8)
+        ax.text(i * 4 + 3, 0.04, 'PET-OMol-L\n(metatomic)\nnot measured', ha='center', va='bottom', fontsize=5.2, color='0.45')
+    ax.set_xticks([1.5, 5.5], ['DCM (1,540 atoms)', 'Acetone (2,660 atoms)']); ax.set_ylabel(r'MD-loop speed (ns day$^{-1}$)'); ax.set_ylim(0, 2.0)
+    ax.legend(frameon=False, fontsize=5.8, loc='upper right'); L(ax, 'd'); dummy_part = ax
+    save(fig, MAIN + 'fig03_engines.pdf')
+
+
 ALL = dict(fig02=fig02, S01=figS01, S02=figS02, S03=figS03, S04=figS04, S05=figS05, S06=figS06, S07=figS07, S08=figS08, S09=figS09,
            S10=figS10, S11=figS11, S12=figS12, fig03=fig03)
 if __name__ == '__main__':
