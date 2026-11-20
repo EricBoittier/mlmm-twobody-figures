@@ -1,0 +1,14 @@
+{
+ "png": "aco379_36A_box.png",
+ "n_atoms": 3790,
+ "n_bonds": 3411,
+ "canvas_width": 1400,
+ "renderer": "ASE->POV-Ray orthographic, PSF bonds, jmol colours, transparent bg",
+ "rotation": "-70x, 10y, 0z",
+ "source_trajectory": "<home>/analysis/acodcm_store/traj/aco_npt_36A.npz",
+ "frame_index": 80,
+ "t_ps": 311.99999998899,
+ "box_length_A": 35.504878997802734,
+ "n_molecules": 379,
+ "psf": "<home>/boxes_scaling/aco379_36A/model.psf"
+}
