@@ -14,6 +14,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.gridspec import GridSpec
 from matplotlib.patches import FancyArrowPatch, Circle, Rectangle
+import figstyle
 from figstyle import apply_plot_style, find_overlapping_text, ROLE, apply_palette
 apply_plot_style("nature")
 apply_palette()
@@ -104,7 +105,7 @@ def fig6():
         for (run, ml, st), d in runs.items():
             if ml != lab: continue
             d = np.array(sorted(d)); nr += 1
-            ax.plot(d[:, 0], d[:, 1], color=c, lw=0.4, alpha=0.35, ls=ls)
+            ax.plot(d[:, 0], d[:, 1], color=c, lw=figstyle.REP_LW, alpha=figstyle.REP_ALPHA, ls=ls)
             y = np.interp(grid, d[:, 0], d[:, 1], right=np.nan); y[grid > d[-1, 0]] = np.nan; ys.append(y)
             if st == 'crashed_at_end':
                 ncr += 1; ax.plot(d[-1, 0], d[-1, 1], 'x', color=c, ms=3.5, mew=0.9)
@@ -113,7 +114,9 @@ def fig6():
             if len(below): tc.append(d[below[0], 0])
         ys = np.array(ys); n_alive = np.sum(~np.isnan(ys), 0); mean = np.nanmean(np.where(n_alive >= 2, ys, np.nan), 0)
         ysm = np.where(n_alive >= 3, ys, np.nan); se = np.nanstd(ysm, 0, ddof=1) / np.sqrt(np.maximum(n_alive, 1))   # SE over runs still alive at t (n_alive >= 3)
-        ax.fill_between(grid, mean - se, mean + se, where=n_alive >= 3, color=c, alpha=0.22, lw=0)
+        sd = np.nanstd(ysm, 0, ddof=1)
+        ax.fill_between(grid, mean - sd, mean + sd, where=n_alive >= 3, color=c, alpha=figstyle.SD_ALPHA, lw=0)   # repeats convention: light +-1 SD between runs
+        ax.fill_between(grid, mean - se, mean + se, where=n_alive >= 3, color=c, alpha=figstyle.SE_ALPHA, lw=0)   # darker +-SE of the mean
         print(f'  fig6c {short}: n runs {nr}, n alive at 0/500/1000/1500 ps = {[int(n_alive[int(t/2)]) for t in (0,500,1000,1500)]}')
         lines.append(ax.plot(grid, mean, color=c, lw=1.5, ls=ls)[0])
         notes.append((short, c, tc, nr, np.mean(fin), ncr))
@@ -125,6 +128,7 @@ def fig6():
         t += f'; {ncr} crashed' if ncr else ''
         lines[k].set_label(f'{short}: {t}'.replace('ML/MM original','ML/MM orig.').replace('ML/MM guard','ML/MM guard').replace('; ',', '))
     ax.plot([], [], 'x', color='0.3', ms=3.5, mew=0.9, label='run ended early')
+    ax.fill_between([], [], [], color='0.35', alpha=figstyle.SD_ALPHA + 0.08, lw=0, label='$\\pm$1 SD / $\\pm$SE between runs (light/dark)')
     ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.27), ncol=1, handlelength=1.6, fontsize=5.6, bbox_transform=ax.transAxes, borderaxespad=0)
     # ---- (d) scheme
     ax = fig.add_subplot(g[1, 0]); letter(ax, 'd')

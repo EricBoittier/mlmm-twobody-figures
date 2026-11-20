@@ -9,7 +9,7 @@ import sys,csv,os,glob
 import numpy as np, matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt, matplotlib.image as mpimg
 from matplotlib.gridspec import GridSpec
-from figstyle import apply_plot_style, find_overlapping_text, ROLE, apply_palette
+from figstyle import apply_plot_style, find_overlapping_text, ROLE, apply_palette, repeats_band, equil_span, repeats_legend_handles
 apply_plot_style("nature")
 apply_palette()
 plt.rcParams.update({'font.size':6.5,'axes.labelsize':7,'xtick.labelsize':6,'ytick.labelsize':6,'legend.fontsize':6.5,'lines.linewidth':0.8,'axes.linewidth':0.6,'pdf.fonttype':42})
@@ -59,16 +59,20 @@ def density(ax,f,exp,exp_lab,disc,ylim):
     CGenFF: single replica, whole-run mean +- 5-block SE (n=1 replica; shown to 500 ps of 2200 ps)."""
     R=load(f); reps=sorted(set(r['replica'] for r in R if r['model']=='mlmm'))
     means=[]
+    ser=[]
     for i,rep in enumerate(reps):
         sel=lambda r,rep=rep:r['model']=='mlmm' and r['replica']==rep
-        t=col(R,'t_ps',sel); y=col(R,'rho_g_cm3',sel); s=smooth(y); ax.plot(t[7:7+len(s)],s,color=ML,lw=0.6,alpha=0.8,label='ML/MM pyCHARMM' if i==0 else None)
+        t=col(R,'t_ps',sel); y=col(R,'rho_g_cm3',sel); ser.append((t,y))
         means.append(y[t>=disc].mean())   # ML/MM: discard first `disc` ps (table convention: 50 ps DCM, 20 ps acetone)
+    # repeats convention (figstyle.repeats_band): thin replicas (15-point running mean), bold mean where >=2 replicas run, +-1 SD and +-SE bands
+    rb=repeats_band(ax,ser,ML,label=None,smooth=15)
+    equil_span(ax,0,disc)
     sel=lambda r:r['model']=='cgenff'; t=col(R,'t_ps',sel); y=col(R,'rho_g_cm3',sel); s=smooth(y)
     ax.plot(t[7:7+len(s)],s,color=MM,ls='--',lw=0.8,label='CGenFF')
     ax.axhline(exp,color=K,lw=0.8,label=exp_lab)
     m=np.mean(means); se=np.std(means,ddof=1)/np.sqrt(len(means))
     bl=[b.mean() for b in np.array_split(y,5)]; mc=y.mean(); sc=np.std(bl,ddof=1)/np.sqrt(5)
-    ax.axhspan(m-se,m+se,color=ML,alpha=0.25,lw=0); ax.axhspan(mc-sc,mc+sc,color=MM,alpha=0.25,lw=0)
+    ax.axhspan(mc-sc,mc+sc,color=MM,alpha=0.25,lw=0)   # CGenFF: one replica, whole-run mean +- 5-block SE
     d=lambda v:100*(v-exp)/exp
     ax.set_xlim(0,500); ax.set_xlabel('t (ps)'); ax.set_ylabel(r'$\rho$ (g cm$^{-3}$)'); ax.set_ylim(*ylim); grid(ax)
     # stacked in the empty band under the lowest trace (the old paragraph covered CGenFF)
@@ -182,7 +186,7 @@ def fig(kind):
     a=f.add_subplot(g[0,0]); b=f.add_subplot(g[0,1]); c=f.add_subplot(g[1,0] if have else g[1,:]); d=f.add_subplot(g[1,1])
     info={}
     if dcm:
-        info['dens']=density(a,'dcm_a_density.csv',1.316,'experiment',50,(1.08,1.34))
+        info['dens']=density(a,'dcm_a_density.csv',1.316,'experiment',50,(1.14,1.33))
         R=load('dcm_b_rdf.csv'); off={'g_CC':0,'g_ClCl':2.4,'g_HCl':4.8}; lab={'g_CC':'C--C','g_ClCl':'Cl--Cl','g_HCl':'H--Cl'}; pk={}
         for k,o in off.items():
             for m,cl,ls,nm in (('mlmm_nvt',ML,'-','ML/MM'),('cgenff_nvt',MM,'--','CGenFF')):
@@ -204,7 +208,7 @@ def fig(kind):
         info['b2']=b2(c,'dcm_c_B2.csv','exp_NagahamaHirata1970_corr','experiment',None)
         rr=render_panel(d,'*dcm*box*.png')
     else:
-        info['dens']=density(a,'aco_a_density.csv',0.7847,'experiment',20,(0.66,0.85))
+        info['dens']=density(a,'aco_a_density.csv',0.7847,'experiment',20,(0.70,0.84))
         ML_=np.load(DATA+'analysis/figure_uq_audit/data/rdf_blocks_ml.npz'); CG_=np.load(DATA+'analysis/figure_uq_audit/data/rdf_blocks_cg.npz')
         for k,nm,o,lo,hi in (('C(O)-C(O)','C(O)--C(O)',0.0,3.0,6.0),('O-H(methyl)','O--H(methyl)',2.4,1.8,3.6)):
             for D_,tg,cl,ls,mn in ((ML_,'ml',ML,'-','ML/MM'),(CG_,'cg',MM,'--','CGenFF')):
@@ -236,7 +240,9 @@ def fig(kind):
     for x,y in list(zip(h,l))+list(zip(h2,l2))+list(zip(*b.get_legend_handles_labels())):
         y='ML/MM' if y=='ML/MM pyCHARMM' else y   # legend keeps the short engine name (text blocks say pyCHARMM)
         if y not in ll: hh.append(x); ll.append(y)
-    f.legend(hh,ll,loc='outside lower center',ncol=len(ll) if len(ll)<=6 else 4,frameon=False)
+    rh,rl=repeats_legend_handles(ML)   # explains the bands of panel (a)
+    hh+=rh; ll+=['(a) ML/MM replicas (thin)','(a) mean over replicas (bold)']+rl[2:]
+    f.legend(hh,ll,loc='outside lower center',ncol=5,frameon=False)
     return f,info
 if __name__=='__main__':
     for kind,name in (('dcm','fig05_dcm'),('aco','fig06_acetone')):

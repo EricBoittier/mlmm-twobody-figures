@@ -1332,3 +1332,48 @@ def apply_palette():
         except Exception: pass
     plt.rcParams["axes.prop_cycle"] = cycler(color=[ROLE[k] for k in ("mlmm", "cgenff", "lam", "q_ft3", "jaxmd", "charmm")])
     plt.rcParams["image.cmap"] = "caramel"
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Time series with repeats (20 Nov 2026): one convention for every time-series panel of the manuscript.
+#   thin line per repeat (alpha REP_ALPHA) | bold mean over repeats alive at t (n >= min_n)
+#   light band: +-1 SD between repeats     | darker band: +-SE of the mean (SD/sqrt(n))   (both only where n >= 2)
+#   hatched span: discarded equilibration (equil_span)
+REP_LW, REP_ALPHA, SD_ALPHA, SE_ALPHA = 0.45, 0.45, 0.13, 0.30
+
+def repeats_band(ax, series, color, *, label=None, grid=None, min_n=2, ls='-', smooth=1, mean_lw=1.4, zorder=2):
+    """series: list of (t, y) arrays, one per repeat. Returns dict(grid, mean, sd, se, n)."""
+    import numpy as np
+    S = []
+    for t, y in series:
+        t = np.asarray(t, float); y = np.asarray(y, float)
+        if smooth > 1 and len(y) > smooth:
+            k = np.ones(smooth) / smooth; y = np.convolve(y, k, mode='valid'); t = t[(smooth - 1) // 2:(smooth - 1) // 2 + len(y)]
+        S.append((t, y)); ax.plot(t, y, color=color, lw=REP_LW, alpha=REP_ALPHA, ls=ls, zorder=zorder)
+    if grid is None:
+        dt = min(np.median(np.diff(t)) for t, _ in S); grid = np.arange(min(t[0] for t, _ in S), max(t[-1] for t, _ in S) + dt / 2, dt)
+    Y = np.array([np.where((grid >= t[0]) & (grid <= t[-1]), np.interp(grid, t, y), np.nan) for t, y in S])
+    n = np.sum(~np.isnan(Y), 0)
+    with np.errstate(all='ignore'):
+        mean = np.where(n >= min_n, np.nanmean(Y, 0), np.nan)
+        sd = np.where(n >= 2, np.nanstd(Y, 0, ddof=1), np.nan); se = sd / np.sqrt(np.maximum(n, 1))
+    ok = n >= 2
+    ax.fill_between(grid, mean - sd, mean + sd, where=ok, color=color, alpha=SD_ALPHA, lw=0, zorder=zorder - 1)
+    ax.fill_between(grid, mean - se, mean + se, where=ok, color=color, alpha=SE_ALPHA, lw=0, zorder=zorder - 1)
+    ax.plot(grid, mean, color=color, lw=mean_lw, ls=ls, label=label, zorder=zorder + 1)
+    return dict(grid=grid, mean=mean, sd=sd, se=se, n=n)
+
+def equil_span(ax, t0, t1, color='0.55'):
+    """Hatched span for the discarded equilibration."""
+    ax.axvspan(t0, t1, facecolor='none', hatch='////', edgecolor=color, lw=0, alpha=0.35, zorder=0)
+
+def repeats_legend_handles(color='0.35', equil=True):
+    """Handles + labels explaining the convention (append to a legend)."""
+    from matplotlib.lines import Line2D
+    from matplotlib.patches import Patch
+    h = [Line2D([], [], color=color, lw=REP_LW * 1.6, alpha=0.7), Line2D([], [], color=color, lw=1.4),
+         Patch(facecolor=color, alpha=SD_ALPHA + 0.08, lw=0), Patch(facecolor=color, alpha=SE_ALPHA + 0.1, lw=0)]
+    l = ['repeats', 'mean over repeats', r'$\pm$1 SD between repeats', r'$\pm$SE of the mean']
+    if equil:
+        h.append(Patch(facecolor='none', edgecolor='0.55', hatch='////', lw=0)); l.append('discarded (equilibration)')
+    return h, l

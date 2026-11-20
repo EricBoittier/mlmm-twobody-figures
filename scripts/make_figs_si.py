@@ -413,7 +413,14 @@ def fig03():
     # (c) NVE
     ax = axs[1, 0]
     th = np.load(AN + 'acodcm_store/thermo/dcm_nve_long.npz'); t = th['t_ps']; E = th['Etot']; N = 308
-    m = t > 10; ax.plot(t[m], (E[m] - E[m][0]) / N, color=ROLE['charmm'], lw=0.6, label='PyCHARMM (1 ns production NVE)')
+    m = t > 10; y = (E[m] - E[m][0]) / N; tt = t[m]; C = ROLE['charmm']
+    import figstyle as _fs
+    ax.plot(tt, y, color=C, lw=_fs.REP_LW, alpha=_fs.REP_ALPHA, label='PyCHARMM, 1 ns production NVE (one run)')
+    # one run, no repeats: bold mean and light +-1 SD of the fluctuation within log-spaced bins (not a between-run spread)
+    be = np.geomspace(tt[0], tt[-1], 41); ib = np.digitize(tt, be) - 1
+    bm = np.array([[tt[ib == k].mean(), y[ib == k].mean(), y[ib == k].std()] for k in range(40) if np.sum(ib == k) > 3])
+    ax.fill_between(bm[:, 0], bm[:, 1] - bm[:, 2], bm[:, 1] + bm[:, 2], color=C, alpha=_fs.SD_ALPHA, lw=0, label=r'bin mean $\pm$1 SD within bin')
+    ax.plot(bm[:, 0], bm[:, 1], color=C, lw=1.3)
     ax.set(xscale='log', xlabel='t (ps)', ylabel=r'$\Delta E_\mathrm{tot}$ per molecule ' + KC); ax.legend(frameon=False, loc='upper left', fontsize=5.8)
     note(ax, 'DCM, 0.5 fs; PyCHARMM only (JAX-MD NVE with the\ncorrected time step: replicas in preparation)', 'br', color='0.35'); L(ax, 'c')
     # (d) speed

@@ -1,8 +1,8 @@
-# columns: T_K, dHvap_stock, dHvap_fit (lambda_eps=1.1752), dHvap_target (ideal-gas-basis reference) in kJ/mol; DCM, PET student, canonical gas (paper lambda_eps=1.175; fit at the NVT-EOS volume rho=1.273 g/cm3, V=110.79 A^3; stock = lambda_eps 1 at the same volume). Source: ~/metatomic-runs/analysis/lambda_eps_refit_2026-11-19/rho1273/refit1273.json (pet_1.273; stock via stage2_bootstrap.fit_eps A+B). Regenerated 19 Nov 2026; previous lambda 1.2010 at rho 1.260 kept as kowlj_d_dcm_dHvap_T_rho1.260.csv. Two T~300 K points (T300_s7, T300_dyn).
+# columns: T_K, dHvap_stock, dHvap_fit (lambda_eps=1.1424), dHvap_target (ideal-gas-basis reference) in kJ/mol; DCM, PET student, canonical gas (paper lambda_eps=1.142; fit at the 1 ns NVT density rho=1.290 g/cm3, V=109.33 A^3; stock = lambda_eps 1 at the same volume). Source: $MLMM_ROOT/analysis/lambda_eps_refit_2026-11-19/rho1290/update_figdata.py (stage2_bootstrap.fit_eps). Regenerated 20 Nov 2026; previous lambda 1.1752 at rho 1.273. Two T~300 K points (T300_s7, T300_dyn).
 T_K,dHvap_stock,dHvap_fit,dHvap_target
-259.67,28.761372941442986,30.786861939204435,30.770670281877003
-279.77,27.95202897226335,29.969816436435593,29.86628279379299
-299.76,26.877200236599535,28.878602810956046,28.946430257898324
-300.19,26.86418149467579,28.870304842857493,28.926075146569406
-319.99,26.026666062964743,28.02195115872096,27.996929172731903
-340.42,25.005237070530377,26.995092069245086,27.019623892236364
+259.674926446281,29.118039591701837,30.76343539145948,30.770670281877003
+279.77024603305784,28.30869569744916,29.94783519513191,29.86628279379299
+299.75681966942153,27.258129306585147,28.88395862143694,28.946430257898324
+300.1945852066116,27.250882164771852,28.880546376496525,28.926075146569406
+319.9884133884297,26.40462428655703,28.02548409843687,27.996929172731903
+340.4155600826447,25.405892346614067,27.022341046473922,27.019623892236364
