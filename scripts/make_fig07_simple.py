@@ -1,0 +1,102 @@
+"""Fig. 7 (log Kow + LJ-tuning panel, out/fig07_kow_lj.pdf) and Fig. S13 (out/figS13_lj_tuning.pdf) from data/figdata/mwo_kow_lj/.
+Style: mmml 'nature' preset, Okabe-Ito semantic colours. 
+Frames 1-4 of the Kow chains are DUMMY (see MANIFEST.csv) unless real ones are present in the multiframe json.
+"""
+import sys, os
+from pathlib import Path
+REPO = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO)); sys.path.insert(0, str(REPO / 'scripts'))
+DATA = str(REPO / 'data') + '/'; OUTD = str(REPO / 'out') + '/'
+os.makedirs(OUTD, exist_ok=True)
+import sys, csv, glob, json, os, collections
+import numpy as np, matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.gridspec import GridSpec
+from matplotlib.patches import FancyArrowPatch, Circle, Rectangle
+from figstyle import apply_plot_style, find_overlapping_text, ROLE, apply_palette
+apply_plot_style("nature")
+apply_palette()
+plt.rcParams.update({'pdf.fonttype': 42, 'font.size': 7, 'axes.labelsize': 7, 'xtick.labelsize': 6.5,
+                     'ytick.labelsize': 6.5, 'legend.fontsize': 6.5, 'legend.frameon': False})
+ML, MM, K, DEN = ROLE['mlmm'], ROLE['cgenff'], ROLE['ref'], ROLE['dens']
+EL, VW = ROLE['stage_elec'], ROLE['stage_vdw']
+LAM = ROLE['lam']   # lambda_eps-scaled (tuned) ML/MM
+FD = DATA + 'figdata/mwo_kow_lj/'; OUT = OUTD
+KT = 1.337  # 2.303RT kcal/mol at 292.15 K
+KJ2KCAL = 1 / 4.184
+# render scale: front face of the 39.84 A box measures ~840 px at 10 deg yaw -> 39.84*cos(10deg)=39.2 A -> 21.4 px/A (orthographic)
+RENDER_ANGSTROM_PER_PX = 1 / 58.0  # inset: ESTIMATED from longest projected C-C bonds (1.53 A ~ 88-90 px); full box would be 1/21.4
+
+
+def load(f):
+    return list(csv.DictReader(l for l in open(FD + f) if not l.startswith('#')))
+
+
+def letter(ax, s, x=-0.2, y=1.06):
+    ax.text(x, y, s, transform=ax.transAxes, fontsize=9, fontweight='bold', va='bottom', ha='right')
+
+
+def save(fig, n):
+    fig.canvas.draw(); ov = find_overlapping_text(fig); print(n, 'text overlaps:', ov)
+    fig.savefig(OUT + n + '.pdf'); plt.close(fig)
+
+
+
+from PIL import Image
+RENDER = DATA + 'renders/octanol_kow_inset_meoh.png'
+
+
+def white(path):
+    im = Image.open(path).convert('RGBA'); bg = Image.new('RGBA', im.size, 'white'); bg.alpha_composite(im)
+    return np.asarray(bg.convert('RGB'))
+
+
+def fig7():
+    """Simple Fig. 7: (a) POV-Ray render of the methanol solute in wet octanol, (b) free energies, (c) log Kow. Frame 0 only."""
+    fig = plt.figure(figsize=(7, 3.1))
+    g = GridSpec(1, 3, figure=fig, width_ratios=[1.15, 1.0, 0.8], left=0.01, right=0.985, top=0.92, bottom=0.30, wspace=0.42)
+    a = fig.add_subplot(g[0]); a.imshow(white(RENDER)); a.axis('off'); letter(a, 'a', x=0.04, y=0.97)
+    CL = load('kowlj_ab_classical_replicas.csv')
+    js = json.load(open(DATA + 'training/octanol/freeenergy/mlmm_chain/ft3sol_100/kow_results_multiframe.json'))
+    fr = sorted(int(k) for k in js['frames_complete']); n = len(fr); PF = js['per_frame']
+    b = fig.add_subplot(g[1]); letter(b, 'b', x=-0.22)
+    for box, xb, key in (('water', 0, 'dG_water'), ('wetoct', 1, 'dG_wetoct')):
+        v = np.array([PF[str(f)][key] for f in fr]); m = v.mean(); se = v.std(ddof=1) / np.sqrt(n) if n > 1 else np.nan
+        b.bar(xb - 0.2, m, 0.36, color=ML)
+        if n > 1: b.errorbar(xb - 0.2, m, se, color='k', lw=0.8, capsize=1.5)
+        else:   # single frame: MBAR statistical error of the chain mean (thick) and half forward/reverse hysteresis (thin), as in (c)
+            es = float(PF[str(fr[0])]['err_' + box]); hy = float(PF[str(fr[0])]['half_hyst_' + box])
+            b.errorbar(xb - 0.2, m, es, color='k', lw=1.8, capsize=0, zorder=4); b.errorbar(xb - 0.2, m, hy, color='k', lw=0.7, capsize=2.5, zorder=4)
+            print(f'  fig07b ML/MM/MM {box}: {m:.3f} stat {es:.3f} half-hyst {hy:.3f}')
+        b.plot([xb - 0.2] * n, v, 'o', color='w', ms=2.6, mec='k', mew=0.5, zorder=4)
+        b.text(xb - 0.2, 0.12, f'{m:.2f}', ha='center', va='bottom', fontsize=6)
+        cv = np.array([float(r['dG_MBAR']) for r in CL if r['leg'] == box]); mu = cv.mean(); sc = cv.std(ddof=1) / np.sqrt(len(cv))
+        b.bar(xb + 0.2, mu, 0.36, color=MM); b.errorbar(xb + 0.2, mu, sc, color='k', lw=0.8, capsize=1.5)
+        b.text(xb + 0.2, 0.12, f'{mu:.2f}', ha='center', va='bottom', fontsize=6)
+    b.axhline(0, color='k', lw=0.5); b.set_xticks([0, 1]); b.set_xticklabels(['water', 'wet octanol']); b.tick_params(axis='x', length=0)
+    b.set_ylim(-7.0, 0.7); b.set_xlim(-0.65, 1.65); b.set_ylabel(r'$\Delta G_\mathrm{solv}$ of methanol (kcal mol$^{-1}$)')
+    b.legend(handles=[Rectangle((0, 0), 1, 1, fc=ML), Rectangle((0, 0), 1, 1, fc=MM), plt.Line2D([], [], marker='o', mfc='w', mec='k', ls='', ms=2.6)],
+             labels=[f'ML/MM/MM ({n} frame' + ('s' if n > 1 else '') + ')', 'TIP3P/CGenFF (mean $\\pm$ SE, replicas)', 'individual frames'], loc='upper center',
+             bbox_to_anchor=(0.5, -0.12), ncol=1, fontsize=5.8, handlelength=1.2)
+    c = fig.add_subplot(g[2]); letter(c, 'c', x=-0.3)
+    C = load('kowlj_c_logKow.csv'); lk = np.array([PF[str(f)]['logKow'] for f in fr])
+    ml_v = lk.mean(); ml_se = lk.std(ddof=1) / np.sqrt(n) if n > 1 else float(PF[str(fr[0])]['logKow_err_stat'])
+    ml_h = float(np.mean([PF[str(f)]['logKow_err_hyst'] for f in fr]))
+    for x, (v, se, hy, col_) in enumerate(((ml_v, ml_se, ml_h, ML), (float(C[1]['logKow']), float(C[1]['err_stat']), None, MM))):
+        c.bar(x, v, 0.6, color=col_); c.errorbar(x, v, se, color='k', lw=1.8, capsize=0, zorder=4)
+        if hy is not None: c.errorbar(x, v, hy, color='k', lw=0.7, capsize=2.5, zorder=4)
+        c.text(x, 0.05, f'{v:.2f}', ha='center', va='bottom', fontsize=6.3)
+    if n > 1: c.plot([0] * n, lk, 'o', color='w', ms=2.6, mec='k', mew=0.5, zorder=5)
+    c.axhline(-0.824, color=K, lw=0.9); c.axhline(0, color='k', lw=0.5)
+    c.set_xticks([0, 1]); c.set_xticklabels(['ML/MM/MM', 'TIP3P/\nCGenFF']); c.tick_params(axis='x', length=0)
+    c.set_xlim(-0.55, 2.15); c.set_ylim(-1.85, 0.3); c.set_ylabel(r'$\log K_\mathrm{ow}$ (methanol)', labelpad=1)
+    c.text(1.62, -0.824, 'expt\n−0.82', ha='left', va='center', fontsize=6.2, color=K, linespacing=0.9)
+    c.legend(handles=[plt.Line2D([], [], color='k', lw=1.8), plt.Line2D([], [], color='k', lw=0.7, marker='_', ms=4)],
+             labels=['SE over frames' if n > 1 else 'statistical error', 'half fwd/rev hysteresis (mean)'], loc='upper center', bbox_to_anchor=(0.5, -0.12), ncol=1, fontsize=5.8, handlelength=1.4)
+    print(f'fig07: n frames {n}, logKow {ml_v:.3f} +- {ml_se:.3f} (hyst {ml_h:.2f})')
+    save(fig, 'fig07_kow_lj')
+
+
+if __name__ == '__main__':
+    fig7(); fig_si_lj()
