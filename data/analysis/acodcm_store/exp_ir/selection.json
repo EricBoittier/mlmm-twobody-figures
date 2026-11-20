@@ -1,0 +1,11 @@
+{
+ "DCM": {
+  "gas": {"file": "C75092_IR_0.jdx", "label": "exp. gas (NIST WebBook, EPA)"},
+  "liquid": {"file": "C75092_IR_2.jdx", "label": "exp. neat liquid (NIST WebBook, Coblentz)"}
+ },
+ "ACO": {
+  "gas": {"file": "C67641_IR_0.jdx", "label": "exp. gas (NIST WebBook, EPA)"},
+  "liquid": {"file": "C67641_IR_3.jdx", "label": "exp. 10% solution in CCl4/CS2 (NIST WebBook, Coblentz)",
+             "mask": [[1500, 1590]]}
+ }
+}
