@@ -219,6 +219,36 @@ def figS06():
     save(fig, SI + 'figS06_msd.pdf')
 
 
+# ---------------------------------------------------------------------------------------------- S07
+def figS07():
+    """g(r) with 5-contiguous-block SE bands; data from analysis/figure_uq_audit/scripts/block_rdf.py (ML/MM: 225 frames 104-1000 ps; CGenFF: 900 frames)."""
+    BL = {t: np.load(AN + f'figure_uq_audit/data/rdf_blocks_{t}.npz') for t in ('ml', 'cg')}
+    fig, axs = plt.subplots(2, 3, figsize=(7, 3.9), constrained_layout=True)
+    def line(ax, mol, key, o=0.0, ls_ml='-', ls_cg='--'):
+        for t, c, ls in (('ml', ML, ls_ml), ('cg', MM, ls_cg)):
+            r = BL[t][f'{t}_{mol}_r']; g = BL[t][f'{t}_{mol}_{key}_g']; e_ = BL[t][f'{t}_{mol}_{key}_se']
+            ax.plot(r, g, color=c, ls=ls); ax.fill_between(r, g - e_, g + e_, color=c, alpha=0.3, lw=0)
+    for ri, mol, tit in ((0, 'DCM', 'DCM'), (1, 'ACO', 'Acetone')):
+        ax = axs[ri, 0]; line(ax, mol, 'com'); ax.set(xlabel=r'$r_\mathrm{COM}$ (Å)', ylabel='$g(r)$', xlim=(2, 16)); L(ax, 'ad'[ri])
+        ax.text(0.96, 0.96, tit, transform=ax.transAxes, ha='right', va='top', fontsize=7, weight='bold')
+    for col, keys in ((1, [('C-C', r'C$\cdots$C', (5.9, 1.52, 'left'), '-'), ('Cl-Cl', r'Cl$\cdots$Cl', (3.55, 1.5, 'right'), '-')]), (2, [('H-Cl', r'H$\cdots$Cl', (6.3, 1.17, 'left'), '-')])):
+        ax = axs[0, col]
+        for k, lab, a1, a2 in keys:
+            line(ax, 'DCM', k); ax.text(a1[0], a1[1], lab, fontsize=6, color=K, ha=a1[2], va='center')
+        ax.set(xlabel='$r$ (Å)', ylabel='$g(r)$', xlim=(2, 12)); L(ax, 'bc'[col - 1])
+    for col, keys in ((1, [('C(O)-C(O)', r'C(=O)$\cdots$C(=O)', '-', '--', (6.4, 1.8, 'left')), ('O-O', r'O$\cdots$O', '-.', (0, (4, 1.5, 1, 1.5)), (6.4, 1.3, 'left'))]), (2, [('O-H(methyl)', r'O$\cdots$H(methyl)', '-', '--', (11.9, 1.12, 'right'))])):
+        ax = axs[1, col]
+        for k, lab, l1, l2, pos in keys:
+            line(ax, 'ACO', k, ls_ml=l1, ls_cg=l2); ax.text(pos[0], pos[1], lab, fontsize=6, ha=pos[2], va='center')
+        ax.set(xlabel='$r$ (Å)', ylabel='$g(r)$', xlim=(2, 12)); L(ax, 'ef'[col - 1])
+    for ax in axs.flat:
+        ax.axhline(1, color='0.75', lw=0.5, zorder=0)
+    axs[0, 1].plot([], [], color=ML, label='ML/MM NVT'); axs[0, 1].plot([], [], color=MM, ls='--', label='full CGenFF NVT')
+    axs[0, 2].legend(*axs[0, 1].get_legend_handles_labels(), frameon=False, loc='lower right', fontsize=5.8)
+    print('  S07 max band half-width over all curves:', {t: round(float(max(BL[t][k].max() for k in BL[t].files if k.endswith('_se'))), 3) for t in BL})
+    save(fig, SI + 'figS07_site_rdfs.pdf')
+
+
 # ---------------------------------------------------------------------------------------------- S10
 def figS10():
     R = H + 'results/s7/'; T = MR + 'training/acodcm_mp2/results/'
