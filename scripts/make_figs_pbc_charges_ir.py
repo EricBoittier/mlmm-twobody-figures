@@ -103,7 +103,7 @@ def fig2():
     # 7.0 x 5.0 in: at \linewidth (6.5 in) and height <= 0.5\textheight (4.5 in) the figure prints at 0.90x, so 7 pt -> 6.3 pt
     fig = plt.figure(figsize=(7.0, 5.0))
     top = GridSpec(1, 1, figure=fig, left=0.005, right=0.995, top=0.962, bottom=0.6)[0]
-    bot = GridSpec(1, 3, figure=fig, width_ratios=[1.0, 2.0, 2.95], left=0.085, right=0.985, top=0.465, bottom=0.075, wspace=0.42)
+    bot = GridSpec(1, 2, figure=fig, width_ratios=[2.0, 2.95], left=0.075, right=0.985, top=0.465, bottom=0.075, wspace=0.42)
     # ---------------- (a) neighbour-list pictograms, to scale (Angstrom), one window for all four: the +x face of the central cubic cell
     # (L = 32 A) at x = 32 with the periodic image region beyond it; same molecules in every scheme.
     #  a1 MLIP (PET/MACE): atom-centred r_c, ghost atoms, molecules cut.  a2 full CGenFF (CHARMM): atom pairs, LJ switched 10-12 A, PME, bonded exclusions.
@@ -172,7 +172,7 @@ def fig2():
 
     # --- a1: MLIP
     a = A[0]
-    frame(a, 'MLIP (PET, MACE)', ML, 'atom pairs within $r_c$ (~6 Å),\nghost atoms included;\nopen: atoms of cut molecules', ML)
+    frame(a, 'ML (PET, MACE)', ML, 'atom pairs within $r_c$ (~6 Å),\nghost atoms included;\nopen: atoms of cut molecules', ML)
     a.add_patch(Circle(foc, R_C, fc=ML, alpha=0.10, ec=ML, lw=0.8, ls='--', zorder=1))
     n_in = n_ghost = 0; cut = []
     for k, at in enumerate(mols + imgs):
@@ -194,7 +194,7 @@ def fig2():
 
     # --- a2: full CGenFF (CHARMM): atom pairs, LJ switched 10-12 A, PME real space (+ reciprocal sum over all images), intramolecular 1-2/1-3 excluded
     a = A[1]
-    frame(a, 'CGenFF (CHARMM)', MM, 'atom pairs, LJ switched 10-12 Å,\nPME electrostatics;\n1-2/1-3 pairs excluded (dashed)', MM)
+    frame(a, 'MM (CGenFF, CHARMM)', MM, 'atom pairs, LJ switched 10-12 Å,\nPME electrostatics;\n1-2/1-3 pairs excluded (dashed)', MM)
     a.add_patch(Circle(foc, LJ_ON, fill=False, ec=MM, lw=0.8, ls=':', zorder=1)); a.add_patch(Circle(foc, LJ_OFF, fill=False, ec=MM, lw=0.8, zorder=1))
     n_e = 0
     for k, at in enumerate(mols + imgs):
@@ -248,26 +248,10 @@ def fig2():
     glyph(a, mols[0], ec=ML, fc=ML); a.plot(*ci, 'o', ms=7, mfc='none', mec=ML, mew=0.7, zorder=5)
     ringlab(a, ci, ((R_ML, ML, '4.5', 205), (R_SW, '0.35', '6.0', 152)))
 
-    # ---------------- (b) image invariance strip plot
-    b = fig.add_subplot(bot[0])
-    I = load('pbc_b_image_invariance.csv')
-    rng2 = np.random.default_rng(0)
-    for k, (liq, name) in enumerate((('DCM', 'DCM'), ('acetone', 'acetone'))):
-        v = col(I, 'absdE_per_mol_kcal', sel=lambda r: r['liquid'] == liq)
-        y = k + rng2.uniform(-0.15, 0.15, len(v))
-        b.plot(v, y, 'o', ms=3.4, mfc=ML, mec='none', alpha=0.85)
-        im = int(np.argmax(v))
-        b.plot(v[im], y[im], 'o', ms=5.8, mfc='none', mec='k', mew=0.6)
-        b.text(0.97, k + 0.30, rf'max ${v[im] / 10 ** np.floor(np.log10(v[im])):.1f}\times10^{{{int(np.floor(np.log10(v[im])))}}}$', fontsize=7, ha='right', va='bottom', transform=matplotlib.transforms.blended_transform_factory(b.transAxes, b.transData))   # x in axes fraction: stays inside the panel
-        print(f'  image invariance {liq}: n={len(v)} max={v.max():.3e} min={v.min():.3e}')
-    b.set_xscale('log'); b.set_xlim(5e-8, 4e-5); b.set_ylim(-0.45, 1.7)
-    b.set_xticks([1e-7, 1e-5]); b.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter()); b.tick_params(axis='x', labelsize=6.8, pad=1.5)
-    b.set_yticks([0, 1]); b.set_yticklabels(['DCM', 'acetone'])
-    b.set_xlabel(r'$|\Delta E|/N$ (kcal mol$^{-1}$)')
-    lab(b, '(b)')
+    # (b) image-invariance strip plot removed (review round 2, 20 Nov): numbers stay in SI Table si:tab:pbc
 
-    # ---------------- (c) NVE: top = the 1 ns runs (n = 1 per liquid); bottom = 64-bit replicas of both engines (repeats_band)
-    sc = GridSpecFromSubplotSpec(2, 2, subplot_spec=bot[1], height_ratios=[1.0, 0.92], hspace=1.15, wspace=0.10)
+    # ---------------- (b) NVE: top = the 1 ns runs (n = 1 per liquid); bottom = 64-bit replicas of both engines (repeats_band)
+    sc = GridSpecFromSubplotSpec(2, 2, subplot_spec=bot[0], height_ratios=[1.0, 0.92], hspace=1.15, wspace=0.10)
     c = fig.add_subplot(sc[0, :])
     N = load('pbc_c_nve_drift.csv')
     rng3 = np.random.default_rng(1)
@@ -304,7 +288,7 @@ def fig2():
         yy_ = 0.66 - 0.21 * n_
         c.plot([0.06, 0.14], [yy_, yy_], ls=ls, color=ML, lw=1.0, transform=c.transAxes)
         c.text(0.16, yy_, rf'{name}: ${s_ * 1e4:+.1f}\pm{se * 1e4:.1f}$', transform=c.transAxes, fontsize=7, va='center', color=ML)
-    lab(c, '(c)')
+    lab(c, '(b)')
     # replicas
     ENG = (('CHARMM/MLpot', ROLE['charmm'], 'CHARMM'), ('JAX-MD', ROLE['jaxmd'], 'JAX-MD'))
     axr = []
@@ -334,8 +318,8 @@ def fig2():
         t_ = fig.text(xh, yh, s_, ha='left', va='bottom', fontsize=7, color=c_)
         xh += t_.get_window_extent(rr).width / fig.bbox.width + 0.008
 
-    # ---------------- (d) dimer scan
-    d = fig.add_subplot(bot[2])
+    # ---------------- (c) dimer scan
+    d = fig.add_subplot(bot[1])
     D = load('pbc_d_dimer_scan_ref_ml.csv'); H = load('pbc_d_dimer_scan_cgenff_hybrid.csv')
     d.axvspan(4.5, 6.0, color='0.90', lw=0, zorder=0)
     d.axhline(0, color='0.8', lw=0.5, zorder=0)
@@ -374,7 +358,7 @@ def fig2():
     # molecule identity by line style, labelled directly on the curves
     d.text(7.95, 0.15, 'DCM (solid)', fontsize=7, color='0.2', ha='right', va='bottom')
     d.text(7.95, -2.0, 'acetone (dashed)', fontsize=7, color='0.2', ha='right', va='top')
-    lab(d, '(d)')
+    lab(d, '(c)')
     finish(fig, 'fig01_pbc_validation', None)
 
 
