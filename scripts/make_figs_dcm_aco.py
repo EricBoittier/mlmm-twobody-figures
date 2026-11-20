@@ -1,4 +1,4 @@
-"""Fig. 1 (DCM) and Fig. 3 (acetone): quantitative redraw. Own script; data from data/figdata/dcm_aco/ -> out/fig05_dcm.pdf, out/fig06_acetone.pdf. mmml 'nature' style."""
+"""Fig. 1 (DCM) and Fig. 4 (acetone): quantitative redraw. Own script; data from data/figdata/dcm_aco/ -> out/fig05_dcm.pdf, out/fig06_acetone.pdf. mmml 'nature' style."""
 import sys, os
 from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
@@ -12,7 +12,8 @@ from matplotlib.gridspec import GridSpec
 from figstyle import apply_plot_style, find_overlapping_text, ROLE, apply_palette, repeats_band, equil_span, repeats_legend_handles
 apply_plot_style("nature")
 apply_palette()
-plt.rcParams.update({'font.size':6.5,'axes.labelsize':7,'xtick.labelsize':6,'ytick.labelsize':6,'legend.fontsize':6.5,'lines.linewidth':0.8,'axes.linewidth':0.6,'pdf.fonttype':42})
+# sizes chosen for the final print width (7 in canvas -> 6.5 in text width, x0.93): >= 6 pt after scaling
+plt.rcParams.update({'font.size':7,'axes.labelsize':7.5,'xtick.labelsize':6.6,'ytick.labelsize':6.6,'legend.fontsize':6.8,'lines.linewidth':0.8,'axes.linewidth':0.6,'pdf.fonttype':42})
 ML,MM,LAM,K=ROLE['mlmm'],ROLE['cgenff'],ROLE['lam'],ROLE['ref']
 JX,IP=ROLE['jaxmd'],ROLE.get('ipi','#7B2D5B')   # moss (JAX-MD engine) / aubergine (i-PI); i-PI classical dotted
 FD=DATA+'figdata/dcm_aco/'; OUT=OUTD
@@ -21,6 +22,17 @@ def col(R,k,sel=None): return np.array([float(r[k]) if r[k]!='' else np.nan for 
 def smooth(y,w=15): return np.convolve(y,np.ones(w)/w,mode='valid')
 def grid(ax): ax.grid(True,alpha=0.2,lw=0.4)
 def tag(ax,s): ax.text(-0.13,1.04,s,transform=ax.transAxes,fontsize=8,fontweight='bold',ha='right',va='bottom')
+
+FS_BLK=6.8   # text-block size (pt)
+def block(ax,x,y,lines,ha='left',va='top',coords='data',fs=FS_BLK,lh=1.25,box=False,clip_on=False):
+    """Multi-line text block, one artist per line so each line can carry the colour of the series it names (colour = identity).
+    lines: [(text, colour)]; (x,y) anchors the first line (va='top'), the block centre (va='center') or the last line (va='bottom')."""
+    n=len(lines); step=fs*lh
+    y0={'top':0.0,'center':(n-1)*step/2,'bottom':(n-1)*step}[va]
+    bb=dict(fc='white',ec='none',alpha=0.92,pad=0.2) if box else None
+    xyc=ax.transAxes if coords=='axes' else 'data'
+    return [ax.annotate(t,(x,y),xycoords=xyc,xytext=(0,y0-i*step),textcoords='offset points',ha=ha,va='center',fontsize=fs,color=c,
+                        bbox=bb,zorder=6,annotation_clip=False,clip_on=clip_on) for i,(t,c) in enumerate(lines)]
 
 def iat_se(y,nblk=10):
     """SE of the mean of a correlated series: larger of batch-means (10 blocks) and Sokal integrated-autocorrelation estimates."""
@@ -81,7 +93,7 @@ def density(ax,f,exp,exp_lab,disc,ylim):
             (f'CGenFF {mc:.4f} $\\pm$ {sc:.4f} ({d(mc):+.1f}%)', MM),
             (f'pyCHARMM {m:.4f} $\\pm$ {se:.4f} ({d(m):+.1f}%, n=3)', ML),
             (f'expt {exp:.4f}', K))):
-        ax.text(0.98, 0.02+i*0.072, txt, transform=ax.transAxes, ha='right', va='bottom', fontsize=6.2, color=ink,
+        ax.text(0.98, 0.02+i*0.08, txt, transform=ax.transAxes, ha='right', va='bottom', fontsize=FS_BLK, color=ink,
                 bbox=box, zorder=6)
     xe={}
     # FIG_SHOW_ENGINES=1 adds the JAX-MD N1 and classical i-PI density lines (default 0: validated lines only; JAX-MD N1 is not stationary). No PIGLET line: i-PI PIGLET (P=4,6,8) crashes by H dissociation from the ML monomer potential and is unusable with this model.
@@ -105,15 +117,14 @@ def b2(ax,f,exp_series,exp_lab,exp_val_series):
     ylo,yhi=min(ylo,np.nanmin(y)),max(yhi,np.nanmax(y))
     g=lambda s:float(col(R,'B2_cm3mol',lambda r:r['series']==s and float(r['T_K'])==300)[0])
     ex=g(exp_series); vals={s:g(s) for s,_,_,_ in st}
-    txt=f'$B_2$(300 K), cm$^3$ mol$^{{-1}}$\n'+'\n'.join(f'{lab} {vals[s]:.0f} ({100*(vals[s]-ex)/ex:+.0f}%)' for s,_,_,lab in st)+f'\nexpt {ex:.0f}'
+    blk=[(f'$B_2$(300 K), cm$^3$ mol$^{{-1}}$','0.1')]+[(f'{lab} {vals[s]:.0f} ({100*(vals[s]-ex)/ex:+.0f}%)',c) for s,c,_,lab in st]+[(f'expt {ex:.0f}',K)]
     ax.axvline(300,color='0.6',lw=0.4,ls=':')
     # upper left is empty (low T is the most negative); the old lower-right block sat on the curves
     # xlim/ylim also drop the corner ticks that collided (200 with −2000)
     span=yhi-ylo
     ax.set_xlim(250,500); ax.set_ylim(ylo-0.03*span, yhi+0.05*span)
     # high T is near zero, so the lower right is empty; the block stays under the curves
-    ax.text(0.98,0.02,txt,transform=ax.transAxes,ha='right',va='bottom',fontsize=6.2,linespacing=1.2,
-            bbox=dict(fc='white',ec='none',alpha=0.92,pad=0.8),zorder=6)
+    block(ax,0.98,0.03,blk,ha='right',va='bottom',coords='axes',box=True)   # each line in its series colour
     ax.set_xlabel('T (K)'); ax.set_ylabel(r'$B_2$ (cm$^3$ mol$^{-1}$)'); grid(ax)
     return vals,ex
 
@@ -141,13 +152,13 @@ def draw_ref(b,kind,fn,o,lo,hi,info,key):
 
 # Atom-pair pictograms (POV-Ray renders of the CGenFF-minimised dimer, pair ringed, other atoms ghosted): data/glyphs/<tag>_<pair>.png
 # DCM: active.  Acetone: prepared, inactive until the reference/RDF panel is final (set FIG_GLYPHS_ACO=1 to draw them).
-GLYPH_ON={'dcm':True,'aco':os.environ.get('FIG_GLYPHS_ACO')=='1'}
-GLYPH_W_PT=22.0     # drawn width of one pictogram (aspect kept): ~0.65 cm tall
+GLYPH_ON={'dcm':True,'aco':os.environ.get('FIG_GLYPHS_ACO','1')=='1'}   # acetone pictograms on by default since review round 1
+GLYPH_W_PT={'dcm':24.0,'aco':34.0}     # drawn width of one pictogram (pt, aspect kept); acetone has the free band above each plateau
 def draw_glyph(ax,tag,pair,x,y):
     from matplotlib.offsetbox import OffsetImage,AnnotationBbox
     fn=DATA+'glyphs/'+tag+'_'+''.join(c for c in pair if c.isalnum())+'.png'
     if not GLYPH_ON.get(tag) or not os.path.isfile(fn): return None
-    im=mpimg.imread(fn); oi=OffsetImage(im,zoom=GLYPH_W_PT/im.shape[1],interpolation='lanczos')
+    im=mpimg.imread(fn); oi=OffsetImage(im,zoom=GLYPH_W_PT[tag]/im.shape[1],interpolation='lanczos')
     ab=AnnotationBbox(oi,(x,y),xycoords='data',box_alignment=(0.5,0.5),frameon=False,pad=0.0,zorder=7); ax.add_artist(ab); return ab
 
 def first_peak(r,g,lo,hi):
@@ -168,22 +179,27 @@ def render_panel(ax,pat):
         # imshow y grows downward. Put the bar in the white margin under the box, label to its right.
         y0=float(ys[-1])+0.028*h
         if y0>h*0.955: y0=float(ys[0])-0.035*h
-        ax.set_ylim(max(h,y0+0.045*h),min(0,y0-0.045*h))   # margin so the bar+label (6.5 pt) sit fully inside the axes, off the box
+        # crop to the box + scale bar (review round 1: less white space around (d)); margin keeps the bar+label inside the axes
+        ax.set_ylim(max(float(ys[-1]),y0)+0.045*h,min(float(ys[0]),y0)-0.045*h); ax.set_xlim(float(xs[0])-0.02*w,float(xs[-1])+0.02*w)
         x0=float(xs[0])
         ax.plot([x0,x0+bar],[y0,y0],color='k',lw=1.6,solid_capstyle='butt',zorder=5)
-        ax.text(x0+bar+0.012*w,y0,'10 \u00c5',ha='left',va='center',fontsize=6.5,color='k',zorder=5)
+        ax.text(x0+bar+0.012*w,y0,'10 \u00c5',ha='left',va='center',fontsize=FS_BLK,color='k',zorder=5)
     except Exception as e: print('no scale bar:',e)
     return im.shape,fs[0]
 
+BOT_W=[1.12,0.95,0.93]   # width ratios of the bottom row: (c), (d) render, legend
 def finish(f,name):
     f.canvas.draw(); ov=find_overlapping_text(f); print(name,'overlaps:',ov)
     f.savefig(OUT+name+'.pdf'); plt.close(f); return ov
 
 def fig(kind):
     dcm=kind=='dcm'
-    f=plt.figure(figsize=(7,5.3),constrained_layout=True); g=GridSpec(2,2,figure=f)
+    # review round 1: no legend strip under the figure; bottom row = (c) | (d) render, moved left | two-column legend in the freed space
+    f=plt.figure(figsize=(7,4.75),constrained_layout=True); g=GridSpec(2,1,figure=f,height_ratios=[1,0.98])
+    top=g[0].subgridspec(1,2); bot=g[1].subgridspec(1,3,width_ratios=BOT_W)
     have=bool(glob.glob(DATA+'renders/*'+('dcm' if dcm else 'aco')+'*box*.png'))
-    a=f.add_subplot(g[0,0]); b=f.add_subplot(g[0,1]); c=f.add_subplot(g[1,0] if have else g[1,:]); d=f.add_subplot(g[1,1])
+    d_anchor='W'
+    a=f.add_subplot(top[0,0]); b=f.add_subplot(top[0,1]); c=f.add_subplot(bot[0,0] if have else bot[0,:2]); d=f.add_subplot(bot[0,1]); lg=f.add_subplot(bot[0,2])
     info={}
     if dcm:
         info['dens']=density(a,'dcm_a_density.csv',1.316,'experiment',50,(1.14,1.33))
@@ -203,8 +219,8 @@ def fig(kind):
             (rm,gm),(rc,gc)=info['pk'][k]
             # in the gap to the right of the plateau, not across the peak
             rp=info.get('ref_pk',{}).get(k); rl=f"\nRMC Ref. {rp[0]:.2f} Å, {rp[1]:.2f}" if rp else ''
-            b.text(12.2, o+1.0, f"{lab[k]}\nML/MM {rm:.2f} Å, {gm:.2f}\nCGenFF {rc:.2f} Å, {gc:.2f}"+rl,
-                   fontsize=6, ha='left', va='center', clip_on=False, linespacing=1.1, color='0.1')
+            block(b,12.2,o+1.0,[(lab[k],'0.1'),(f'ML/MM {rm:.2f} Å, {gm:.2f}',ML),(f'CGenFF {rc:.2f} Å, {gc:.2f}',MM)]
+                  +([(f'RMC Ref. {rp[0]:.2f} Å, {rp[1]:.2f}',K)] if rp else []),va='center',fs=FS_BLK)
         info['b2']=b2(c,'dcm_c_B2.csv','exp_NagahamaHirata1970_corr','experiment',None)
         rr=render_panel(d,'*dcm*box*.png')
     else:
@@ -219,19 +235,21 @@ def fig(kind):
             b.axhline(1+o,color='0.7',lw=0.4)
             pm=info['pk'][(k,'ML/MM')]; pc=info['pk'][(k,'CGenFF')]
             draw_ref(b,'aco',{'C(O)-C(O)':'aco_cc.csv','O-H(methyl)':'aco_oh.csv'}[k],o,lo,hi,info,k)
-        for k,o in (('C(O)-C(O)',0.0),('O-H(methyl)',2.4)): draw_glyph(b,'aco',k,10.6,o+1.78)
+        # pictogram + peak block inside the panel, in the empty band above each trace's long-range plateau (r >= 6 A)
+        for k,o in (('C(O)-C(O)',0.0),('O-H(methyl)',2.4)): draw_glyph(b,'aco',k,7.3,o+1.85)
         print('aco rdf peaks',info['pk'])
-        b.set_xlabel('r (Å)'); b.set_ylabel('g(r) + offset'); b.set_xlim(1.5,12); b.set_ylim(-0.1,5.2); grid(b)
+        b.set_xlabel('r (Å)'); b.set_ylabel('g(r) + offset'); b.set_xlim(1.5,12); b.set_ylim(-0.1,5.0+(0.3 if info.get('ref_pk') else 0.0)); grid(b)
         for k,nm,o,lo,hi in (('C(O)-C(O)','C(O)--C(O)',0.0,3.0,6.0),('O-H(methyl)','O--H(methyl)',2.4,1.8,3.6)):
             pm=info['pk'][(k,'ML/MM')]; pc=info['pk'][(k,'CGenFF')]
             rp=info.get('ref_pk',{}).get(k); rl=f"\nRef. {rp[0]:.2f} Å, {rp[1]:.2f}" if rp else ''
-            b.text(12.2, o+1.0, f"{nm}\nML/MM {pm[0]:.2f} Å, {pm[1]:.2f}\nCGenFF {pc[0]:.2f} Å, {pc[1]:.2f}"+rl,
-                   fontsize=6, ha='left', va='center', clip_on=False, linespacing=1.1, color='0.1')
+            # a 4th line (reference) appears when data/expt_rdf/aco_{cc,oh}.csv exist; the block then starts one line higher (ylim +0.3) to stay above the plateau
+            block(b,11.85,o+2.05+(0.3 if rp else 0.0),[(nm,'0.1'),(f'ML/MM {pm[0]:.2f} Å, {pm[1]:.2f}',ML),(f'CGenFF {pc[0]:.2f} Å, {pc[1]:.2f}',MM)]
+                  +([(f'Ref. {rp[0]:.2f} Å, {rp[1]:.2f}',K)] if rp else []),ha='right',va='top',fs=6.8)
         info['b2']=b2(c,'aco_c_B2.csv','exp_LemmonSpan2006_EOS','experiment',None)
         rr=render_panel(d,'*aco*box*.png')
     for ax,s in zip((a,b,c),'abc'): tag(ax,'('+s+')')
     if rr:
-        tag(d,'(d)'); sh=rr[0]; px=sh[1]
+        d.set_anchor(d_anchor); tag(d,'(d)'); sh=rr[0]; px=sh[1]   # render hugs (c)
         info['render']=rr[1]
     else:
         d.set_axis_off()
@@ -241,8 +259,22 @@ def fig(kind):
         y='ML/MM' if y=='ML/MM pyCHARMM' else y   # legend keeps the short engine name (text blocks say pyCHARMM)
         if y not in ll: hh.append(x); ll.append(y)
     rh,rl=repeats_legend_handles(ML)   # explains the bands of panel (a)
-    hh+=rh; ll+=['(a) ML/MM replicas (thin)','(a) mean over replicas (bold)']+rl[2:]
-    f.legend(hh,ll,loc='outside lower center',ncol=5,frameon=False)
+    hh+=rh; ll+=['(a) replicas','(a) replica mean',r'(a) $\pm$1 SD',r'(a) $\pm$SE of mean','(a) equilibration']
+    ll=[{'RMC (neutron+X-ray), Ref.':'RMC fit\n(neutron+X-ray)','Ref. (neutron diffraction + model), Ref.':'Ref. (diffr.\n+ model)'}.get(x,x) for x in ll]
+    # column 1 = series, column 2 = the (a) conventions (legend fills column-wise); pad column 1 with blank entries if shorter
+    from matplotlib.patches import Patch
+    ns=len(ll)-len(rh); nr=max(ns,len(rh))
+    blank=Patch(fc='none',ec='none',lw=0)
+    hh=hh[:ns]+[blank]*(nr-ns)+hh[ns:]+[blank]*(nr-len(rh)); ll=ll[:ns]+['']*(nr-ns)+ll[ns:]+['']*(nr-len(rh))
+    lg.set_axis_off()
+    leg=lg.legend(hh,ll,loc='center',ncol=2,frameon=False,handlelength=1.8,columnspacing=0.8,handletextpad=0.5,labelspacing=1.1,borderaxespad=0.0,fontsize=7.4)
+    for hd,tx in zip(leg.legend_handles,leg.get_texts()):   # label text in the colour of its series (identity by colour)
+        try: col_=hd.get_color() if hasattr(hd,'get_color') else hd.get_facecolor()
+        except Exception: col_=K
+        if hasattr(hd,'get_hatch') and hd.get_hatch(): col_='0.4'
+        if not isinstance(col_,str):
+            col_=tuple(col_[:3]) if len(col_) else K
+        tx.set_color(col_)
     return f,info
 if __name__=='__main__':
     for kind,name in (('dcm','fig05_dcm'),('aco','fig06_acetone')):
