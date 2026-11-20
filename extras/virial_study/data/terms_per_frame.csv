@@ -1,0 +1,641 @@
+liquid,frame,L_A,V_A3,group,term,label,dEds_at_kcal,dEds_mol_kcal,delta_dEds_mol_minus_at_kcal,dEds_wR_kcal,dEds_pair_at_kcal,dEds_pair_mol_kcal,P_at_atm,P_mol_atm,dP_mol_minus_at_atm,P_wR_atm,P_pair_at_atm,P_pair_mol_atm
+aco,4,37.4826,52661.1,production,ml_internal,ML monomer (internal / bonded),6876.83,0,-6876.83,0,6876.83,0,-2984.7,-0,2984.7,-0,-2984.7,-0
+aco,4,37.4826,52661.1,production,ml_twobody,"ML two-body (dimer, switched)",2194.85,2402.91,208.059,5013.02,-2818.17,-2610.11,-952.613,-1042.92,-90.3024,-2175.76,1223.15,1132.85
+aco,4,37.4826,52661.1,production,mm_coulomb,MM Coulomb (production weight),-1674.87,-256.423,1418.45,-2304.77,629.898,2048.35,726.933,111.293,-615.64,1000.32,-273.39,-889.03
+aco,4,37.4826,52661.1,production,mm_lj,MM LJ (production weight),-27.8699,-1196.91,-1169.04,-2339.05,2311.18,1142.15,12.0962,519.485,507.389,1015.2,-1003.11,-495.717
+aco,4,37.4826,52661.1,production,cgenff_bonded,CGenFF bonded (not in this Hamiltonian),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+aco,4,37.4826,52661.1,production,wall_mbd_restraints,wall / MBD / COM restraints (inactive),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+aco,4,37.4826,52661.1,variant_tail,coul_taper,"Coulomb, tapered 1 -> 0 over 6..cutoff (ML region exact)",1145.12,3365.44,2220.32,101.216,1043.91,3264.22,-497.009,-1460.68,-963.669,-43.9301,-453.079,-1416.75
+aco,4,37.4826,52661.1,variant_tail,coul_ewald,"Coulomb, cross-molecule Ewald",1006.88,3143.45,2136.57,0,1006.88,3143.45,-437.008,-1364.33,-927.321,-0,-437.008,-1364.33
+aco,4,37.4826,52661.1,variant_tail,tail_ewald_minus_taper,tail = Ewald - tapered,-138.244,-221.991,-83.7473,-101.216,-37.0279,-120.775,60.001,96.3492,36.3482,43.9301,16.0709,52.4192
+aco,4,37.4826,52661.1,variant_tail,tail_truncated_part,"of which (1-w_taper) x bare MIC Coulomb, all pairs",-139.667,-226.93,-87.2635,nan,nan,nan,60.6185,98.4929,37.8743,nan,nan,nan
+aco,4,37.4826,52661.1,variant_tail,tail_remainder,"of which periodic remainder (Ewald - bare MIC, all pairs)",1.4228,4.939,3.5162,nan,nan,nan,-0.617529,-2.14364,-1.52611,nan,nan,nan
+aco,4,37.4826,52661.1,production,handoff_taper_weight_total,handoff/taper weight term s'(R) R E_pair (ML 2-body + MM Coulomb + MM LJ),369.193,369.193,0,369.193,0,0,-160.238,-160.238,0,-160.238,0,0
+aco,4,37.4826,52661.1,production,potential_total,total potential (sum of production terms),7368.93,949.574,-6419.36,,,,-3198.28,-412.137,2786.15,,,
+aco,4,37.4826,52661.1,kinetic,kinetic_equipartition,"kinetic, equipartition at 300 K (NOT measured): atomic N_atoms kT/V, molecular N_mol kT/V",,,,,,,2941.96,294.196,-2647.76,,,
+aco,4,37.4826,52661.1,total,pressure_total,P = kinetic (equipartition) + potential virial,,,,,,,-256.324,-117.941,138.383,,,
+aco,8,37.0507,50861.5,production,ml_internal,ML monomer (internal / bonded),5218.45,0,-5218.45,0,5218.45,0,-2345.07,-0,2345.07,-0,-2345.07,-0
+aco,8,37.0507,50861.5,production,ml_twobody,"ML two-body (dimer, switched)",2414.74,2898.05,483.306,5119.79,-2705.05,-2221.74,-1085.14,-1302.33,-217.188,-2300.73,1215.59,998.405
+aco,8,37.0507,50861.5,production,mm_coulomb,MM Coulomb (production weight),-1628.21,-181.062,1447.15,-2276.35,648.141,2095.29,731.686,81.3657,-650.32,1022.95,-291.262,-941.582
+aco,8,37.0507,50861.5,production,mm_lj,MM LJ (production weight),-117.384,-1544.65,-1427.27,-2327.97,2210.58,783.313,52.7502,694.136,641.386,1046.14,-993.392,-352.005
+aco,8,37.0507,50861.5,production,cgenff_bonded,CGenFF bonded (not in this Hamiltonian),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+aco,8,37.0507,50861.5,production,wall_mbd_restraints,wall / MBD / COM restraints (inactive),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+aco,8,37.0507,50861.5,variant_tail,coul_taper,"Coulomb, tapered 1 -> 0 over 6..cutoff (ML region exact)",1219.6,3426.96,2207.36,168.842,1050.76,3258.12,-548.065,-1540.01,-991.942,-75.8742,-472.191,-1464.13
+aco,8,37.0507,50861.5,variant_tail,coul_ewald,"Coulomb, cross-molecule Ewald",1018.56,3153.74,2135.18,0,1018.56,3153.74,-457.722,-1417.23,-959.507,-0,-457.722,-1417.23
+aco,8,37.0507,50861.5,variant_tail,tail_ewald_minus_taper,tail = Ewald - tapered,-201.039,-273.216,-72.1772,-168.842,-32.197,-104.374,90.3429,122.778,32.435,75.8742,14.4687,46.9037
+aco,8,37.0507,50861.5,variant_tail,tail_truncated_part,"of which (1-w_taper) x bare MIC Coulomb, all pairs",-204.649,-284.216,-79.5677,nan,nan,nan,91.9651,127.721,35.7562,nan,nan,nan
+aco,8,37.0507,50861.5,variant_tail,tail_remainder,"of which periodic remainder (Ewald - bare MIC, all pairs)",3.60986,11.0004,7.39057,nan,nan,nan,-1.6222,-4.94338,-3.32117,nan,nan,nan
+aco,8,37.0507,50861.5,production,handoff_taper_weight_total,handoff/taper weight term s'(R) R E_pair (ML 2-body + MM Coulomb + MM LJ),515.469,515.469,0,515.469,0,0,-231.642,-231.642,0,-231.642,0,0
+aco,8,37.0507,50861.5,production,potential_total,total potential (sum of production terms),5887.6,1172.33,-4715.26,,,,-2645.77,-526.824,2118.95,,,
+aco,8,37.0507,50861.5,kinetic,kinetic_equipartition,"kinetic, equipartition at 300 K (NOT measured): atomic N_atoms kT/V, molecular N_mol kT/V",,,,,,,3046.06,304.606,-2741.45,,,
+aco,8,37.0507,50861.5,total,pressure_total,P = kinetic (equipartition) + potential virial,,,,,,,400.288,-222.218,-622.506,,,
+aco,12,36.6606,49272,production,ml_internal,ML monomer (internal / bonded),9163.78,0,-9163.78,0,9163.78,0,-4250.87,-0,4250.87,-0,-4250.87,-0
+aco,12,36.6606,49272,production,ml_twobody,"ML two-body (dimer, switched)",1936.7,1964.83,28.1328,5031.61,-3094.91,-3066.78,-898.389,-911.44,-13.0501,-2334.05,1435.66,1422.61
+aco,12,36.6606,49272,production,mm_coulomb,MM Coulomb (production weight),-1626.17,-175.176,1450.99,-2276.93,650.768,2101.76,754.341,81.2601,-673.08,1056.22,-301.876,-974.957
+aco,12,36.6606,49272,production,mm_lj,MM LJ (production weight),55.249,-1064.84,-1120.09,-2494.64,2549.89,1429.8,-25.6287,493.954,519.583,1157.2,-1182.83,-663.25
+aco,12,36.6606,49272,production,cgenff_bonded,CGenFF bonded (not in this Hamiltonian),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+aco,12,36.6606,49272,production,wall_mbd_restraints,wall / MBD / COM restraints (inactive),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+aco,12,36.6606,49272,variant_tail,coul_taper,"Coulomb, tapered 1 -> 0 over 6..cutoff (ML region exact)",1142.38,3381.73,2239.34,75.5652,1066.82,3306.16,-529.924,-1568.7,-1038.78,-35.0529,-494.871,-1533.65
+aco,12,36.6606,49272,variant_tail,coul_ewald,"Coulomb, cross-molecule Ewald",1013.96,3142.69,2128.73,0,1013.96,3142.69,-470.352,-1457.82,-987.468,-0,-470.352,-1457.82
+aco,12,36.6606,49272,variant_tail,tail_ewald_minus_taper,tail = Ewald - tapered,-128.422,-239.037,-110.614,-75.5652,-52.8573,-163.472,59.5722,110.884,51.3114,35.0529,24.5192,75.8307
+aco,12,36.6606,49272,variant_tail,tail_truncated_part,"of which (1-w_taper) x bare MIC Coulomb, all pairs",-129.265,-242.665,-113.4,nan,nan,nan,59.963,112.566,52.6035,nan,nan,nan
+aco,12,36.6606,49272,variant_tail,tail_remainder,"of which periodic remainder (Ewald - bare MIC, all pairs)",0.842415,3.62788,2.78546,nan,nan,nan,-0.390777,-1.68289,-1.29211,nan,nan,nan
+aco,12,36.6606,49272,production,handoff_taper_weight_total,handoff/taper weight term s'(R) R E_pair (ML 2-body + MM Coulomb + MM LJ),260.038,260.038,0,260.038,0,0,-120.626,-120.626,0,-120.626,0,0
+aco,12,36.6606,49272,production,potential_total,total potential (sum of production terms),9529.57,724.817,-8804.75,,,,-4420.54,-336.226,4084.32,,,
+aco,12,36.6606,49272,kinetic,kinetic_equipartition,"kinetic, equipartition at 300 K (NOT measured): atomic N_atoms kT/V, molecular N_mol kT/V",,,,,,,3144.32,314.432,-2829.89,,,
+aco,12,36.6606,49272,total,pressure_total,P = kinetic (equipartition) + potential virial,,,,,,,-1276.22,-21.7937,1254.43,,,
+aco,16,35.8421,46044.7,production,ml_internal,ML monomer (internal / bonded),5590.23,0,-5590.23,0,5590.23,0,-2774.93,-0,2774.93,-0,-2774.93,-0
+aco,16,35.8421,46044.7,production,ml_twobody,"ML two-body (dimer, switched)",1677.23,2121.7,444.47,5443.07,-3765.84,-3321.37,-832.56,-1053.19,-220.631,-2701.89,1869.33,1648.7
+aco,16,35.8421,46044.7,production,mm_coulomb,MM Coulomb (production weight),-1764.51,-271.944,1492.57,-2437.24,672.727,2165.29,875.886,134.99,-740.895,1209.82,-333.935,-1074.83
+aco,16,35.8421,46044.7,production,mm_lj,MM LJ (production weight),235.327,-952.4,-1187.73,-2371.12,2606.45,1418.72,-116.814,472.762,589.576,1177,-1293.81,-704.238
+aco,16,35.8421,46044.7,production,cgenff_bonded,CGenFF bonded (not in this Hamiltonian),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+aco,16,35.8421,46044.7,production,wall_mbd_restraints,wall / MBD / COM restraints (inactive),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+aco,16,35.8421,46044.7,variant_tail,coul_taper,"Coulomb, tapered 1 -> 0 over 6..cutoff (ML region exact)",1360.17,3735.76,2375.59,236.934,1123.24,3498.83,-675.175,-1854.4,-1179.22,-117.612,-557.564,-1736.78
+aco,16,35.8421,46044.7,variant_tail,coul_ewald,"Coulomb, cross-molecule Ewald",1085.69,3381.14,2295.45,0,1085.69,3381.14,-538.925,-1678.37,-1139.44,-0,-538.925,-1678.37
+aco,16,35.8421,46044.7,variant_tail,tail_ewald_minus_taper,tail = Ewald - tapered,-274.482,-354.62,-80.1387,-236.934,-37.5476,-117.686,136.25,176.03,39.7801,117.612,18.6383,58.4183
+aco,16,35.8421,46044.7,variant_tail,tail_truncated_part,"of which (1-w_taper) x bare MIC Coulomb, all pairs",-274.671,-355.308,-80.6375,nan,nan,nan,136.344,176.371,40.0276,nan,nan,nan
+aco,16,35.8421,46044.7,variant_tail,tail_remainder,"of which periodic remainder (Ewald - bare MIC, all pairs)",0.189034,0.687787,0.498753,nan,nan,nan,-0.0938345,-0.34141,-0.247576,nan,nan,nan
+aco,16,35.8421,46044.7,production,handoff_taper_weight_total,handoff/taper weight term s'(R) R E_pair (ML 2-body + MM Coulomb + MM LJ),634.716,634.716,0,634.716,0,0,-315.067,-315.067,0,-315.067,0,0
+aco,16,35.8421,46044.7,production,potential_total,total potential (sum of production terms),5738.28,897.357,-4840.92,,,,-2848.42,-445.439,2402.98,,,
+aco,16,35.8421,46044.7,kinetic,kinetic_equipartition,"kinetic, equipartition at 300 K (NOT measured): atomic N_atoms kT/V, molecular N_mol kT/V",,,,,,,3364.71,336.471,-3028.24,,,
+aco,16,35.8421,46044.7,total,pressure_total,P = kinetic (equipartition) + potential virial,,,,,,,516.283,-108.968,-625.251,,,
+aco,20,35.6934,45474,production,ml_internal,ML monomer (internal / bonded),5267.9,0,-5267.9,0,5267.9,0,-2647.75,-0,2647.75,-0,-2647.75,-0
+aco,20,35.6934,45474,production,ml_twobody,"ML two-body (dimer, switched)",2348.7,2564.72,216.016,5576.25,-3227.55,-3011.53,-1180.5,-1289.08,-108.574,-2802.73,1622.23,1513.66
+aco,20,35.6934,45474,production,mm_coulomb,MM Coulomb (production weight),-1733.78,-160.96,1572.82,-2431.14,697.357,2270.18,871.433,80.9016,-790.532,1221.94,-350.506,-1141.04
+aco,20,35.6934,45474,production,mm_lj,MM LJ (production weight),-186.936,-1596.35,-1409.41,-2648.5,2461.56,1052.15,93.9578,802.358,708.4,1331.19,-1237.23,-528.829
+aco,20,35.6934,45474,production,cgenff_bonded,CGenFF bonded (not in this Hamiltonian),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+aco,20,35.6934,45474,production,wall_mbd_restraints,wall / MBD / COM restraints (inactive),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+aco,20,35.6934,45474,variant_tail,coul_taper,"Coulomb, tapered 1 -> 0 over 6..cutoff (ML region exact)",1166.51,3489.78,2323.26,76.2988,1090.21,3413.48,-586.312,-1754.03,-1167.72,-38.3493,-547.963,-1715.68
+aco,20,35.6934,45474,variant_tail,coul_ewald,"Coulomb, cross-molecule Ewald",1041.01,3250.33,2209.32,0,1041.01,3250.33,-523.232,-1633.68,-1110.45,-0,-523.232,-1633.68
+aco,20,35.6934,45474,variant_tail,tail_ewald_minus_taper,tail = Ewald - tapered,-125.503,-239.447,-113.945,-76.2988,-49.2038,-163.148,63.0801,120.351,57.2709,38.3493,24.7308,82.0017
+aco,20,35.6934,45474,variant_tail,tail_truncated_part,"of which (1-w_taper) x bare MIC Coulomb, all pairs",-124.186,-235.217,-111.031,nan,nan,nan,62.4182,118.225,55.8063,nan,nan,nan
+aco,20,35.6934,45474,variant_tail,tail_remainder,"of which periodic remainder (Ewald - bare MIC, all pairs)",-1.31694,-4.23076,-2.91383,nan,nan,nan,0.66192,2.12647,1.46455,nan,nan,nan
+aco,20,35.6934,45474,production,handoff_taper_weight_total,handoff/taper weight term s'(R) R E_pair (ML 2-body + MM Coulomb + MM LJ),496.615,496.615,0,496.615,0,0,-249.609,-249.609,0,-249.609,0,0
+aco,20,35.6934,45474,production,potential_total,total potential (sum of production terms),5695.88,807.408,-4888.47,,,,-2862.87,-405.82,2457.05,,,
+aco,20,35.6934,45474,kinetic,kinetic_equipartition,"kinetic, equipartition at 300 K (NOT measured): atomic N_atoms kT/V, molecular N_mol kT/V",,,,,,,3406.94,340.694,-3066.24,,,
+aco,20,35.6934,45474,total,pressure_total,P = kinetic (equipartition) + potential virial,,,,,,,544.071,-65.1258,-609.197,,,
+aco,24,35.5464,44914.6,production,ml_internal,ML monomer (internal / bonded),9325.71,0,-9325.71,0,9325.71,0,-4745.66,-0,4745.66,-0,-4745.66,-0
+aco,24,35.5464,44914.6,production,ml_twobody,"ML two-body (dimer, switched)",1882.29,2013.7,131.414,5249.53,-3367.25,-3235.83,-957.857,-1024.73,-66.8738,-2671.38,1713.52,1646.65
+aco,24,35.5464,44914.6,production,mm_coulomb,MM Coulomb (production weight),-1575.46,-43.326,1532.13,-2253.67,678.21,2210.34,801.719,22.0477,-779.671,1146.85,-345.127,-1124.8
+aco,24,35.5464,44914.6,production,mm_lj,MM LJ (production weight),16.0604,-1405.72,-1421.78,-2355.87,2371.93,950.153,-8.17281,715.34,723.513,1198.85,-1207.03,-483.514
+aco,24,35.5464,44914.6,production,cgenff_bonded,CGenFF bonded (not in this Hamiltonian),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+aco,24,35.5464,44914.6,production,wall_mbd_restraints,wall / MBD / COM restraints (inactive),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+aco,24,35.5464,44914.6,variant_tail,coul_taper,"Coulomb, tapered 1 -> 0 over 6..cutoff (ML region exact)",1308.75,3650.21,2341.46,203.029,1105.72,3447.18,-665.995,-1857.52,-1191.52,-103.317,-562.678,-1754.2
+aco,24,35.5464,44914.6,variant_tail,coul_ewald,"Coulomb, cross-molecule Ewald",1065.02,3319.85,2254.84,0,1065.02,3319.85,-541.965,-1689.41,-1147.44,-0,-541.965,-1689.41
+aco,24,35.5464,44914.6,variant_tail,tail_ewald_minus_taper,tail = Ewald - tapered,-243.732,-330.359,-86.6269,-203.029,-40.7039,-127.331,124.031,168.113,44.0827,103.317,20.7134,64.7961
+aco,24,35.5464,44914.6,variant_tail,tail_truncated_part,"of which (1-w_taper) x bare MIC Coulomb, all pairs",-242.638,-327.195,-84.5565,nan,nan,nan,123.474,166.503,43.0291,nan,nan,nan
+aco,24,35.5464,44914.6,variant_tail,tail_remainder,"of which periodic remainder (Ewald - bare MIC, all pairs)",-1.09439,-3.16485,-2.07046,nan,nan,nan,0.556914,1.61053,1.05361,nan,nan,nan
+aco,24,35.5464,44914.6,production,handoff_taper_weight_total,handoff/taper weight term s'(R) R E_pair (ML 2-body + MM Coulomb + MM LJ),639.993,639.993,0,639.993,0,0,-325.68,-325.68,0,-325.68,0,0
+aco,24,35.5464,44914.6,production,potential_total,total potential (sum of production terms),9648.59,564.657,-9083.94,,,,-4909.97,-287.343,4622.63,,,
+aco,24,35.5464,44914.6,kinetic,kinetic_equipartition,"kinetic, equipartition at 300 K (NOT measured): atomic N_atoms kT/V, molecular N_mol kT/V",,,,,,,3449.37,344.937,-3104.43,,,
+aco,24,35.5464,44914.6,total,pressure_total,P = kinetic (equipartition) + potential virial,,,,,,,-1460.61,57.594,1518.2,,,
+aco,28,35.4385,44506.9,production,ml_internal,ML monomer (internal / bonded),4293.2,0,-4293.2,0,4293.2,0,-2204.74,-0,2204.74,-0,-2204.74,-0
+aco,28,35.4385,44506.9,production,ml_twobody,"ML two-body (dimer, switched)",2018.1,2074.44,56.3434,5392.66,-3374.56,-3318.21,-1036.38,-1065.31,-28.9347,-2769.35,1732.98,1704.04
+aco,28,35.4385,44506.9,production,mm_coulomb,MM Coulomb (production weight),-1680.42,-62.0844,1618.33,-2395.8,715.387,2333.72,862.964,31.8829,-831.081,1230.35,-367.381,-1198.46
+aco,28,35.4385,44506.9,production,mm_lj,MM LJ (production weight),75.6062,-1243.15,-1318.76,-2507.71,2583.32,1264.56,-38.8269,638.411,677.238,1287.81,-1326.64,-649.403
+aco,28,35.4385,44506.9,production,cgenff_bonded,CGenFF bonded (not in this Hamiltonian),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+aco,28,35.4385,44506.9,production,wall_mbd_restraints,wall / MBD / COM restraints (inactive),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+aco,28,35.4385,44506.9,variant_tail,coul_taper,"Coulomb, tapered 1 -> 0 over 6..cutoff (ML region exact)",1302,3719.04,2417.04,184.99,1117.01,3534.05,-668.633,-1909.88,-1241.25,-95.0002,-573.633,-1814.88
+aco,28,35.4385,44506.9,variant_tail,coul_ewald,"Coulomb, cross-molecule Ewald",1071.74,3388.34,2316.6,0,1071.74,3388.34,-550.385,-1740.06,-1189.67,-0,-550.385,-1740.06
+aco,28,35.4385,44506.9,variant_tail,tail_ewald_minus_taper,tail = Ewald - tapered,-230.26,-330.696,-100.435,-184.99,-45.2702,-145.705,118.248,169.826,51.5776,95.0002,23.2481,74.8257
+aco,28,35.4385,44506.9,variant_tail,tail_truncated_part,"of which (1-w_taper) x bare MIC Coulomb, all pairs",-232.964,-338.892,-105.927,nan,nan,nan,119.637,174.035,54.398,nan,nan,nan
+aco,28,35.4385,44506.9,variant_tail,tail_remainder,"of which periodic remainder (Ewald - bare MIC, all pairs)",2.7039,8.196,5.4921,nan,nan,nan,-1.38856,-4.20899,-2.82042,nan,nan,nan
+aco,28,35.4385,44506.9,production,handoff_taper_weight_total,handoff/taper weight term s'(R) R E_pair (ML 2-body + MM Coulomb + MM LJ),489.144,489.144,0,489.144,0,0,-251.196,-251.196,0,-251.196,0,0
+aco,28,35.4385,44506.9,production,potential_total,total potential (sum of production terms),4706.49,769.206,-3937.29,,,,-2416.98,-395.02,2021.96,,,
+aco,28,35.4385,44506.9,kinetic,kinetic_equipartition,"kinetic, equipartition at 300 K (NOT measured): atomic N_atoms kT/V, molecular N_mol kT/V",,,,,,,3480.97,348.097,-3132.87,,,
+aco,28,35.4385,44506.9,total,pressure_total,P = kinetic (equipartition) + potential virial,,,,,,,1063.99,-46.9229,-1110.91,,,
+aco,32,35.4527,44560.4,production,ml_internal,ML monomer (internal / bonded),5441.84,0,-5441.84,0,5441.84,0,-2791.25,-0,2791.25,-0,-2791.25,-0
+aco,32,35.4527,44560.4,production,ml_twobody,"ML two-body (dimer, switched)",1810.1,1976.43,166.329,5552.08,-3741.97,-3575.64,-928.446,-1013.76,-85.3142,-2847.79,1919.35,1834.03
+aco,32,35.4527,44560.4,production,mm_coulomb,MM Coulomb (production weight),-1926.5,-332.644,1593.86,-2625.71,699.21,2293.07,988.15,170.621,-817.529,1346.79,-358.642,-1176.17
+aco,32,35.4527,44560.4,production,mm_lj,MM LJ (production weight),-44.7284,-1572.61,-1527.88,-2419.93,2375.2,847.322,22.9423,806.629,783.687,1241.24,-1218.3,-434.612
+aco,32,35.4527,44560.4,production,cgenff_bonded,CGenFF bonded (not in this Hamiltonian),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+aco,32,35.4527,44560.4,production,wall_mbd_restraints,wall / MBD / COM restraints (inactive),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+aco,32,35.4527,44560.4,variant_tail,coul_taper,"Coulomb, tapered 1 -> 0 over 6..cutoff (ML region exact)",1255.96,3687.96,2432,114.525,1141.44,3573.43,-644.213,-1891.64,-1247.43,-58.7426,-585.47,-1832.9
+aco,32,35.4527,44560.4,variant_tail,coul_ewald,"Coulomb, cross-molecule Ewald",1078.14,3371.13,2292.99,0,1078.14,3371.13,-553.006,-1729.14,-1176.13,-0,-553.006,-1729.14
+aco,32,35.4527,44560.4,variant_tail,tail_ewald_minus_taper,tail = Ewald - tapered,-177.818,-316.823,-139.005,-114.525,-63.2935,-202.298,91.2074,162.506,71.2988,58.7426,32.4648,103.764
+aco,32,35.4527,44560.4,variant_tail,tail_truncated_part,"of which (1-w_taper) x bare MIC Coulomb, all pairs",-176.941,-314.193,-137.253,nan,nan,nan,90.7571,161.157,70.4002,nan,nan,nan
+aco,32,35.4527,44560.4,variant_tail,tail_remainder,"of which periodic remainder (Ewald - bare MIC, all pairs)",-0.877941,-2.62986,-1.75192,nan,nan,nan,0.450317,1.34892,0.8986,nan,nan,nan
+aco,32,35.4527,44560.4,production,handoff_taper_weight_total,handoff/taper weight term s'(R) R E_pair (ML 2-body + MM Coulomb + MM LJ),506.434,506.434,0,506.434,0,0,-259.762,-259.762,0,-259.762,0,0
+aco,32,35.4527,44560.4,production,potential_total,total potential (sum of production terms),5280.71,71.181,-5209.53,,,,-2708.61,-36.5105,2672.1,,,
+aco,32,35.4527,44560.4,kinetic,kinetic_equipartition,"kinetic, equipartition at 300 K (NOT measured): atomic N_atoms kT/V, molecular N_mol kT/V",,,,,,,3476.78,347.678,-3129.1,,,
+aco,32,35.4527,44560.4,total,pressure_total,P = kinetic (equipartition) + potential virial,,,,,,,768.175,311.168,-457.008,,,
+aco,36,35.4699,44625.2,production,ml_internal,ML monomer (internal / bonded),5164.95,0,-5164.95,0,5164.95,0,-2645.38,-0,2645.38,-0,-2645.38,-0
+aco,36,35.4699,44625.2,production,ml_twobody,"ML two-body (dimer, switched)",1669.92,1872.26,202.341,5235.95,-3566.03,-3363.69,-855.3,-958.935,-103.635,-2681.75,1826.45,1722.81
+aco,36,35.4699,44625.2,production,mm_coulomb,MM Coulomb (production weight),-1478.12,104.578,1582.7,-2180.26,702.144,2284.84,757.063,-53.5629,-810.626,1116.69,-359.624,-1170.25
+aco,36,35.4699,44625.2,production,mm_lj,MM LJ (production weight),-9.87807,-1431.92,-1422.04,-2398.72,2388.84,966.801,5.05935,733.399,728.34,1228.57,-1223.52,-495.176
+aco,36,35.4699,44625.2,production,cgenff_bonded,CGenFF bonded (not in this Hamiltonian),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+aco,36,35.4699,44625.2,production,wall_mbd_restraints,wall / MBD / COM restraints (inactive),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+aco,36,35.4699,44625.2,variant_tail,coul_taper,"Coulomb, tapered 1 -> 0 over 6..cutoff (ML region exact)",1255.36,3653.8,2398.44,145.603,1109.76,3508.2,-642.972,-1871.4,-1228.43,-74.5748,-568.397,-1796.83
+aco,36,35.4699,44625.2,variant_tail,coul_ewald,"Coulomb, cross-molecule Ewald",1060.83,3350.63,2289.8,0,1060.83,3350.63,-543.335,-1716.12,-1172.79,-0,-543.335,-1716.12
+aco,36,35.4699,44625.2,variant_tail,tail_ewald_minus_taper,tail = Ewald - tapered,-194.536,-303.175,-108.64,-145.603,-48.9329,-157.572,99.6373,155.28,55.643,74.5748,25.0625,80.7055
+aco,36,35.4699,44625.2,variant_tail,tail_truncated_part,"of which (1-w_taper) x bare MIC Coulomb, all pairs",-192.84,-298.532,-105.692,nan,nan,nan,98.769,152.902,54.1334,nan,nan,nan
+aco,36,35.4699,44625.2,variant_tail,tail_remainder,"of which periodic remainder (Ewald - bare MIC, all pairs)",-1.69534,-4.64281,-2.94748,nan,nan,nan,0.868319,2.37796,1.50964,nan,nan,nan
+aco,36,35.4699,44625.2,production,handoff_taper_weight_total,handoff/taper weight term s'(R) R E_pair (ML 2-body + MM Coulomb + MM LJ),656.968,656.968,0,656.968,0,0,-336.486,-336.486,0,-336.486,0,0
+aco,36,35.4699,44625.2,production,potential_total,total potential (sum of production terms),5346.87,544.923,-4801.95,,,,-2738.56,-279.099,2459.46,,,
+aco,36,35.4699,44625.2,kinetic,kinetic_equipartition,"kinetic, equipartition at 300 K (NOT measured): atomic N_atoms kT/V, molecular N_mol kT/V",,,,,,,3471.74,347.174,-3124.56,,,
+aco,36,35.4699,44625.2,total,pressure_total,P = kinetic (equipartition) + potential virial,,,,,,,733.175,68.0748,-665.1,,,
+aco,40,35.2915,43955.2,production,ml_internal,ML monomer (internal / bonded),5217.57,0,-5217.57,0,5217.57,0,-2713.07,-0,2713.07,-0,-2713.07,-0
+aco,40,35.2915,43955.2,production,ml_twobody,"ML two-body (dimer, switched)",1691.04,1802.4,111.361,5476.52,-3785.48,-3674.12,-879.319,-937.225,-57.9062,-2847.72,1968.4,1910.5
+aco,40,35.2915,43955.2,production,mm_coulomb,MM Coulomb (production weight),-1599.97,-140.813,1459.15,-2263.97,664.004,2123.16,831.963,73.221,-758.742,1177.24,-345.274,-1104.02
+aco,40,35.2915,43955.2,production,mm_lj,MM LJ (production weight),195.371,-1019.68,-1215.06,-2438.25,2633.62,1418.56,-101.591,530.224,631.814,1267.86,-1369.45,-737.634
+aco,40,35.2915,43955.2,production,cgenff_bonded,CGenFF bonded (not in this Hamiltonian),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+aco,40,35.2915,43955.2,production,wall_mbd_restraints,wall / MBD / COM restraints (inactive),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+aco,40,35.2915,43955.2,variant_tail,coul_taper,"Coulomb, tapered 1 -> 0 over 6..cutoff (ML region exact)",1317.14,3693.18,2376.04,208.391,1108.74,3484.79,-684.894,-1920.41,-1235.51,-108.361,-576.534,-1812.05
+aco,40,35.2915,43955.2,variant_tail,coul_ewald,"Coulomb, cross-molecule Ewald",1075.86,3381.35,2305.48,0,1075.86,3381.35,-559.435,-1758.26,-1198.82,-0,-559.435,-1758.26
+aco,40,35.2915,43955.2,variant_tail,tail_ewald_minus_taper,tail = Ewald - tapered,-241.273,-311.831,-70.5584,-208.391,-32.8818,-103.44,125.459,162.148,36.6895,108.361,17.0981,53.7876
+aco,40,35.2915,43955.2,variant_tail,tail_truncated_part,"of which (1-w_taper) x bare MIC Coulomb, all pairs",-239.518,-306.899,-67.3812,nan,nan,nan,124.546,159.584,35.0374,nan,nan,nan
+aco,40,35.2915,43955.2,variant_tail,tail_remainder,"of which periodic remainder (Ewald - bare MIC, all pairs)",-1.75461,-4.93179,-3.17718,nan,nan,nan,0.912374,2.56447,1.65209,nan,nan,nan
+aco,40,35.2915,43955.2,production,handoff_taper_weight_total,handoff/taper weight term s'(R) R E_pair (ML 2-body + MM Coulomb + MM LJ),774.301,774.301,0,774.301,0,0,-402.627,-402.627,0,-402.627,0,0
+aco,40,35.2915,43955.2,production,potential_total,total potential (sum of production terms),5504.02,641.901,-4862.11,,,,-2862.02,-333.781,2528.24,,,
+aco,40,35.2915,43955.2,kinetic,kinetic_equipartition,"kinetic, equipartition at 300 K (NOT measured): atomic N_atoms kT/V, molecular N_mol kT/V",,,,,,,3524.66,352.466,-3172.19,,,
+aco,40,35.2915,43955.2,total,pressure_total,P = kinetic (equipartition) + potential virial,,,,,,,662.64,18.6854,-643.955,,,
+aco,44,35.4072,44389.1,production,ml_internal,ML monomer (internal / bonded),6479.76,0,-6479.76,0,6479.76,0,-3336.46,-0,3336.46,-0,-3336.46,-0
+aco,44,35.4072,44389.1,production,ml_twobody,"ML two-body (dimer, switched)",2215.09,2248.64,33.5494,5592.76,-3377.67,-3344.12,-1140.56,-1157.83,-17.2747,-2879.74,1739.18,1721.9
+aco,44,35.4072,44389.1,production,mm_coulomb,MM Coulomb (production weight),-1602.85,25.6127,1628.46,-2313.83,710.987,2339.45,825.313,-13.1881,-838.501,1191.4,-366.09,-1204.59
+aco,44,35.4072,44389.1,production,mm_lj,MM LJ (production weight),-196.25,-1724.3,-1528.05,-2542.91,2346.66,818.61,101.05,887.851,786.801,1309.36,-1208.31,-421.506
+aco,44,35.4072,44389.1,production,cgenff_bonded,CGenFF bonded (not in this Hamiltonian),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+aco,44,35.4072,44389.1,production,wall_mbd_restraints,wall / MBD / COM restraints (inactive),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+aco,44,35.4072,44389.1,variant_tail,coul_taper,"Coulomb, tapered 1 -> 0 over 6..cutoff (ML region exact)",1352.16,3750.91,2398.75,240.224,1111.94,3510.69,-696.235,-1931.36,-1235.13,-123.693,-572.542,-1807.67
+aco,44,35.4072,44389.1,variant_tail,coul_ewald,"Coulomb, cross-molecule Ewald",1055.07,3325.19,2270.13,0,1055.07,3325.19,-543.258,-1712.16,-1168.9,-0,-543.258,-1712.16
+aco,44,35.4072,44389.1,variant_tail,tail_ewald_minus_taper,tail = Ewald - tapered,-297.098,-425.72,-128.622,-240.224,-56.8739,-185.496,152.977,219.205,66.2282,123.693,29.2846,95.5128
+aco,44,35.4072,44389.1,variant_tail,tail_truncated_part,"of which (1-w_taper) x bare MIC Coulomb, all pairs",-297.396,-426.086,-128.69,nan,nan,nan,153.13,219.394,66.2631,nan,nan,nan
+aco,44,35.4072,44389.1,variant_tail,tail_remainder,"of which periodic remainder (Ewald - bare MIC, all pairs)",0.297714,0.365548,0.0678338,nan,nan,nan,-0.153294,-0.188222,-0.0349279,nan,nan,nan
+aco,44,35.4072,44389.1,production,handoff_taper_weight_total,handoff/taper weight term s'(R) R E_pair (ML 2-body + MM Coulomb + MM LJ),736.013,736.013,0,736.013,0,0,-378.977,-378.977,0,-378.977,0,0
+aco,44,35.4072,44389.1,production,potential_total,total potential (sum of production terms),6895.76,549.948,-6345.81,,,,-3550.65,-283.17,3267.48,,,
+aco,44,35.4072,44389.1,kinetic,kinetic_equipartition,"kinetic, equipartition at 300 K (NOT measured): atomic N_atoms kT/V, molecular N_mol kT/V",,,,,,,3490.2,349.02,-3141.18,,,
+aco,44,35.4072,44389.1,total,pressure_total,P = kinetic (equipartition) + potential virial,,,,,,,-60.4507,65.8499,126.301,,,
+aco,48,35.5496,44926.5,production,ml_internal,ML monomer (internal / bonded),9453.54,0,-9453.54,0,9453.54,0,-4809.44,-0,4809.44,-0,-4809.44,-0
+aco,48,35.5496,44926.5,production,ml_twobody,"ML two-body (dimer, switched)",1629.63,1662.88,33.2432,5412.37,-3782.74,-3749.49,-829.068,-845.98,-16.9123,-2753.52,1924.45,1907.54
+aco,48,35.5496,44926.5,production,mm_coulomb,MM Coulomb (production weight),-1746.1,-314.047,1432.05,-2385.21,639.112,2071.17,888.32,159.77,-728.55,1213.47,-325.145,-1053.7
+aco,48,35.5496,44926.5,production,mm_lj,MM LJ (production weight),1.41252,-1399.01,-1400.42,-2371.17,2372.58,972.155,-0.718612,711.74,712.459,1206.32,-1207.04,-494.579
+aco,48,35.5496,44926.5,production,cgenff_bonded,CGenFF bonded (not in this Hamiltonian),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+aco,48,35.5496,44926.5,production,wall_mbd_restraints,wall / MBD / COM restraints (inactive),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+aco,48,35.5496,44926.5,variant_tail,coul_taper,"Coulomb, tapered 1 -> 0 over 6..cutoff (ML region exact)",1285.12,3678.31,2393.19,160.664,1124.45,3517.64,-653.797,-1871.32,-1217.52,-81.737,-572.06,-1789.58
+aco,48,35.5496,44926.5,variant_tail,coul_ewald,"Coulomb, cross-molecule Ewald",1078.07,3360.69,2282.62,0,1078.07,3360.69,-548.463,-1709.73,-1161.27,-0,-548.463,-1709.73
+aco,48,35.5496,44926.5,variant_tail,tail_ewald_minus_taper,tail = Ewald - tapered,-207.046,-317.618,-110.572,-160.664,-46.382,-156.954,105.334,161.586,56.2528,81.737,23.5966,79.8494
+aco,48,35.5496,44926.5,variant_tail,tail_truncated_part,"of which (1-w_taper) x bare MIC Coulomb, all pairs",-207.598,-319.116,-111.518,nan,nan,nan,105.615,162.349,56.7343,nan,nan,nan
+aco,48,35.5496,44926.5,variant_tail,tail_remainder,"of which periodic remainder (Ewald - bare MIC, all pairs)",0.552345,1.49871,0.946364,nan,nan,nan,-0.281003,-0.762461,-0.481458,nan,nan,nan
+aco,48,35.5496,44926.5,production,handoff_taper_weight_total,handoff/taper weight term s'(R) R E_pair (ML 2-body + MM Coulomb + MM LJ),655.99,655.99,0,655.99,0,0,-333.732,-333.732,0,-333.732,0,0
+aco,48,35.5496,44926.5,production,potential_total,total potential (sum of production terms),9338.49,-50.182,-9388.67,,,,-4750.91,25.5299,4776.44,,,
+aco,48,35.5496,44926.5,kinetic,kinetic_equipartition,"kinetic, equipartition at 300 K (NOT measured): atomic N_atoms kT/V, molecular N_mol kT/V",,,,,,,3448.45,344.845,-3103.61,,,
+aco,48,35.5496,44926.5,total,pressure_total,P = kinetic (equipartition) + potential virial,,,,,,,-1302.46,370.375,1672.83,,,
+aco,52,35.613,45167.4,production,ml_internal,ML monomer (internal / bonded),3774.72,0,-3774.72,0,3774.72,0,-1910.13,-0,1910.13,-0,-1910.13,-0
+aco,52,35.613,45167.4,production,ml_twobody,"ML two-body (dimer, switched)",1999.95,2202.32,202.37,5176.86,-3176.92,-2974.55,-1012.04,-1114.44,-102.406,-2619.66,1607.62,1505.22
+aco,52,35.613,45167.4,production,mm_coulomb,MM Coulomb (production weight),-1383.09,129.895,1512.99,-2052.99,669.9,2182.89,699.89,-65.731,-765.621,1038.88,-338.991,-1104.61
+aco,52,35.613,45167.4,production,mm_lj,MM LJ (production weight),43.3409,-1217.3,-1260.64,-2473.95,2517.29,1256.65,-21.9319,615.993,637.925,1251.9,-1273.83,-635.905
+aco,52,35.613,45167.4,production,cgenff_bonded,CGenFF bonded (not in this Hamiltonian),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+aco,52,35.613,45167.4,production,wall_mbd_restraints,wall / MBD / COM restraints (inactive),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+aco,52,35.613,45167.4,variant_tail,coul_taper,"Coulomb, tapered 1 -> 0 over 6..cutoff (ML region exact)",1273.19,3501.6,2228.41,231.588,1041.6,3270.01,-644.276,-1771.92,-1127.64,-117.191,-527.085,-1654.73
+aco,52,35.613,45167.4,variant_tail,coul_ewald,"Coulomb, cross-molecule Ewald",1014.08,3175.7,2161.62,0,1014.08,3175.7,-513.155,-1607.01,-1093.85,-0,-513.155,-1607.01
+aco,52,35.613,45167.4,variant_tail,tail_ewald_minus_taper,tail = Ewald - tapered,-259.116,-325.898,-66.7811,-231.588,-27.5284,-94.3095,131.121,164.915,33.7934,117.191,13.9302,47.7236
+aco,52,35.613,45167.4,variant_tail,tail_truncated_part,"of which (1-w_taper) x bare MIC Coulomb, all pairs",-258.673,-324.729,-66.0563,nan,nan,nan,130.897,164.324,33.4266,nan,nan,nan
+aco,52,35.613,45167.4,variant_tail,tail_remainder,"of which periodic remainder (Ewald - bare MIC, all pairs)",-0.443302,-1.1681,-0.724795,nan,nan,nan,0.224325,0.591095,0.36677,nan,nan,nan
+aco,52,35.613,45167.4,production,handoff_taper_weight_total,handoff/taper weight term s'(R) R E_pair (ML 2-body + MM Coulomb + MM LJ),649.921,649.921,0,649.921,0,0,-328.881,-328.881,0,-328.881,0,0
+aco,52,35.613,45167.4,production,potential_total,total potential (sum of production terms),4434.91,1114.91,-3320,,,,-2244.21,-564.181,1680.03,,,
+aco,52,35.613,45167.4,kinetic,kinetic_equipartition,"kinetic, equipartition at 300 K (NOT measured): atomic N_atoms kT/V, molecular N_mol kT/V",,,,,,,3430.06,343.006,-3087.06,,,
+aco,52,35.613,45167.4,total,pressure_total,P = kinetic (equipartition) + potential virial,,,,,,,1185.86,-221.174,-1407.03,,,
+aco,56,35.4071,44388.5,production,ml_internal,ML monomer (internal / bonded),8057.68,0,-8057.68,0,8057.68,0,-4148.98,-0,4148.98,-0,-4148.98,-0
+aco,56,35.4071,44388.5,production,ml_twobody,"ML two-body (dimer, switched)",2193.98,2427.3,233.318,5330.19,-3136.21,-2902.89,-1129.7,-1249.84,-120.138,-2744.57,1614.87,1494.73
+aco,56,35.4071,44388.5,production,mm_coulomb,MM Coulomb (production weight),-1490.98,46.4897,1537.47,-2169.06,678.079,2215.55,767.723,-23.938,-791.662,1116.87,-349.15,-1140.81
+aco,56,35.4071,44388.5,production,mm_lj,MM LJ (production weight),-21.3396,-1324.38,-1303.04,-2556.65,2535.31,1232.27,10.988,681.938,670.95,1316.45,-1305.46,-634.511
+aco,56,35.4071,44388.5,production,cgenff_bonded,CGenFF bonded (not in this Hamiltonian),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+aco,56,35.4071,44388.5,production,wall_mbd_restraints,wall / MBD / COM restraints (inactive),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+aco,56,35.4071,44388.5,variant_tail,coul_taper,"Coulomb, tapered 1 -> 0 over 6..cutoff (ML region exact)",1298.94,3612.41,2313.47,210.825,1088.11,3401.58,-668.835,-1860.07,-1191.23,-108.556,-560.279,-1751.51
+aco,56,35.4071,44388.5,variant_tail,coul_ewald,"Coulomb, cross-molecule Ewald",1058.57,3299.33,2240.76,0,1058.57,3299.33,-545.067,-1698.86,-1153.79,-0,-545.067,-1698.86
+aco,56,35.4071,44388.5,variant_tail,tail_ewald_minus_taper,tail = Ewald - tapered,-240.37,-313.077,-72.7074,-210.825,-29.5442,-102.252,123.769,161.207,37.4378,108.556,15.2126,52.6504
+aco,56,35.4071,44388.5,variant_tail,tail_truncated_part,"of which (1-w_taper) x bare MIC Coulomb, all pairs",-241.246,-315.908,-74.6622,nan,nan,nan,124.22,162.664,38.4444,nan,nan,nan
+aco,56,35.4071,44388.5,variant_tail,tail_remainder,"of which periodic remainder (Ewald - bare MIC, all pairs)",0.87638,2.83126,1.95488,nan,nan,nan,-0.451257,-1.45785,-1.00659,nan,nan,nan
+aco,56,35.4071,44388.5,production,handoff_taper_weight_total,handoff/taper weight term s'(R) R E_pair (ML 2-body + MM Coulomb + MM LJ),604.47,604.47,0,604.47,0,0,-311.248,-311.248,0,-311.248,0,0
+aco,56,35.4071,44388.5,production,potential_total,total potential (sum of production terms),8739.34,1149.41,-7589.93,,,,-4499.98,-591.842,3908.14,,,
+aco,56,35.4071,44388.5,kinetic,kinetic_equipartition,"kinetic, equipartition at 300 K (NOT measured): atomic N_atoms kT/V, molecular N_mol kT/V",,,,,,,3490.25,349.025,-3141.22,,,
+aco,56,35.4071,44388.5,total,pressure_total,P = kinetic (equipartition) + potential virial,,,,,,,-1009.73,-242.818,766.914,,,
+aco,60,35.3463,44160.4,production,ml_internal,ML monomer (internal / bonded),6962.77,0,-6962.77,0,6962.77,0,-3603.72,-0,3603.72,-0,-3603.72,-0
+aco,60,35.3463,44160.4,production,ml_twobody,"ML two-body (dimer, switched)",2308.96,2605.83,296.866,5578.65,-3269.69,-2972.83,-1195.05,-1348.7,-153.649,-2887.35,1692.3,1538.65
+aco,60,35.3463,44160.4,production,mm_coulomb,MM Coulomb (production weight),-1891.09,-321.411,1569.68,-2582.54,691.448,2261.13,978.774,166.353,-812.421,1336.65,-357.873,-1170.29
+aco,60,35.3463,44160.4,production,mm_lj,MM LJ (production weight),-47.0771,-1391.18,-1344.1,-2550.64,2503.56,1159.46,24.3657,720.032,695.666,1320.13,-1295.77,-600.101
+aco,60,35.3463,44160.4,production,cgenff_bonded,CGenFF bonded (not in this Hamiltonian),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+aco,60,35.3463,44160.4,production,wall_mbd_restraints,wall / MBD / COM restraints (inactive),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+aco,60,35.3463,44160.4,variant_tail,coul_taper,"Coulomb, tapered 1 -> 0 over 6..cutoff (ML region exact)",1184.8,3593.59,2408.79,60.7148,1124.08,3532.87,-613.215,-1859.94,-1246.72,-31.4242,-581.791,-1828.51
+aco,60,35.3463,44160.4,variant_tail,coul_ewald,"Coulomb, cross-molecule Ewald",1078.91,3392.33,2313.41,0,1078.91,3392.33,-558.414,-1755.77,-1197.35,-0,-558.414,-1755.77
+aco,60,35.3463,44160.4,variant_tail,tail_ewald_minus_taper,tail = Ewald - tapered,-105.881,-201.262,-95.3815,-60.7148,-45.1661,-140.548,54.8009,104.168,49.3667,31.4242,23.3767,72.7433
+aco,60,35.3463,44160.4,variant_tail,tail_truncated_part,"of which (1-w_taper) x bare MIC Coulomb, all pairs",-104.939,-198.27,-93.3306,nan,nan,nan,54.3135,102.619,48.3052,nan,nan,nan
+aco,60,35.3463,44160.4,variant_tail,tail_remainder,"of which periodic remainder (Ewald - bare MIC, all pairs)",-0.941646,-2.99257,-2.05093,nan,nan,nan,0.487368,1.54887,1.0615,nan,nan,nan
+aco,60,35.3463,44160.4,production,handoff_taper_weight_total,handoff/taper weight term s'(R) R E_pair (ML 2-body + MM Coulomb + MM LJ),445.477,445.477,0,445.477,0,0,-230.566,-230.566,0,-230.566,0,0
+aco,60,35.3463,44160.4,production,potential_total,total potential (sum of production terms),7333.56,893.239,-6440.32,,,,-3795.63,-462.314,3333.32,,,
+aco,60,35.3463,44160.4,kinetic,kinetic_equipartition,"kinetic, equipartition at 300 K (NOT measured): atomic N_atoms kT/V, molecular N_mol kT/V",,,,,,,3508.28,350.828,-3157.45,,,
+aco,60,35.3463,44160.4,total,pressure_total,P = kinetic (equipartition) + potential virial,,,,,,,-287.359,-111.487,175.872,,,
+aco,64,35.481,44666.9,production,ml_internal,ML monomer (internal / bonded),6747.13,0,-6747.13,0,6747.13,0,-3452.52,-0,3452.52,-0,-3452.52,-0
+aco,64,35.481,44666.9,production,ml_twobody,"ML two-body (dimer, switched)",2092.22,2149.5,57.2733,5332.94,-3240.71,-3183.44,-1070.59,-1099.9,-29.3068,-2728.87,1658.28,1628.97
+aco,64,35.481,44666.9,production,mm_coulomb,MM Coulomb (production weight),-1591.46,-70.8028,1520.66,-2274.13,682.665,2203.33,814.354,36.2299,-778.124,1163.67,-349.321,-1127.44
+aco,64,35.481,44666.9,production,mm_lj,MM LJ (production weight),264.579,-881.337,-1145.92,-2448.13,2712.71,1566.79,-135.386,450.981,586.367,1252.71,-1388.1,-801.729
+aco,64,35.481,44666.9,production,cgenff_bonded,CGenFF bonded (not in this Hamiltonian),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+aco,64,35.481,44666.9,production,wall_mbd_restraints,wall / MBD / COM restraints (inactive),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+aco,64,35.481,44666.9,variant_tail,coul_taper,"Coulomb, tapered 1 -> 0 over 6..cutoff (ML region exact)",1275.1,3550.05,2274.95,188.298,1086.8,3361.76,-652.471,-1816.57,-1164.1,-96.3525,-556.118,-1720.22
+aco,64,35.481,44666.9,variant_tail,coul_ewald,"Coulomb, cross-molecule Ewald",1050.47,3249.52,2199.05,0,1050.47,3249.52,-537.528,-1662.79,-1125.26,-0,-537.528,-1662.79
+aco,64,35.481,44666.9,variant_tail,tail_ewald_minus_taper,tail = Ewald - tapered,-224.629,-300.529,-75.9004,-188.298,-36.3305,-112.231,114.943,153.781,38.8383,96.3525,18.5904,57.4287
+aco,64,35.481,44666.9,variant_tail,tail_truncated_part,"of which (1-w_taper) x bare MIC Coulomb, all pairs",-226.975,-307.632,-80.657,nan,nan,nan,116.143,157.416,41.2723,nan,nan,nan
+aco,64,35.481,44666.9,variant_tail,tail_remainder,"of which periodic remainder (Ewald - bare MIC, all pairs)",2.34623,7.10284,4.7566,nan,nan,nan,-1.20057,-3.63453,-2.43396,nan,nan,nan
+aco,64,35.481,44666.9,production,handoff_taper_weight_total,handoff/taper weight term s'(R) R E_pair (ML 2-body + MM Coulomb + MM LJ),610.682,610.682,0,610.682,0,0,-312.487,-312.487,0,-312.487,0,0
+aco,64,35.481,44666.9,production,potential_total,total potential (sum of production terms),7512.47,1197.36,-6315.11,,,,-3844.14,-612.689,3231.45,,,
+aco,64,35.481,44666.9,kinetic,kinetic_equipartition,"kinetic, equipartition at 300 K (NOT measured): atomic N_atoms kT/V, molecular N_mol kT/V",,,,,,,3468.49,346.849,-3121.64,,,
+aco,64,35.481,44666.9,total,pressure_total,P = kinetic (equipartition) + potential virial,,,,,,,-375.649,-265.84,109.809,,,
+aco,68,35.4213,44442.1,production,ml_internal,ML monomer (internal / bonded),10626.2,0,-10626.2,0,10626.2,0,-5464.95,-0,5464.95,-0,-5464.95,-0
+aco,68,35.4213,44442.1,production,ml_twobody,"ML two-body (dimer, switched)",2333.13,2513.1,179.967,5536.21,-3203.08,-3023.11,-1199.91,-1292.46,-92.555,-2847.22,1647.31,1554.76
+aco,68,35.4213,44442.1,production,mm_coulomb,MM Coulomb (production weight),-1559.91,39.3439,1599.25,-2265.85,705.946,2305.2,802.245,-20.2342,-822.479,1165.31,-363.061,-1185.54
+aco,68,35.4213,44442.1,production,mm_lj,MM LJ (production weight),-142.034,-1707.32,-1565.29,-2528.3,2386.27,820.985,73.0468,878.058,805.011,1300.28,-1227.24,-422.225
+aco,68,35.4213,44442.1,production,cgenff_bonded,CGenFF bonded (not in this Hamiltonian),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+aco,68,35.4213,44442.1,production,wall_mbd_restraints,wall / MBD / COM restraints (inactive),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+aco,68,35.4213,44442.1,variant_tail,coul_taper,"Coulomb, tapered 1 -> 0 over 6..cutoff (ML region exact)",1317.31,3685.11,2367.8,200.831,1116.48,3484.28,-677.478,-1895.22,-1217.74,-103.285,-574.193,-1791.93
+aco,68,35.4213,44442.1,variant_tail,coul_ewald,"Coulomb, cross-molecule Ewald",1071.14,3336.81,2265.68,0,1071.14,3336.81,-550.875,-1716.09,-1165.22,-0,-550.875,-1716.09
+aco,68,35.4213,44442.1,variant_tail,tail_ewald_minus_taper,tail = Ewald - tapered,-246.171,-348.295,-102.124,-200.831,-45.3405,-147.465,126.604,179.125,52.5214,103.285,23.3182,75.8396
+aco,68,35.4213,44442.1,variant_tail,tail_truncated_part,"of which (1-w_taper) x bare MIC Coulomb, all pairs",-248.539,-355.583,-107.044,nan,nan,nan,127.821,182.873,55.0517,nan,nan,nan
+aco,68,35.4213,44442.1,variant_tail,tail_remainder,"of which periodic remainder (Ewald - bare MIC, all pairs)",2.3672,7.28726,4.92006,nan,nan,nan,-1.21743,-3.74777,-2.53034,nan,nan,nan
+aco,68,35.4213,44442.1,production,handoff_taper_weight_total,handoff/taper weight term s'(R) R E_pair (ML 2-body + MM Coulomb + MM LJ),742.052,742.052,0,742.052,0,0,-381.63,-381.63,0,-381.63,0,0
+aco,68,35.4213,44442.1,production,potential_total,total potential (sum of production terms),11257.4,845.123,-10412.3,,,,-5789.57,-434.639,5354.93,,,
+aco,68,35.4213,44442.1,kinetic,kinetic_equipartition,"kinetic, equipartition at 300 K (NOT measured): atomic N_atoms kT/V, molecular N_mol kT/V",,,,,,,3486.04,348.604,-3137.44,,,
+aco,68,35.4213,44442.1,total,pressure_total,P = kinetic (equipartition) + potential virial,,,,,,,-2303.53,-86.0344,2217.49,,,
+aco,72,35.3247,44079.5,production,ml_internal,ML monomer (internal / bonded),5262.54,0,-5262.54,0,5262.54,0,-2728.74,-0,2728.74,-0,-2728.74,-0
+aco,72,35.3247,44079.5,production,ml_twobody,"ML two-body (dimer, switched)",1701.78,1658.01,-43.766,5319.31,-3617.53,-3661.3,-882.406,-859.712,22.6936,-2758.17,1875.76,1898.46
+aco,72,35.3247,44079.5,production,mm_coulomb,MM Coulomb (production weight),-1558.59,57.615,1616.21,-2279.23,720.632,2336.84,808.163,-29.8746,-838.037,1181.83,-373.663,-1211.7
+aco,72,35.3247,44079.5,production,mm_lj,MM LJ (production weight),283.789,-919.681,-1203.47,-2382.82,2666.61,1463.14,-147.15,476.873,624.024,1235.54,-1382.69,-758.666
+aco,72,35.3247,44079.5,production,cgenff_bonded,CGenFF bonded (not in this Hamiltonian),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+aco,72,35.3247,44079.5,production,wall_mbd_restraints,wall / MBD / COM restraints (inactive),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+aco,72,35.3247,44079.5,variant_tail,coul_taper,"Coulomb, tapered 1 -> 0 over 6..cutoff (ML region exact)",1281.86,3633.06,2351.2,181.075,1100.79,3451.99,-664.671,-1883.82,-1219.15,-93.891,-570.78,-1789.93
+aco,72,35.3247,44079.5,variant_tail,coul_ewald,"Coulomb, cross-molecule Ewald",1055.29,3303.22,2247.93,0,1055.29,3303.22,-547.191,-1712.79,-1165.6,-0,-547.191,-1712.79
+aco,72,35.3247,44079.5,variant_tail,tail_ewald_minus_taper,tail = Ewald - tapered,-226.569,-329.842,-103.273,-181.075,-45.4941,-148.767,117.481,171.03,53.5491,93.891,23.5896,77.1388
+aco,72,35.3247,44079.5,variant_tail,tail_truncated_part,"of which (1-w_taper) x bare MIC Coulomb, all pairs",-226.508,-328.836,-102.328,nan,nan,nan,117.449,170.508,53.059,nan,nan,nan
+aco,72,35.3247,44079.5,variant_tail,tail_remainder,"of which periodic remainder (Ewald - bare MIC, all pairs)",-0.0610967,-1.00637,-0.945274,nan,nan,nan,0.0316799,0.521824,0.490144,nan,nan,nan
+aco,72,35.3247,44079.5,production,handoff_taper_weight_total,handoff/taper weight term s'(R) R E_pair (ML 2-body + MM Coulomb + MM LJ),657.263,657.263,0,657.263,0,0,-340.805,-340.805,0,-340.805,0,0
+aco,72,35.3247,44079.5,production,potential_total,total potential (sum of production terms),5689.51,795.944,-4893.57,,,,-2950.13,-412.713,2537.42,,,
+aco,72,35.3247,44079.5,kinetic,kinetic_equipartition,"kinetic, equipartition at 300 K (NOT measured): atomic N_atoms kT/V, molecular N_mol kT/V",,,,,,,3514.72,351.472,-3163.24,,,
+aco,72,35.3247,44079.5,total,pressure_total,P = kinetic (equipartition) + potential virial,,,,,,,564.585,-61.2418,-625.827,,,
+aco,76,35.5625,44975.5,production,ml_internal,ML monomer (internal / bonded),5842.09,0,-5842.09,0,5842.09,0,-2968.9,-0,2968.9,-0,-2968.9,-0
+aco,76,35.5625,44975.5,production,ml_twobody,"ML two-body (dimer, switched)",2534.23,2721.13,186.899,5696.62,-3162.39,-2975.49,-1287.87,-1382.85,-94.9804,-2894.97,1607.1,1512.12
+aco,76,35.5625,44975.5,production,mm_coulomb,MM Coulomb (production weight),-1919.65,-370.394,1549.26,-2603.1,683.448,2232.71,975.55,188.231,-787.319,1322.87,-347.322,-1134.64
+aco,76,35.5625,44975.5,production,mm_lj,MM LJ (production weight),-112.267,-1669.35,-1557.08,-2468.13,2355.86,798.781,57.053,848.348,791.295,1254.28,-1197.23,-405.933
+aco,76,35.5625,44975.5,production,cgenff_bonded,CGenFF bonded (not in this Hamiltonian),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+aco,76,35.5625,44975.5,production,wall_mbd_restraints,wall / MBD / COM restraints (inactive),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+aco,76,35.5625,44975.5,variant_tail,coul_taper,"Coulomb, tapered 1 -> 0 over 6..cutoff (ML region exact)",1212.61,3618.99,2406.38,104.556,1108.05,3514.43,-616.235,-1839.14,-1222.9,-53.1342,-563.101,-1786
+aco,76,35.5625,44975.5,variant_tail,coul_ewald,"Coulomb, cross-molecule Ewald",1064.26,3376.99,2312.73,0,1064.26,3376.99,-540.848,-1716.15,-1175.31,-0,-540.848,-1716.15
+aco,76,35.5625,44975.5,variant_tail,tail_ewald_minus_taper,tail = Ewald - tapered,-148.344,-242.001,-93.6571,-104.556,-43.7885,-137.446,75.3871,122.983,47.5957,53.1342,22.2529,69.8486
+aco,76,35.5625,44975.5,variant_tail,tail_truncated_part,"of which (1-w_taper) x bare MIC Coulomb, all pairs",-147.118,-237.9,-90.7819,nan,nan,nan,74.7641,120.899,46.1345,nan,nan,nan
+aco,76,35.5625,44975.5,variant_tail,tail_remainder,"of which periodic remainder (Ewald - bare MIC, all pairs)",-1.22582,-4.10106,-2.87524,nan,nan,nan,0.622952,2.08412,1.46117,nan,nan,nan
+aco,76,35.5625,44975.5,production,handoff_taper_weight_total,handoff/taper weight term s'(R) R E_pair (ML 2-body + MM Coulomb + MM LJ),625.384,625.384,0,625.384,0,0,-317.814,-317.814,0,-317.814,0,0
+aco,76,35.5625,44975.5,production,potential_total,total potential (sum of production terms),6344.4,681.384,-5663.02,,,,-3224.17,-346.273,2877.89,,,
+aco,76,35.5625,44975.5,kinetic,kinetic_equipartition,"kinetic, equipartition at 300 K (NOT measured): atomic N_atoms kT/V, molecular N_mol kT/V",,,,,,,3444.7,344.47,-3100.23,,,
+aco,76,35.5625,44975.5,total,pressure_total,P = kinetic (equipartition) + potential virial,,,,,,,220.531,-1.80361,-222.334,,,
+aco,80,35.5049,44757.3,production,ml_internal,ML monomer (internal / bonded),6752.21,0,-6752.21,0,6752.21,0,-3448.14,-0,3448.14,-0,-3448.14,-0
+aco,80,35.5049,44757.3,production,ml_twobody,"ML two-body (dimer, switched)",2063.63,2492.41,428.785,5304,-3240.37,-2811.58,-1053.83,-1272.8,-218.967,-2708.58,1654.75,1435.79
+aco,80,35.5049,44757.3,production,mm_coulomb,MM Coulomb (production weight),-1625.74,-131.557,1494.18,-2293.95,668.207,2162.39,830.214,67.182,-763.032,1171.45,-341.232,-1104.26
+aco,80,35.5049,44757.3,production,mm_lj,MM LJ (production weight),-59.395,-1331.1,-1271.7,-2602.43,2543.03,1271.33,30.3312,679.749,649.418,1328.98,-1298.65,-649.228
+aco,80,35.5049,44757.3,production,cgenff_bonded,CGenFF bonded (not in this Hamiltonian),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+aco,80,35.5049,44757.3,production,wall_mbd_restraints,wall / MBD / COM restraints (inactive),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+aco,80,35.5049,44757.3,variant_tail,coul_taper,"Coulomb, tapered 1 -> 0 over 6..cutoff (ML region exact)",1206.18,3490.96,2284.79,118.059,1088.12,3372.91,-615.956,-1782.72,-1166.77,-60.2892,-555.667,-1722.43
+aco,80,35.5049,44757.3,variant_tail,coul_ewald,"Coulomb, cross-molecule Ewald",1052.3,3257.69,2205.39,0,1052.3,3257.69,-537.375,-1663.6,-1126.22,-0,-537.375,-1663.6
+aco,80,35.5049,44757.3,variant_tail,tail_ewald_minus_taper,tail = Ewald - tapered,-153.879,-233.278,-79.3991,-118.059,-35.8194,-115.218,78.581,119.128,40.5466,60.2892,18.2918,58.8384
+aco,80,35.5049,44757.3,variant_tail,tail_truncated_part,"of which (1-w_taper) x bare MIC Coulomb, all pairs",-152.842,-229.754,-76.9117,nan,nan,nan,78.0515,117.328,39.2763,nan,nan,nan
+aco,80,35.5049,44757.3,variant_tail,tail_remainder,"of which periodic remainder (Ewald - bare MIC, all pairs)",-1.03676,-3.52413,-2.48737,nan,nan,nan,0.529441,1.79966,1.27022,nan,nan,nan
+aco,80,35.5049,44757.3,production,handoff_taper_weight_total,handoff/taper weight term s'(R) R E_pair (ML 2-body + MM Coulomb + MM LJ),407.62,407.62,0,407.62,0,0,-208.159,-208.159,0,-208.159,0,0
+aco,80,35.5049,44757.3,production,potential_total,total potential (sum of production terms),7130.7,1029.76,-6100.94,,,,-3641.42,-525.865,3115.56,,,
+aco,80,35.5049,44757.3,kinetic,kinetic_equipartition,"kinetic, equipartition at 300 K (NOT measured): atomic N_atoms kT/V, molecular N_mol kT/V",,,,,,,3461.49,346.149,-3115.34,,,
+aco,80,35.5049,44757.3,total,pressure_total,P = kinetic (equipartition) + potential virial,,,,,,,-179.932,-179.716,0.216006,,,
+dcm,20,37.0873,51012.5,production,ml_internal,ML monomer (internal / bonded),4699.1,0,-4699.1,0,4699.1,0,-2105.43,-0,2105.43,-0,-2105.43,-0
+dcm,20,37.0873,51012.5,production,ml_twobody,"ML two-body (dimer, switched)",4.79246,1208.41,1203.62,3599.93,-3595.14,-2391.52,-2.14726,-541.43,-539.282,-1612.95,1610.8,1071.52
+dcm,20,37.0873,51012.5,production,mm_coulomb,MM Coulomb (production weight),-287.48,-259.212,28.2679,-298.374,10.8936,39.1615,128.805,116.14,-12.6654,133.686,-4.88087,-17.5463
+dcm,20,37.0873,51012.5,production,mm_lj,MM LJ (production weight),462.927,-79.5782,-542.505,-3052.68,3515.61,2973.1,-207.414,35.655,243.069,1367.75,-1575.17,-1332.1
+dcm,20,37.0873,51012.5,production,cgenff_bonded,CGenFF bonded (not in this Hamiltonian),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+dcm,20,37.0873,51012.5,production,wall_mbd_restraints,wall / MBD / COM restraints (inactive),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+dcm,20,37.0873,51012.5,variant_tail,coul_taper,"Coulomb, tapered 1 -> 0 over 6..cutoff (ML region exact)",128.477,383.07,254.593,-1.17919,129.656,384.249,-57.5639,-171.634,-114.07,0.528337,-58.0923,-172.163
+dcm,20,37.0873,51012.5,variant_tail,coul_ewald,"Coulomb, cross-molecule Ewald",126.89,375.577,248.687,0,126.89,375.577,-56.8529,-168.277,-111.424,-0,-56.8529,-168.277
+dcm,20,37.0873,51012.5,variant_tail,tail_ewald_minus_taper,tail = Ewald - tapered,-1.58695,-7.4932,-5.90624,1.17919,-2.76615,-8.67239,0.711035,3.35732,2.64629,-0.528337,1.23937,3.88566
+dcm,20,37.0873,51012.5,variant_tail,tail_truncated_part,"of which (1-w_taper) x bare MIC Coulomb, all pairs",-1.39892,-6.91072,-5.5118,nan,nan,nan,0.626787,3.09635,2.46956,nan,nan,nan
+dcm,20,37.0873,51012.5,variant_tail,tail_remainder,"of which periodic remainder (Ewald - bare MIC, all pairs)",-0.188033,-0.582476,-0.394443,nan,nan,nan,0.084248,0.260978,0.17673,nan,nan,nan
+dcm,20,37.0873,51012.5,production,handoff_taper_weight_total,handoff/taper weight term s'(R) R E_pair (ML 2-body + MM Coulomb + MM LJ),248.882,248.882,0,248.882,0,0,-111.511,-111.511,0,-111.511,0,0
+dcm,20,37.0873,51012.5,production,potential_total,total potential (sum of production terms),4879.34,869.624,-4009.72,,,,-2186.19,-389.635,1796.55,,,
+dcm,20,37.0873,51012.5,kinetic,kinetic_equipartition,"kinetic, equipartition at 300 K (NOT measured): atomic N_atoms kT/V, molecular N_mol kT/V",,,,,,,1758.92,351.784,-1407.13,,,
+dcm,20,37.0873,51012.5,total,pressure_total,P = kinetic (equipartition) + potential virial,,,,,,,-427.27,-37.8511,389.419,,,
+dcm,31,36.7195,49509.8,production,ml_internal,ML monomer (internal / bonded),600.129,0,-600.129,0,600.129,0,-277.049,-0,277.049,-0,-277.049,-0
+dcm,31,36.7195,49509.8,production,ml_twobody,"ML two-body (dimer, switched)",-195.05,1124.43,1319.48,3393.61,-3588.66,-2269.18,90.0444,-519.092,-609.136,-1566.66,1656.7,1047.56
+dcm,31,36.7195,49509.8,production,mm_coulomb,MM Coulomb (production weight),-182.423,-150.268,32.1555,-194.864,12.4407,44.5962,84.2155,69.371,-14.8445,89.9587,-5.74321,-20.5878
+dcm,31,36.7195,49509.8,production,mm_lj,MM LJ (production weight),860.826,520.31,-340.516,-2995.1,3855.93,3515.41,-397.399,-240.2,157.199,1382.69,-1780.08,-1622.89
+dcm,31,36.7195,49509.8,production,cgenff_bonded,CGenFF bonded (not in this Hamiltonian),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+dcm,31,36.7195,49509.8,production,wall_mbd_restraints,wall / MBD / COM restraints (inactive),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+dcm,31,36.7195,49509.8,variant_tail,coul_taper,"Coulomb, tapered 1 -> 0 over 6..cutoff (ML region exact)",138.215,385.164,246.949,10.1822,128.033,374.982,-63.8069,-177.811,-114.004,-4.70059,-59.1063,-173.11
+dcm,31,36.7195,49509.8,variant_tail,coul_ewald,"Coulomb, cross-molecule Ewald",127.866,374.136,246.27,0,127.866,374.136,-59.0291,-172.719,-113.69,-0,-59.0291,-172.719
+dcm,31,36.7195,49509.8,variant_tail,tail_ewald_minus_taper,tail = Ewald - tapered,-10.3493,-11.0283,-0.678922,-10.1822,-0.167162,-0.846083,4.77776,5.09118,0.313423,4.70059,0.07717,0.390593
+dcm,31,36.7195,49509.8,variant_tail,tail_truncated_part,"of which (1-w_taper) x bare MIC Coulomb, all pairs",-10.8416,-12.4568,-1.61524,nan,nan,nan,5.00501,5.75068,0.745675,nan,nan,nan
+dcm,31,36.7195,49509.8,variant_tail,tail_remainder,"of which periodic remainder (Ewald - bare MIC, all pairs)",0.492251,1.42857,0.936321,nan,nan,nan,-0.227247,-0.659499,-0.432251,nan,nan,nan
+dcm,31,36.7195,49509.8,production,handoff_taper_weight_total,handoff/taper weight term s'(R) R E_pair (ML 2-body + MM Coulomb + MM LJ),203.645,203.645,0,203.645,0,0,-94.0123,-94.0123,0,-94.0123,0,0
+dcm,31,36.7195,49509.8,production,potential_total,total potential (sum of production terms),1083.48,1494.47,410.991,,,,-500.188,-689.921,-189.733,,,
+dcm,31,36.7195,49509.8,kinetic,kinetic_equipartition,"kinetic, equipartition at 300 K (NOT measured): atomic N_atoms kT/V, molecular N_mol kT/V",,,,,,,1812.3,362.461,-1449.84,,,
+dcm,31,36.7195,49509.8,total,pressure_total,P = kinetic (equipartition) + potential virial,,,,,,,1312.12,-327.461,-1639.58,,,
+dcm,43,36.4216,48314.6,production,ml_internal,ML monomer (internal / bonded),4292.27,0,-4292.27,0,4292.27,0,-2030.54,-0,2030.54,-0,-2030.54,-0
+dcm,43,36.4216,48314.6,production,ml_twobody,"ML two-body (dimer, switched)",61.1725,1349.33,1288.15,3754.17,-3692.99,-2404.84,-28.9388,-638.324,-609.386,-1775.98,1747.04,1137.65
+dcm,43,36.4216,48314.6,production,mm_coulomb,MM Coulomb (production weight),-241.593,-191.073,50.5196,-261.489,19.8968,70.4164,114.29,90.3906,-23.8992,123.702,-9.41256,-33.3118
+dcm,43,36.4216,48314.6,production,mm_lj,MM LJ (production weight),650.008,310.893,-339.114,-3233.19,3883.2,3544.08,-307.498,-147.074,160.424,1529.52,-1837.02,-1676.6
+dcm,43,36.4216,48314.6,production,cgenff_bonded,CGenFF bonded (not in this Hamiltonian),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+dcm,43,36.4216,48314.6,production,wall_mbd_restraints,wall / MBD / COM restraints (inactive),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+dcm,43,36.4216,48314.6,variant_tail,coul_taper,"Coulomb, tapered 1 -> 0 over 6..cutoff (ML region exact)",141.376,425.325,283.949,-0.750358,142.126,426.075,-66.8805,-201.208,-134.327,0.354971,-67.2354,-201.563
+dcm,43,36.4216,48314.6,variant_tail,coul_ewald,"Coulomb, cross-molecule Ewald",140.613,420.927,280.313,0,140.613,420.927,-66.5197,-199.127,-132.607,-0,-66.5197,-199.127
+dcm,43,36.4216,48314.6,variant_tail,tail_ewald_minus_taper,tail = Ewald - tapered,-0.762528,-4.39813,-3.6356,0.750358,-1.51289,-5.14849,0.360728,2.08062,1.71989,-0.354971,0.715699,2.43559
+dcm,43,36.4216,48314.6,variant_tail,tail_truncated_part,"of which (1-w_taper) x bare MIC Coulomb, all pairs",-1.00427,-5.13673,-4.13246,nan,nan,nan,0.475091,2.43003,1.95494,nan,nan,nan
+dcm,43,36.4216,48314.6,variant_tail,tail_remainder,"of which periodic remainder (Ewald - bare MIC, all pairs)",0.241746,0.738601,0.496854,nan,nan,nan,-0.114363,-0.349409,-0.235046,nan,nan,nan
+dcm,43,36.4216,48314.6,production,handoff_taper_weight_total,handoff/taper weight term s'(R) R E_pair (ML 2-body + MM Coulomb + MM LJ),259.486,259.486,0,259.486,0,0,-122.755,-122.755,0,-122.755,0,0
+dcm,43,36.4216,48314.6,production,potential_total,total potential (sum of production terms),4761.86,1469.15,-3292.71,,,,-2252.69,-695.008,1557.68,,,
+dcm,43,36.4216,48314.6,kinetic,kinetic_equipartition,"kinetic, equipartition at 300 K (NOT measured): atomic N_atoms kT/V, molecular N_mol kT/V",,,,,,,1857.14,371.427,-1485.71,,,
+dcm,43,36.4216,48314.6,total,pressure_total,P = kinetic (equipartition) + potential virial,,,,,,,-395.55,-323.58,71.9696,,,
+dcm,54,36.1928,47409.5,production,ml_internal,ML monomer (internal / bonded),4019.99,0,-4019.99,0,4019.99,0,-1938.04,-0,1938.04,-0,-1938.04,-0
+dcm,54,36.1928,47409.5,production,ml_twobody,"ML two-body (dimer, switched)",-382.539,807.395,1189.93,3641.96,-4024.5,-2834.57,184.422,-389.245,-573.667,-1755.79,1940.21,1366.55
+dcm,54,36.1928,47409.5,production,mm_coulomb,MM Coulomb (production weight),-254.061,-226.86,27.2015,-264.647,10.5862,37.7877,122.483,109.369,-13.1138,127.586,-5.10362,-18.2175
+dcm,54,36.1928,47409.5,production,mm_lj,MM LJ (production weight),719.215,232.97,-486.245,-3055.45,3774.66,3288.42,-346.734,-112.315,234.419,1473.03,-1819.76,-1585.34
+dcm,54,36.1928,47409.5,production,cgenff_bonded,CGenFF bonded (not in this Hamiltonian),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+dcm,54,36.1928,47409.5,production,wall_mbd_restraints,wall / MBD / COM restraints (inactive),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+dcm,54,36.1928,47409.5,variant_tail,coul_taper,"Coulomb, tapered 1 -> 0 over 6..cutoff (ML region exact)",140.88,407.685,266.805,5.35222,135.528,402.333,-67.9184,-196.545,-128.627,-2.5803,-65.3381,-193.965
+dcm,54,36.1928,47409.5,variant_tail,coul_ewald,"Coulomb, cross-molecule Ewald",135.79,402.938,267.147,0,135.79,402.938,-65.4644,-194.256,-128.792,-0,-65.4644,-194.256
+dcm,54,36.1928,47409.5,variant_tail,tail_ewald_minus_taper,tail = Ewald - tapered,-5.09025,-4.74793,0.342313,-5.35222,0.261976,0.604288,2.45401,2.28898,-0.165029,2.5803,-0.126298,-0.291327
+dcm,54,36.1928,47409.5,variant_tail,tail_truncated_part,"of which (1-w_taper) x bare MIC Coulomb, all pairs",-5.56309,-6.18966,-0.626567,nan,nan,nan,2.68197,2.98403,0.302068,nan,nan,nan
+dcm,54,36.1928,47409.5,variant_tail,tail_remainder,"of which periodic remainder (Ewald - bare MIC, all pairs)",0.472848,1.44173,0.96888,nan,nan,nan,-0.22796,-0.695057,-0.467097,nan,nan,nan
+dcm,54,36.1928,47409.5,production,handoff_taper_weight_total,handoff/taper weight term s'(R) R E_pair (ML 2-body + MM Coulomb + MM LJ),321.87,321.87,0,321.87,0,0,-155.174,-155.174,0,-155.174,0,0
+dcm,54,36.1928,47409.5,production,potential_total,total potential (sum of production terms),4102.61,813.506,-3289.1,,,,-1977.87,-392.191,1585.68,,,
+dcm,54,36.1928,47409.5,kinetic,kinetic_equipartition,"kinetic, equipartition at 300 K (NOT measured): atomic N_atoms kT/V, molecular N_mol kT/V",,,,,,,1892.59,378.518,-1514.07,,,
+dcm,54,36.1928,47409.5,total,pressure_total,P = kinetic (equipartition) + potential virial,,,,,,,-85.2767,-13.6729,71.6038,,,
+dcm,66,36.4057,48251.2,production,ml_internal,ML monomer (internal / bonded),3337.91,0,-3337.91,0,3337.91,0,-1581.14,-0,1581.14,-0,-1581.14,-0
+dcm,66,36.4057,48251.2,production,ml_twobody,"ML two-body (dimer, switched)",-115.927,1069.18,1185.1,3758.47,-3874.4,-2689.3,54.9134,-506.459,-561.372,-1780.35,1835.27,1273.89
+dcm,66,36.4057,48251.2,production,mm_coulomb,MM Coulomb (production weight),-233.168,-185.51,47.6576,-253.198,20.0307,67.6882,110.449,87.8743,-22.5749,119.938,-9.48833,-32.0633
+dcm,66,36.4057,48251.2,production,mm_lj,MM LJ (production weight),502.611,6.24054,-496.37,-3208.5,3711.12,3214.75,-238.082,-2.95608,235.126,1519.84,-1757.92,-1522.79
+dcm,66,36.4057,48251.2,production,cgenff_bonded,CGenFF bonded (not in this Hamiltonian),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+dcm,66,36.4057,48251.2,production,wall_mbd_restraints,wall / MBD / COM restraints (inactive),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+dcm,66,36.4057,48251.2,variant_tail,coul_taper,"Coulomb, tapered 1 -> 0 over 6..cutoff (ML region exact)",144.65,419.16,274.51,6.68044,137.969,412.479,-68.5191,-198.552,-130.033,-3.16446,-65.3546,-195.387
+dcm,66,36.4057,48251.2,variant_tail,coul_ewald,"Coulomb, cross-molecule Ewald",138.519,413.159,274.64,0,138.519,413.159,-65.6153,-195.71,-130.094,-0,-65.6153,-195.71
+dcm,66,36.4057,48251.2,variant_tail,tail_ewald_minus_taper,tail = Ewald - tapered,-6.13016,-6.00056,0.129605,-6.68044,0.550278,0.679883,2.9038,2.84241,-0.0613925,3.16446,-0.260661,-0.322054
+dcm,66,36.4057,48251.2,variant_tail,tail_truncated_part,"of which (1-w_taper) x bare MIC Coulomb, all pairs",-6.25239,-6.28168,-0.0292866,nan,nan,nan,2.9617,2.97557,0.0138728,nan,nan,nan
+dcm,66,36.4057,48251.2,variant_tail,tail_remainder,"of which periodic remainder (Ewald - bare MIC, all pairs)",0.122225,0.281116,0.158891,nan,nan,nan,-0.0578967,-0.133162,-0.0752653,nan,nan,nan
+dcm,66,36.4057,48251.2,production,handoff_taper_weight_total,handoff/taper weight term s'(R) R E_pair (ML 2-body + MM Coulomb + MM LJ),296.77,296.77,0,296.77,0,0,-140.577,-140.577,0,-140.577,0,0
+dcm,66,36.4057,48251.2,production,potential_total,total potential (sum of production terms),3491.43,889.908,-2601.52,,,,-1653.86,-421.541,1232.32,,,
+dcm,66,36.4057,48251.2,kinetic,kinetic_equipartition,"kinetic, equipartition at 300 K (NOT measured): atomic N_atoms kT/V, molecular N_mol kT/V",,,,,,,1859.58,371.915,-1487.66,,,
+dcm,66,36.4057,48251.2,total,pressure_total,P = kinetic (equipartition) + potential virial,,,,,,,205.72,-49.6255,-255.346,,,
+dcm,78,36.3247,47929.9,production,ml_internal,ML monomer (internal / bonded),4055.12,0,-4055.12,0,4055.12,0,-1933.75,-0,1933.75,-0,-1933.75,-0
+dcm,78,36.3247,47929.9,production,ml_twobody,"ML two-body (dimer, switched)",104.036,1479.58,1375.54,3711.06,-3607.02,-2231.48,-49.611,-705.561,-655.95,-1769.68,1720.07,1064.12
+dcm,78,36.3247,47929.9,production,mm_coulomb,MM Coulomb (production weight),-245.153,-195.094,50.0596,-264.841,19.6877,69.7473,116.905,93.0334,-23.8717,126.294,-9.38837,-33.2601
+dcm,78,36.3247,47929.9,production,mm_lj,MM LJ (production weight),559.741,66.1385,-493.603,-3204.49,3764.23,3270.63,-266.921,-31.5392,235.382,1528.11,-1795.03,-1559.65
+dcm,78,36.3247,47929.9,production,cgenff_bonded,CGenFF bonded (not in this Hamiltonian),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+dcm,78,36.3247,47929.9,production,wall_mbd_restraints,wall / MBD / COM restraints (inactive),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+dcm,78,36.3247,47929.9,variant_tail,coul_taper,"Coulomb, tapered 1 -> 0 over 6..cutoff (ML region exact)",133.55,417.957,284.407,-7.63887,141.189,425.596,-63.6855,-199.309,-135.624,3.64271,-67.3282,-202.952
+dcm,78,36.3247,47929.9,variant_tail,coul_ewald,"Coulomb, cross-molecule Ewald",141.008,424.633,283.625,0,141.008,424.633,-67.2419,-202.493,-135.251,-0,-67.2419,-202.493
+dcm,78,36.3247,47929.9,variant_tail,tail_ewald_minus_taper,tail = Ewald - tapered,7.45796,6.676,-0.781966,7.63887,-0.180908,-0.962875,-3.55645,-3.18355,0.372893,-3.64271,0.086269,0.459162
+dcm,78,36.3247,47929.9,variant_tail,tail_truncated_part,"of which (1-w_taper) x bare MIC Coulomb, all pairs",6.97696,5.25891,-1.71805,nan,nan,nan,-3.32707,-2.50779,0.819279,nan,nan,nan
+dcm,78,36.3247,47929.9,variant_tail,tail_remainder,"of which periodic remainder (Ewald - bare MIC, all pairs)",0.480999,1.41708,0.936085,nan,nan,nan,-0.229372,-0.675758,-0.446387,nan,nan,nan
+dcm,78,36.3247,47929.9,production,handoff_taper_weight_total,handoff/taper weight term s'(R) R E_pair (ML 2-body + MM Coulomb + MM LJ),241.731,241.731,0,241.731,0,0,-115.273,-115.273,0,-115.273,0,0
+dcm,78,36.3247,47929.9,production,potential_total,total potential (sum of production terms),4473.74,1350.62,-3123.12,,,,-2133.37,-644.066,1489.31,,,
+dcm,78,36.3247,47929.9,kinetic,kinetic_equipartition,"kinetic, equipartition at 300 K (NOT measured): atomic N_atoms kT/V, molecular N_mol kT/V",,,,,,,1872.04,374.408,-1497.63,,,
+dcm,78,36.3247,47929.9,total,pressure_total,P = kinetic (equipartition) + potential virial,,,,,,,-261.333,-269.658,-8.32525,,,
+dcm,89,36.4593,48464.6,production,ml_internal,ML monomer (internal / bonded),3203.26,0,-3203.26,0,3203.26,0,-1510.67,-0,1510.67,-0,-1510.67,-0
+dcm,89,36.4593,48464.6,production,ml_twobody,"ML two-body (dimer, switched)",-85.0798,1124.7,1209.78,3631.11,-3716.19,-2506.4,40.124,-530.415,-570.539,-1712.45,1752.57,1182.03
+dcm,89,36.4593,48464.6,production,mm_coulomb,MM Coulomb (production weight),-222.345,-173.781,48.5636,-241.04,18.6957,67.2594,104.859,81.9559,-22.9028,113.676,-8.81699,-31.7198
+dcm,89,36.4593,48464.6,production,mm_lj,MM LJ (production weight),641.462,199.747,-441.715,-3123.85,3765.31,3323.6,-302.516,-94.2014,208.315,1473.22,-1775.74,-1567.42
+dcm,89,36.4593,48464.6,production,cgenff_bonded,CGenFF bonded (not in this Hamiltonian),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+dcm,89,36.4593,48464.6,production,wall_mbd_restraints,wall / MBD / COM restraints (inactive),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+dcm,89,36.4593,48464.6,variant_tail,coul_taper,"Coulomb, tapered 1 -> 0 over 6..cutoff (ML region exact)",144.546,407.944,263.397,8.80516,135.741,399.139,-68.1687,-192.388,-124.219,-4.15255,-64.0162,-188.236
+dcm,89,36.4593,48464.6,variant_tail,coul_ewald,"Coulomb, cross-molecule Ewald",137.248,403.461,266.213,0,137.248,403.461,-64.7269,-190.274,-125.547,-0,-64.7269,-190.274
+dcm,89,36.4593,48464.6,variant_tail,tail_ewald_minus_taper,tail = Ewald - tapered,-7.29817,-4.48294,2.81523,-8.80516,1.50698,4.32221,3.44185,2.11418,-1.32767,4.15255,-0.7107,-2.03837
+dcm,89,36.4593,48464.6,variant_tail,tail_truncated_part,"of which (1-w_taper) x bare MIC Coulomb, all pairs",-7.20772,-4.16235,3.04537,nan,nan,nan,3.39919,1.96298,-1.43621,nan,nan,nan
+dcm,89,36.4593,48464.6,variant_tail,tail_remainder,"of which periodic remainder (Ewald - bare MIC, all pairs)",-0.0904526,-0.320596,-0.230144,nan,nan,nan,0.0426578,0.151195,0.108537,nan,nan,nan
+dcm,89,36.4593,48464.6,production,handoff_taper_weight_total,handoff/taper weight term s'(R) R E_pair (ML 2-body + MM Coulomb + MM LJ),266.217,266.217,0,266.217,0,0,-125.549,-125.549,0,-125.549,0,0
+dcm,89,36.4593,48464.6,production,potential_total,total potential (sum of production terms),3537.3,1150.67,-2386.63,,,,-1668.21,-542.66,1125.55,,,
+dcm,89,36.4593,48464.6,kinetic,kinetic_equipartition,"kinetic, equipartition at 300 K (NOT measured): atomic N_atoms kT/V, molecular N_mol kT/V",,,,,,,1851.39,370.277,-1481.11,,,
+dcm,89,36.4593,48464.6,total,pressure_total,P = kinetic (equipartition) + potential virial,,,,,,,183.181,-172.383,-355.564,,,
+dcm,101,36.5041,48643.4,production,ml_internal,ML monomer (internal / bonded),5666.48,0,-5666.48,0,5666.48,0,-2662.52,-0,2662.52,-0,-2662.52,-0
+dcm,101,36.5041,48643.4,production,ml_twobody,"ML two-body (dimer, switched)",-71.0292,1285.21,1356.24,3842.32,-3913.35,-2557.11,33.3745,-603.882,-637.256,-1805.39,1838.77,1201.51
+dcm,101,36.5041,48643.4,production,mm_coulomb,MM Coulomb (production weight),-254.686,-196.844,57.8419,-277.039,22.3527,80.1947,119.67,92.4913,-27.1782,130.172,-10.5029,-37.6812
+dcm,101,36.5041,48643.4,production,mm_lj,MM LJ (production weight),574.963,154.18,-420.783,-3258.64,3833.6,3412.82,-270.159,-72.4448,197.714,1531.14,-1801.3,-1603.58
+dcm,101,36.5041,48643.4,production,cgenff_bonded,CGenFF bonded (not in this Hamiltonian),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+dcm,101,36.5041,48643.4,production,wall_mbd_restraints,wall / MBD / COM restraints (inactive),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+dcm,101,36.5041,48643.4,variant_tail,coul_taper,"Coulomb, tapered 1 -> 0 over 6..cutoff (ML region exact)",153.324,450.377,297.052,7.33241,145.992,443.044,-72.0426,-211.619,-139.576,-3.44529,-68.5973,-208.174
+dcm,101,36.5041,48643.4,variant_tail,coul_ewald,"Coulomb, cross-molecule Ewald",144.778,439.238,294.459,0,144.778,439.238,-68.0272,-206.385,-138.358,-0,-68.0272,-206.385
+dcm,101,36.5041,48643.4,variant_tail,tail_ewald_minus_taper,tail = Ewald - tapered,-8.54591,-11.1389,-2.59297,-7.33241,-1.2135,-3.80647,4.01548,5.23384,1.21836,3.44529,0.570189,1.78855
+dcm,101,36.5041,48643.4,variant_tail,tail_truncated_part,"of which (1-w_taper) x bare MIC Coulomb, all pairs",-9.55043,-14.2161,-4.66567,nan,nan,nan,4.48747,6.67973,2.19226,nan,nan,nan
+dcm,101,36.5041,48643.4,variant_tail,tail_remainder,"of which periodic remainder (Ewald - bare MIC, all pairs)",1.00452,3.07722,2.0727,nan,nan,nan,-0.471993,-1.4459,-0.973903,nan,nan,nan
+dcm,101,36.5041,48643.4,production,handoff_taper_weight_total,handoff/taper weight term s'(R) R E_pair (ML 2-body + MM Coulomb + MM LJ),306.639,306.639,0,306.639,0,0,-144.081,-144.081,0,-144.081,0,0
+dcm,101,36.5041,48643.4,production,potential_total,total potential (sum of production terms),5915.73,1242.54,-4673.19,,,,-2779.63,-583.835,2195.79,,,
+dcm,101,36.5041,48643.4,kinetic,kinetic_equipartition,"kinetic, equipartition at 300 K (NOT measured): atomic N_atoms kT/V, molecular N_mol kT/V",,,,,,,1844.58,368.917,-1475.67,,,
+dcm,101,36.5041,48643.4,total,pressure_total,P = kinetic (equipartition) + potential virial,,,,,,,-935.047,-214.919,720.128,,,
+dcm,113,36.2225,47526.6,production,ml_internal,ML monomer (internal / bonded),5489.77,0,-5489.77,0,5489.77,0,-2640.1,-0,2640.1,-0,-2640.1,-0
+dcm,113,36.2225,47526.6,production,ml_twobody,"ML two-body (dimer, switched)",-426.239,733.11,1159.35,3645.08,-4071.32,-2911.97,204.984,-352.562,-557.546,-1752.97,1957.95,1400.4
+dcm,113,36.2225,47526.6,production,mm_coulomb,MM Coulomb (production weight),-251.737,-220.738,30.9994,-263.042,11.3048,42.3042,121.064,106.156,-14.908,126.5,-5.43664,-20.3446
+dcm,113,36.2225,47526.6,production,mm_lj,MM LJ (production weight),604.77,103.215,-501.555,-3117,3721.77,3220.22,-290.842,-49.6376,241.204,1499.01,-1789.85,-1548.64
+dcm,113,36.2225,47526.6,production,cgenff_bonded,CGenFF bonded (not in this Hamiltonian),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+dcm,113,36.2225,47526.6,production,wall_mbd_restraints,wall / MBD / COM restraints (inactive),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+dcm,113,36.2225,47526.6,variant_tail,coul_taper,"Coulomb, tapered 1 -> 0 over 6..cutoff (ML region exact)",133.187,389.046,255.859,4.03855,129.148,385.007,-64.0512,-187.097,-123.046,-1.94219,-62.109,-185.155
+dcm,113,36.2225,47526.6,variant_tail,coul_ewald,"Coulomb, cross-molecule Ewald",127.644,380.18,252.536,0,127.644,380.18,-61.3858,-182.834,-121.448,-0,-61.3858,-182.834
+dcm,113,36.2225,47526.6,variant_tail,tail_ewald_minus_taper,tail = Ewald - tapered,-5.5424,-8.86572,-3.32332,-4.03855,-1.50385,-4.82717,2.66541,4.26364,1.59823,1.94219,0.72322,2.32145
+dcm,113,36.2225,47526.6,variant_tail,tail_truncated_part,"of which (1-w_taper) x bare MIC Coulomb, all pairs",-6.05297,-10.4623,-4.40929,nan,nan,nan,2.91095,5.03143,2.12049,nan,nan,nan
+dcm,113,36.2225,47526.6,variant_tail,tail_remainder,"of which periodic remainder (Ewald - bare MIC, all pairs)",0.510568,1.59654,1.08597,nan,nan,nan,-0.245539,-0.767796,-0.522257,nan,nan,nan
+dcm,113,36.2225,47526.6,production,handoff_taper_weight_total,handoff/taper weight term s'(R) R E_pair (ML 2-body + MM Coulomb + MM LJ),265.038,265.038,0,265.038,0,0,-127.46,-127.46,0,-127.46,0,0
+dcm,113,36.2225,47526.6,production,potential_total,total potential (sum of production terms),5416.56,615.587,-4800.98,,,,-2604.9,-296.044,2308.85,,,
+dcm,113,36.2225,47526.6,kinetic,kinetic_equipartition,"kinetic, equipartition at 300 K (NOT measured): atomic N_atoms kT/V, molecular N_mol kT/V",,,,,,,1887.93,377.586,-1510.34,,,
+dcm,113,36.2225,47526.6,total,pressure_total,P = kinetic (equipartition) + potential virial,,,,,,,-716.966,81.5423,798.508,,,
+dcm,124,36.4388,48383,production,ml_internal,ML monomer (internal / bonded),3980.44,0,-3980.44,0,3980.44,0,-1880.36,-0,1880.36,-0,-1880.36,-0
+dcm,124,36.4388,48383,production,ml_twobody,"ML two-body (dimer, switched)",61.3045,1388.66,1327.36,3812.3,-3750.99,-2423.63,-28.9602,-656.005,-627.044,-1800.93,1771.97,1144.92
+dcm,124,36.4388,48383,production,mm_coulomb,MM Coulomb (production weight),-228.775,-183.877,44.8984,-247.192,18.4173,63.3157,108.073,86.8633,-21.21,116.774,-8.70034,-29.9103
+dcm,124,36.4388,48383,production,mm_lj,MM LJ (production weight),655.38,239.11,-416.269,-3219.89,3875.27,3459,-309.601,-112.956,196.646,1521.07,-1830.68,-1634.03
+dcm,124,36.4388,48383,production,cgenff_bonded,CGenFF bonded (not in this Hamiltonian),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+dcm,124,36.4388,48383,production,wall_mbd_restraints,wall / MBD / COM restraints (inactive),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+dcm,124,36.4388,48383,variant_tail,coul_taper,"Coulomb, tapered 1 -> 0 over 6..cutoff (ML region exact)",164.01,449.095,285.085,20.4292,143.581,428.666,-77.4784,-212.152,-134.674,-9.65077,-67.8276,-202.502
+dcm,124,36.4388,48383,variant_tail,coul_ewald,"Coulomb, cross-molecule Ewald",144.223,430.181,285.957,0,144.223,430.181,-68.1311,-203.217,-135.086,-0,-68.1311,-203.217
+dcm,124,36.4388,48383,variant_tail,tail_ewald_minus_taper,tail = Ewald - tapered,-19.7868,-18.9141,0.872673,-20.4292,0.642464,1.51514,9.34727,8.93502,-0.412251,9.65077,-0.3035,-0.715751
+dcm,124,36.4388,48383,variant_tail,tail_truncated_part,"of which (1-w_taper) x bare MIC Coulomb, all pairs",-20.32,-20.4848,-0.164754,nan,nan,nan,9.59918,9.67701,0.0778296,nan,nan,nan
+dcm,124,36.4388,48383,variant_tail,tail_remainder,"of which periodic remainder (Ewald - bare MIC, all pairs)",0.533252,1.57068,1.03743,nan,nan,nan,-0.251908,-0.741988,-0.49008,nan,nan,nan
+dcm,124,36.4388,48383,production,handoff_taper_weight_total,handoff/taper weight term s'(R) R E_pair (ML 2-body + MM Coulomb + MM LJ),345.214,345.214,0,345.214,0,0,-163.079,-163.079,0,-163.079,0,0
+dcm,124,36.4388,48383,production,potential_total,total potential (sum of production terms),4468.35,1443.9,-3024.45,,,,-2110.85,-682.097,1428.75,,,
+dcm,124,36.4388,48383,kinetic,kinetic_equipartition,"kinetic, equipartition at 300 K (NOT measured): atomic N_atoms kT/V, molecular N_mol kT/V",,,,,,,1854.51,370.902,-1483.61,,,
+dcm,124,36.4388,48383,total,pressure_total,P = kinetic (equipartition) + potential virial,,,,,,,-256.335,-311.195,-54.8596,,,
+dcm,136,36.3969,48216.3,production,ml_internal,ML monomer (internal / bonded),3928.4,0,-3928.4,0,3928.4,0,-1862.2,-0,1862.2,-0,-1862.2,-0
+dcm,136,36.3969,48216.3,production,ml_twobody,"ML two-body (dimer, switched)",84.0413,1302.03,1217.99,3748.11,-3664.07,-2446.08,-39.8384,-617.206,-577.368,-1776.73,1736.89,1159.53
+dcm,136,36.3969,48216.3,production,mm_coulomb,MM Coulomb (production weight),-262.545,-219,43.5443,-281.881,19.3366,62.8809,124.455,103.814,-20.6415,133.621,-9.1662,-29.8077
+dcm,136,36.3969,48216.3,production,mm_lj,MM LJ (production weight),560.565,118.216,-442.349,-3164.61,3725.18,3282.83,-265.727,-56.0386,209.688,1500.13,-1765.86,-1556.17
+dcm,136,36.3969,48216.3,production,cgenff_bonded,CGenFF bonded (not in this Hamiltonian),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+dcm,136,36.3969,48216.3,production,wall_mbd_restraints,wall / MBD / COM restraints (inactive),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+dcm,136,36.3969,48216.3,variant_tail,coul_taper,"Coulomb, tapered 1 -> 0 over 6..cutoff (ML region exact)",128.541,389.143,260.602,-6.35529,134.896,395.498,-60.9326,-184.467,-123.534,3.01262,-63.9453,-187.479
+dcm,136,36.3969,48216.3,variant_tail,coul_ewald,"Coulomb, cross-molecule Ewald",136.267,399.604,263.336,0,136.267,399.604,-64.5954,-189.426,-124.83,-0,-64.5954,-189.426
+dcm,136,36.3969,48216.3,variant_tail,tail_ewald_minus_taper,tail = Ewald - tapered,7.72676,10.4613,2.73452,6.35529,1.37147,4.10599,-3.66275,-4.959,-1.29625,-3.01262,-0.650125,-1.94638
+dcm,136,36.3969,48216.3,variant_tail,tail_truncated_part,"of which (1-w_taper) x bare MIC Coulomb, all pairs",6.62982,7.22814,0.598317,nan,nan,nan,-3.14276,-3.42638,-0.283623,nan,nan,nan
+dcm,136,36.3969,48216.3,variant_tail,tail_remainder,"of which periodic remainder (Ewald - bare MIC, all pairs)",1.09694,3.23313,2.1362,nan,nan,nan,-0.519984,-1.53262,-1.01263,nan,nan,nan
+dcm,136,36.3969,48216.3,production,handoff_taper_weight_total,handoff/taper weight term s'(R) R E_pair (ML 2-body + MM Coulomb + MM LJ),301.62,301.62,0,301.62,0,0,-142.978,-142.978,0,-142.978,0,0
+dcm,136,36.3969,48216.3,production,potential_total,total potential (sum of production terms),4310.46,1201.25,-3109.22,,,,-2043.31,-569.431,1473.87,,,
+dcm,136,36.3969,48216.3,kinetic,kinetic_equipartition,"kinetic, equipartition at 300 K (NOT measured): atomic N_atoms kT/V, molecular N_mol kT/V",,,,,,,1860.92,372.185,-1488.74,,,
+dcm,136,36.3969,48216.3,total,pressure_total,P = kinetic (equipartition) + potential virial,,,,,,,-182.381,-197.246,-14.8652,,,
+dcm,147,36.3678,48100.8,production,ml_internal,ML monomer (internal / bonded),3545.53,0,-3545.53,0,3545.53,0,-1684.73,-0,1684.73,-0,-1684.73,-0
+dcm,147,36.3678,48100.8,production,ml_twobody,"ML two-body (dimer, switched)",43.8042,1358.8,1315,3891.15,-3847.35,-2532.35,-20.8145,-645.664,-624.849,-1848.96,1828.15,1203.3
+dcm,147,36.3678,48100.8,production,mm_coulomb,MM Coulomb (production weight),-263.808,-218.83,44.9772,-281.941,18.1337,63.1109,125.354,103.982,-21.3719,133.971,-8.61661,-29.9885
+dcm,147,36.3678,48100.8,production,mm_lj,MM LJ (production weight),564.68,148.868,-415.813,-3240.04,3804.72,3388.91,-268.32,-70.7377,197.582,1539.58,-1807.9,-1610.31
+dcm,147,36.3678,48100.8,production,cgenff_bonded,CGenFF bonded (not in this Hamiltonian),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+dcm,147,36.3678,48100.8,production,wall_mbd_restraints,wall / MBD / COM restraints (inactive),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+dcm,147,36.3678,48100.8,variant_tail,coul_taper,"Coulomb, tapered 1 -> 0 over 6..cutoff (ML region exact)",141.054,415.778,274.724,4.4662,136.588,411.311,-67.0248,-197.566,-130.541,-2.12221,-64.9026,-195.444
+dcm,147,36.3678,48100.8,variant_tail,coul_ewald,"Coulomb, cross-molecule Ewald",137.45,413.303,275.853,0,137.45,413.303,-65.3124,-196.39,-131.078,-0,-65.3124,-196.39
+dcm,147,36.3678,48100.8,variant_tail,tail_ewald_minus_taper,tail = Ewald - tapered,-3.60371,-2.47463,1.12908,-4.4662,0.862494,1.99157,1.71238,1.17587,-0.536507,2.12221,-0.409833,-0.946339
+dcm,147,36.3678,48100.8,variant_tail,tail_truncated_part,"of which (1-w_taper) x bare MIC Coulomb, all pairs",-3.93938,-3.47742,0.461964,nan,nan,nan,1.87188,1.65237,-0.219512,nan,nan,nan
+dcm,147,36.3678,48100.8,variant_tail,tail_remainder,"of which periodic remainder (Ewald - bare MIC, all pairs)",0.335672,1.00279,0.667115,nan,nan,nan,-0.159502,-0.476496,-0.316994,nan,nan,nan
+dcm,147,36.3678,48100.8,production,handoff_taper_weight_total,handoff/taper weight term s'(R) R E_pair (ML 2-body + MM Coulomb + MM LJ),369.169,369.169,0,369.169,0,0,-175.418,-175.418,0,-175.418,0,0
+dcm,147,36.3678,48100.8,production,potential_total,total potential (sum of production terms),3890.2,1288.84,-2601.37,,,,-1848.51,-612.419,1236.09,,,
+dcm,147,36.3678,48100.8,kinetic,kinetic_equipartition,"kinetic, equipartition at 300 K (NOT measured): atomic N_atoms kT/V, molecular N_mol kT/V",,,,,,,1865.39,373.078,-1492.31,,,
+dcm,147,36.3678,48100.8,total,pressure_total,P = kinetic (equipartition) + potential virial,,,,,,,16.8772,-239.341,-256.218,,,
+dcm,159,36.496,48611.1,production,ml_internal,ML monomer (internal / bonded),5941.27,0,-5941.27,0,5941.27,0,-2793.49,-0,2793.49,-0,-2793.49,-0
+dcm,159,36.496,48611.1,production,ml_twobody,"ML two-body (dimer, switched)",-293.415,993.089,1286.5,3495.61,-3789.02,-2502.52,137.959,-466.934,-604.894,-1643.58,1781.54,1176.64
+dcm,159,36.496,48611.1,production,mm_coulomb,MM Coulomb (production weight),-253.954,-222.724,31.2302,-266.026,12.0715,43.3017,119.405,104.721,-14.6839,125.081,-5.67584,-20.3598
+dcm,159,36.496,48611.1,production,mm_lj,MM LJ (production weight),853.986,382.492,-471.493,-2941.38,3795.36,3323.87,-401.53,-179.842,221.689,1382.99,-1784.52,-1562.83
+dcm,159,36.496,48611.1,production,cgenff_bonded,CGenFF bonded (not in this Hamiltonian),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+dcm,159,36.496,48611.1,production,wall_mbd_restraints,wall / MBD / COM restraints (inactive),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+dcm,159,36.496,48611.1,variant_tail,coul_taper,"Coulomb, tapered 1 -> 0 over 6..cutoff (ML region exact)",149.146,426.237,277.091,8.49096,140.655,417.746,-70.126,-200.41,-130.284,-3.99231,-66.1337,-196.417
+dcm,159,36.496,48611.1,variant_tail,coul_ewald,"Coulomb, cross-molecule Ewald",138.737,411.786,273.049,0,138.737,411.786,-65.2318,-193.615,-128.383,-0,-65.2318,-193.615
+dcm,159,36.496,48611.1,variant_tail,tail_ewald_minus_taper,tail = Ewald - tapered,-10.4091,-14.4509,-4.04186,-8.49096,-1.91811,-5.95998,4.89418,6.7946,1.90042,3.99231,0.901865,2.80228
+dcm,159,36.496,48611.1,variant_tail,tail_truncated_part,"of which (1-w_taper) x bare MIC Coulomb, all pairs",-10.3587,-14.3372,-3.97843,nan,nan,nan,4.8705,6.7411,1.87059,nan,nan,nan
+dcm,159,36.496,48611.1,variant_tail,tail_remainder,"of which periodic remainder (Ewald - bare MIC, all pairs)",-0.0503487,-0.113785,-0.0634365,nan,nan,nan,0.0236732,0.0535,0.0298268,nan,nan,nan
+dcm,159,36.496,48611.1,production,handoff_taper_weight_total,handoff/taper weight term s'(R) R E_pair (ML 2-body + MM Coulomb + MM LJ),288.204,288.204,0,288.204,0,0,-135.509,-135.509,0,-135.509,0,0
+dcm,159,36.496,48611.1,production,potential_total,total potential (sum of production terms),6247.88,1152.86,-5095.02,,,,-2937.65,-542.055,2395.6,,,
+dcm,159,36.496,48611.1,kinetic,kinetic_equipartition,"kinetic, equipartition at 300 K (NOT measured): atomic N_atoms kT/V, molecular N_mol kT/V",,,,,,,1845.81,369.162,-1476.65,,,
+dcm,159,36.496,48611.1,total,pressure_total,P = kinetic (equipartition) + potential virial,,,,,,,-1091.84,-172.893,918.95,,,
+dcm,171,36.3335,47964.6,production,ml_internal,ML monomer (internal / bonded),4586.37,0,-4586.37,0,4586.37,0,-2185.5,-0,2185.5,-0,-2185.5,-0
+dcm,171,36.3335,47964.6,production,ml_twobody,"ML two-body (dimer, switched)",-534.235,597.477,1131.71,3537.43,-4071.66,-2939.95,254.574,-284.71,-539.285,-1685.66,1940.23,1400.95
+dcm,171,36.3335,47964.6,production,mm_coulomb,MM Coulomb (production weight),-240.604,-198.926,41.6784,-256.31,15.7062,57.3846,114.653,94.7924,-19.8606,122.137,-7.48436,-27.345
+dcm,171,36.3335,47964.6,production,mm_lj,MM LJ (production weight),576.015,-7.37573,-583.391,-3071.09,3647.1,3063.71,-274.483,3.51469,277.998,1463.44,-1737.92,-1459.92
+dcm,171,36.3335,47964.6,production,cgenff_bonded,CGenFF bonded (not in this Hamiltonian),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+dcm,171,36.3335,47964.6,production,wall_mbd_restraints,wall / MBD / COM restraints (inactive),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+dcm,171,36.3335,47964.6,variant_tail,coul_taper,"Coulomb, tapered 1 -> 0 over 6..cutoff (ML region exact)",124.595,380.209,255.613,-3.70307,128.298,383.912,-59.3722,-181.177,-121.805,1.76459,-61.1368,-182.942
+dcm,171,36.3335,47964.6,variant_tail,coul_ewald,"Coulomb, cross-molecule Ewald",126.264,377.856,251.591,0,126.264,377.856,-60.1675,-180.056,-119.889,-0,-60.1675,-180.056
+dcm,171,36.3335,47964.6,variant_tail,tail_ewald_minus_taper,tail = Ewald - tapered,1.66912,-2.35298,-4.0221,3.70307,-2.03395,-6.05605,-0.79537,1.12125,1.91662,-1.76459,0.969219,2.88583
+dcm,171,36.3335,47964.6,variant_tail,tail_truncated_part,"of which (1-w_taper) x bare MIC Coulomb, all pairs",1.54995,-2.66392,-4.21387,nan,nan,nan,-0.738583,1.26941,2.008,nan,nan,nan
+dcm,171,36.3335,47964.6,variant_tail,tail_remainder,"of which periodic remainder (Ewald - bare MIC, all pairs)",0.119172,0.310938,0.191767,nan,nan,nan,-0.0567878,-0.148169,-0.0913808,nan,nan,nan
+dcm,171,36.3335,47964.6,production,handoff_taper_weight_total,handoff/taper weight term s'(R) R E_pair (ML 2-body + MM Coulomb + MM LJ),210.029,210.029,0,210.029,0,0,-100.083,-100.083,0,-100.083,0,0
+dcm,171,36.3335,47964.6,production,potential_total,total potential (sum of production terms),4387.55,391.175,-3996.37,,,,-2090.76,-186.403,1904.36,,,
+dcm,171,36.3335,47964.6,kinetic,kinetic_equipartition,"kinetic, equipartition at 300 K (NOT measured): atomic N_atoms kT/V, molecular N_mol kT/V",,,,,,,1870.69,374.138,-1496.55,,,
+dcm,171,36.3335,47964.6,total,pressure_total,P = kinetic (equipartition) + potential virial,,,,,,,-220.07,187.735,407.804,,,
+dcm,182,36.5403,48788.4,production,ml_internal,ML monomer (internal / bonded),3810.42,0,-3810.42,0,3810.42,0,-1785.09,-0,1785.09,-0,-1785.09,-0
+dcm,182,36.5403,48788.4,production,ml_twobody,"ML two-body (dimer, switched)",-415.844,879.823,1295.67,3372.32,-3788.17,-2492.5,194.813,-412.175,-606.987,-1579.85,1774.66,1167.67
+dcm,182,36.5403,48788.4,production,mm_coulomb,MM Coulomb (production weight),-201.061,-148.491,52.5699,-222.835,21.7744,74.3442,94.192,69.5643,-24.6277,104.393,-10.2007,-34.8284
+dcm,182,36.5403,48788.4,production,mm_lj,MM LJ (production weight),1151.75,855.965,-295.786,-2822.79,3974.54,3678.76,-539.566,-400.998,138.568,1322.41,-1861.97,-1723.4
+dcm,182,36.5403,48788.4,production,cgenff_bonded,CGenFF bonded (not in this Hamiltonian),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+dcm,182,36.5403,48788.4,production,wall_mbd_restraints,wall / MBD / COM restraints (inactive),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+dcm,182,36.5403,48788.4,variant_tail,coul_taper,"Coulomb, tapered 1 -> 0 over 6..cutoff (ML region exact)",147.291,425.154,277.863,3.9714,143.32,421.183,-69.0022,-199.174,-130.172,-1.8605,-67.1417,-197.314
+dcm,182,36.5403,48788.4,variant_tail,coul_ewald,"Coulomb, cross-molecule Ewald",142.109,416.777,274.668,0,142.109,416.777,-66.5745,-195.25,-128.675,-0,-66.5745,-195.25
+dcm,182,36.5403,48788.4,variant_tail,tail_ewald_minus_taper,tail = Ewald - tapered,-5.18222,-8.37698,-3.19476,-3.9714,-1.21082,-4.40558,2.42774,3.9244,1.49666,1.8605,0.567238,2.0639
+dcm,182,36.5403,48788.4,variant_tail,tail_truncated_part,"of which (1-w_taper) x bare MIC Coulomb, all pairs",-4.83043,-7.36508,-2.53466,nan,nan,nan,2.26293,3.45035,1.18742,nan,nan,nan
+dcm,182,36.5403,48788.4,variant_tail,tail_remainder,"of which periodic remainder (Ewald - bare MIC, all pairs)",-0.351791,-1.01189,-0.660103,nan,nan,nan,0.164805,0.474047,0.309242,nan,nan,nan
+dcm,182,36.5403,48788.4,production,handoff_taper_weight_total,handoff/taper weight term s'(R) R E_pair (ML 2-body + MM Coulomb + MM LJ),326.694,326.694,0,326.694,0,0,-153.048,-153.048,0,-153.048,0,0
+dcm,182,36.5403,48788.4,production,potential_total,total potential (sum of production terms),4345.27,1587.3,-2757.97,,,,-2035.65,-743.608,1292.04,,,
+dcm,182,36.5403,48788.4,kinetic,kinetic_equipartition,"kinetic, equipartition at 300 K (NOT measured): atomic N_atoms kT/V, molecular N_mol kT/V",,,,,,,1839.1,367.82,-1471.28,,,
+dcm,182,36.5403,48788.4,total,pressure_total,P = kinetic (equipartition) + potential virial,,,,,,,-196.547,-375.788,-179.241,,,
+dcm,194,36.2332,47568.5,production,ml_internal,ML monomer (internal / bonded),3148.97,0,-3148.97,0,3148.97,0,-1513.04,-0,1513.04,-0,-1513.04,-0
+dcm,194,36.2332,47568.5,production,ml_twobody,"ML two-body (dimer, switched)",151.525,1385.61,1234.09,3763.88,-3612.35,-2378.26,-72.8061,-665.771,-592.965,-1808.5,1735.69,1142.73
+dcm,194,36.2332,47568.5,production,mm_coulomb,MM Coulomb (production weight),-254.563,-202.552,52.0108,-275.703,21.1403,73.1512,122.315,97.324,-24.9906,132.472,-10.1577,-35.1483
+dcm,194,36.2332,47568.5,production,mm_lj,MM LJ (production weight),741.966,365.461,-376.504,-3217.52,3959.49,3582.99,-356.506,-175.6,180.906,1545.98,-1902.49,-1721.58
+dcm,194,36.2332,47568.5,production,cgenff_bonded,CGenFF bonded (not in this Hamiltonian),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+dcm,194,36.2332,47568.5,production,wall_mbd_restraints,wall / MBD / COM restraints (inactive),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+dcm,194,36.2332,47568.5,variant_tail,coul_taper,"Coulomb, tapered 1 -> 0 over 6..cutoff (ML region exact)",151.869,434.441,282.572,9.92307,141.946,424.518,-72.9712,-208.744,-135.773,-4.76792,-68.2033,-203.976
+dcm,194,36.2332,47568.5,variant_tail,coul_ewald,"Coulomb, cross-molecule Ewald",144.15,430.59,286.44,0,144.15,430.59,-69.2624,-206.893,-137.631,-0,-69.2624,-206.893
+dcm,194,36.2332,47568.5,variant_tail,tail_ewald_minus_taper,tail = Ewald - tapered,-7.71882,-3.85134,3.86748,-9.92307,2.20424,6.07173,3.70881,1.85052,-1.85828,4.76792,-1.05911,-2.9174
+dcm,194,36.2332,47568.5,variant_tail,tail_truncated_part,"of which (1-w_taper) x bare MIC Coulomb, all pairs",-8.47601,-6.10598,2.37003,nan,nan,nan,4.07262,2.93385,-1.13877,nan,nan,nan
+dcm,194,36.2332,47568.5,variant_tail,tail_remainder,"of which periodic remainder (Ewald - bare MIC, all pairs)",0.757184,2.25464,1.49745,nan,nan,nan,-0.363819,-1.08333,-0.719509,nan,nan,nan
+dcm,194,36.2332,47568.5,production,handoff_taper_weight_total,handoff/taper weight term s'(R) R E_pair (ML 2-body + MM Coulomb + MM LJ),270.65,270.65,0,270.65,0,0,-130.044,-130.044,0,-130.044,0,0
+dcm,194,36.2332,47568.5,production,potential_total,total potential (sum of production terms),3787.9,1548.52,-2239.38,,,,-1820.04,-744.047,1075.99,,,
+dcm,194,36.2332,47568.5,kinetic,kinetic_equipartition,"kinetic, equipartition at 300 K (NOT measured): atomic N_atoms kT/V, molecular N_mol kT/V",,,,,,,1886.26,377.253,-1509.01,,,
+dcm,194,36.2332,47568.5,total,pressure_total,P = kinetic (equipartition) + potential virial,,,,,,,66.223,-366.794,-433.017,,,
+dcm,206,36.446,48411.5,production,ml_internal,ML monomer (internal / bonded),5532.18,0,-5532.18,0,5532.18,0,-2611.86,-0,2611.86,-0,-2611.86,-0
+dcm,206,36.446,48411.5,production,ml_twobody,"ML two-body (dimer, switched)",265.949,1548.02,1282.07,3699.46,-3433.51,-2151.44,-125.56,-730.853,-605.293,-1746.59,1621.03,1015.74
+dcm,206,36.446,48411.5,production,mm_coulomb,MM Coulomb (production weight),-242.85,-203.814,39.0361,-260.404,17.5535,56.5897,114.655,96.2251,-18.4298,122.942,-8.2874,-26.7172
+dcm,206,36.446,48411.5,production,mm_lj,MM LJ (production weight),510.52,-14.5473,-525.067,-3102.24,3612.75,3087.69,-241.028,6.86808,247.896,1464.63,-1705.66,-1457.76
+dcm,206,36.446,48411.5,production,cgenff_bonded,CGenFF bonded (not in this Hamiltonian),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+dcm,206,36.446,48411.5,production,wall_mbd_restraints,wall / MBD / COM restraints (inactive),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+dcm,206,36.446,48411.5,variant_tail,coul_taper,"Coulomb, tapered 1 -> 0 over 6..cutoff (ML region exact)",146.89,430.662,283.772,1.65755,145.232,429.005,-69.3499,-203.325,-133.975,-0.782566,-68.5673,-202.542
+dcm,206,36.446,48411.5,variant_tail,coul_ewald,"Coulomb, cross-molecule Ewald",144.327,426.276,281.949,0,144.327,426.276,-68.1397,-201.254,-133.114,-0,-68.1397,-201.254
+dcm,206,36.446,48411.5,variant_tail,tail_ewald_minus_taper,tail = Ewald - tapered,-2.56319,-4.38643,-1.82324,-1.65755,-0.905638,-2.72888,1.21014,2.07093,0.860792,0.782566,0.427572,1.28836
+dcm,206,36.446,48411.5,variant_tail,tail_truncated_part,"of which (1-w_taper) x bare MIC Coulomb, all pairs",-2.88443,-5.41833,-2.53391,nan,nan,nan,1.3618,2.55811,1.19631,nan,nan,nan
+dcm,206,36.446,48411.5,variant_tail,tail_remainder,"of which periodic remainder (Ewald - bare MIC, all pairs)",0.321238,1.0319,0.710665,nan,nan,nan,-0.151663,-0.487184,-0.335521,nan,nan,nan
+dcm,206,36.446,48411.5,production,handoff_taper_weight_total,handoff/taper weight term s'(R) R E_pair (ML 2-body + MM Coulomb + MM LJ),336.82,336.82,0,336.82,0,0,-159.02,-159.02,0,-159.02,0,0
+dcm,206,36.446,48411.5,production,potential_total,total potential (sum of production terms),6065.79,1329.66,-4736.14,,,,-2863.79,-627.76,2236.03,,,
+dcm,206,36.446,48411.5,kinetic,kinetic_equipartition,"kinetic, equipartition at 300 K (NOT measured): atomic N_atoms kT/V, molecular N_mol kT/V",,,,,,,1853.42,370.684,-1482.73,,,
+dcm,206,36.446,48411.5,total,pressure_total,P = kinetic (equipartition) + potential virial,,,,,,,-1010.37,-257.076,753.298,,,
+dcm,217,36.3489,48025.9,production,ml_internal,ML monomer (internal / bonded),2958.58,0,-2958.58,0,2958.58,0,-1408.03,-0,1408.03,-0,-1408.03,-0
+dcm,217,36.3489,48025.9,production,ml_twobody,"ML two-body (dimer, switched)",-146.642,1076.45,1223.09,3826.43,-3973.07,-2749.98,69.7886,-512.295,-582.083,-1821.04,1890.83,1308.75
+dcm,217,36.3489,48025.9,production,mm_coulomb,MM Coulomb (production weight),-256.302,-212.19,44.1117,-273.154,16.8525,60.9642,121.977,100.984,-20.9933,129.998,-8.02033,-29.0136
+dcm,217,36.3489,48025.9,production,mm_lj,MM LJ (production weight),558.813,96.2066,-462.606,-3223.82,3782.63,3320.03,-265.946,-45.7859,220.16,1534.26,-1800.2,-1580.04
+dcm,217,36.3489,48025.9,production,cgenff_bonded,CGenFF bonded (not in this Hamiltonian),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+dcm,217,36.3489,48025.9,production,wall_mbd_restraints,wall / MBD / COM restraints (inactive),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+dcm,217,36.3489,48025.9,variant_tail,coul_taper,"Coulomb, tapered 1 -> 0 over 6..cutoff (ML region exact)",143.07,421.89,278.82,5.85144,137.219,416.039,-68.0889,-200.783,-132.694,-2.78478,-65.3041,-197.998
+dcm,217,36.3489,48025.9,variant_tail,coul_ewald,"Coulomb, cross-molecule Ewald",136.409,413.171,276.762,0,136.409,413.171,-64.9187,-196.633,-131.715,-0,-64.9187,-196.633
+dcm,217,36.3489,48025.9,variant_tail,tail_ewald_minus_taper,tail = Ewald - tapered,-6.66127,-8.71922,-2.05796,-5.85144,-0.809825,-2.86778,3.17018,4.14959,0.979407,2.78478,0.385406,1.36481
+dcm,217,36.3489,48025.9,variant_tail,tail_truncated_part,"of which (1-w_taper) x bare MIC Coulomb, all pairs",-6.86698,-9.42288,-2.5559,nan,nan,nan,3.26808,4.48447,1.21638,nan,nan,nan
+dcm,217,36.3489,48025.9,variant_tail,tail_remainder,"of which periodic remainder (Ewald - bare MIC, all pairs)",0.205716,0.703655,0.497939,nan,nan,nan,-0.0979031,-0.334878,-0.236975,nan,nan,nan
+dcm,217,36.3489,48025.9,production,handoff_taper_weight_total,handoff/taper weight term s'(R) R E_pair (ML 2-body + MM Coulomb + MM LJ),329.453,329.453,0,329.453,0,0,-156.791,-156.791,0,-156.791,0,0
+dcm,217,36.3489,48025.9,production,potential_total,total potential (sum of production terms),3114.45,960.464,-2153.99,,,,-1482.21,-457.097,1025.11,,,
+dcm,217,36.3489,48025.9,kinetic,kinetic_equipartition,"kinetic, equipartition at 300 K (NOT measured): atomic N_atoms kT/V, molecular N_mol kT/V",,,,,,,1868.3,373.66,-1494.64,,,
+dcm,217,36.3489,48025.9,total,pressure_total,P = kinetic (equipartition) + potential virial,,,,,,,386.093,-83.4368,-469.53,,,
+dcm,229,36.4656,48489.8,production,ml_internal,ML monomer (internal / bonded),4646.62,0,-4646.62,0,4646.62,0,-2190.23,-0,2190.23,-0,-2190.23,-0
+dcm,229,36.4656,48489.8,production,ml_twobody,"ML two-body (dimer, switched)",54.5624,1249.41,1194.85,3787.96,-3733.4,-2538.54,-25.7185,-588.923,-563.204,-1785.49,1759.77,1196.57
+dcm,229,36.4656,48489.8,production,mm_coulomb,MM Coulomb (production weight),-252.044,-195.046,56.9976,-274.791,22.7473,79.7448,118.803,91.9368,-26.8663,129.525,-10.7221,-37.5885
+dcm,229,36.4656,48489.8,production,mm_lj,MM LJ (production weight),546.641,122.377,-424.264,-3263.99,3810.63,3386.37,-257.664,-57.6838,199.981,1538.51,-1796.18,-1596.2
+dcm,229,36.4656,48489.8,production,cgenff_bonded,CGenFF bonded (not in this Hamiltonian),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+dcm,229,36.4656,48489.8,production,wall_mbd_restraints,wall / MBD / COM restraints (inactive),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+dcm,229,36.4656,48489.8,variant_tail,coul_taper,"Coulomb, tapered 1 -> 0 over 6..cutoff (ML region exact)",154.279,435.104,280.825,14.3537,139.926,420.75,-72.7209,-205.09,-132.369,-6.76574,-65.9552,-198.324
+dcm,229,36.4656,48489.8,variant_tail,coul_ewald,"Coulomb, cross-molecule Ewald",142.482,428.056,285.574,0,142.482,428.056,-67.1602,-201.768,-134.608,-0,-67.1602,-201.768
+dcm,229,36.4656,48489.8,variant_tail,tail_ewald_minus_taper,tail = Ewald - tapered,-11.7972,-7.04809,4.74913,-14.3537,2.55646,7.30559,5.56072,3.32218,-2.23854,6.76574,-1.20501,-3.44356
+dcm,229,36.4656,48489.8,variant_tail,tail_truncated_part,"of which (1-w_taper) x bare MIC Coulomb, all pairs",-12.3191,-8.59039,3.72874,nan,nan,nan,5.80674,4.04916,-1.75758,nan,nan,nan
+dcm,229,36.4656,48489.8,variant_tail,tail_remainder,"of which periodic remainder (Ewald - bare MIC, all pairs)",0.521918,1.5423,1.02038,nan,nan,nan,-0.246011,-0.726978,-0.480968,nan,nan,nan
+dcm,229,36.4656,48489.8,production,handoff_taper_weight_total,handoff/taper weight term s'(R) R E_pair (ML 2-body + MM Coulomb + MM LJ),249.174,249.174,0,249.174,0,0,-117.45,-117.45,0,-117.45,0,0
+dcm,229,36.4656,48489.8,production,potential_total,total potential (sum of production terms),4995.78,1176.74,-3819.04,,,,-2354.81,-554.67,1800.14,,,
+dcm,229,36.4656,48489.8,kinetic,kinetic_equipartition,"kinetic, equipartition at 300 K (NOT measured): atomic N_atoms kT/V, molecular N_mol kT/V",,,,,,,1850.43,370.085,-1480.34,,,
+dcm,229,36.4656,48489.8,total,pressure_total,P = kinetic (equipartition) + potential virial,,,,,,,-504.384,-184.585,319.799,,,
+dcm,241,36.3166,47897.7,production,ml_internal,ML monomer (internal / bonded),2171.58,0,-2171.58,0,2171.58,0,-1036.25,-0,1036.25,-0,-1036.25,-0
+dcm,241,36.3166,47897.7,production,ml_twobody,"ML two-body (dimer, switched)",34.0909,1265.84,1231.75,3803.65,-3769.55,-2537.81,-16.2677,-604.04,-587.772,-1815.05,1798.78,1211.01
+dcm,241,36.3166,47897.7,production,mm_coulomb,MM Coulomb (production weight),-288.222,-231.537,56.6847,-310.352,22.1308,78.8156,137.535,110.486,-27.0492,148.096,-10.5605,-37.6097
+dcm,241,36.3166,47897.7,production,mm_lj,MM LJ (production weight),625.273,157.198,-468.075,-3223.43,3848.7,3380.62,-298.371,-75.0125,223.359,1538.17,-1836.54,-1613.19
+dcm,241,36.3166,47897.7,production,cgenff_bonded,CGenFF bonded (not in this Hamiltonian),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+dcm,241,36.3166,47897.7,production,wall_mbd_restraints,wall / MBD / COM restraints (inactive),0,0,0,0,0,0,-0,-0,0,-0,-0,-0
+dcm,241,36.3166,47897.7,variant_tail,coul_taper,"Coulomb, tapered 1 -> 0 over 6..cutoff (ML region exact)",150.781,443.813,293.032,3.9228,146.858,439.89,-71.9506,-211.781,-139.831,-1.87191,-70.0787,-209.909
+dcm,241,36.3166,47897.7,variant_tail,coul_ewald,"Coulomb, cross-molecule Ewald",145.276,435.233,289.957,0,145.276,435.233,-69.3237,-207.687,-138.364,-0,-69.3237,-207.687
+dcm,241,36.3166,47897.7,variant_tail,tail_ewald_minus_taper,tail = Ewald - tapered,-5.50507,-8.57956,-3.07448,-3.9228,-1.58227,-4.65675,2.62694,4.09404,1.4671,1.87191,0.755038,2.22214
+dcm,241,36.3166,47897.7,variant_tail,tail_truncated_part,"of which (1-w_taper) x bare MIC Coulomb, all pairs",-5.65326,-9.01879,-3.36553,nan,nan,nan,2.69766,4.30364,1.60598,nan,nan,nan
+dcm,241,36.3166,47897.7,variant_tail,tail_remainder,"of which periodic remainder (Ewald - bare MIC, all pairs)",0.148184,0.439231,0.291047,nan,nan,nan,-0.0707113,-0.209595,-0.138884,nan,nan,nan
+dcm,241,36.3166,47897.7,production,handoff_taper_weight_total,handoff/taper weight term s'(R) R E_pair (ML 2-body + MM Coulomb + MM LJ),269.868,269.868,0,269.868,0,0,-128.777,-128.777,0,-128.777,0,0
+dcm,241,36.3166,47897.7,production,potential_total,total potential (sum of production terms),2542.72,1191.5,-1351.22,,,,-1213.35,-568.566,644.784,,,
+dcm,241,36.3166,47897.7,kinetic,kinetic_equipartition,"kinetic, equipartition at 300 K (NOT measured): atomic N_atoms kT/V, molecular N_mol kT/V",,,,,,,1873.3,374.66,-1498.64,,,
+dcm,241,36.3166,47897.7,total,pressure_total,P = kinetic (equipartition) + potential virial,,,,,,,659.949,-193.906,-853.856,,,
+aco,4,37.4826,52661.1,kinetic,kinetic_atomic_from_log_Ekin,atomic kinetic 2K/(3V) from the logged DYNA kinetic energy at the frame time (centroid kinetic energy is NOT in the log),,,,,,,2907.44,,,,,
+aco,8,37.0507,50861.5,kinetic,kinetic_atomic_from_log_Ekin,atomic kinetic 2K/(3V) from the logged DYNA kinetic energy at the frame time (centroid kinetic energy is NOT in the log),,,,,,,3026.01,,,,,
+aco,12,36.6606,49272,kinetic,kinetic_atomic_from_log_Ekin,atomic kinetic 2K/(3V) from the logged DYNA kinetic energy at the frame time (centroid kinetic energy is NOT in the log),,,,,,,3176.03,,,,,
+aco,16,35.8421,46044.7,kinetic,kinetic_atomic_from_log_Ekin,atomic kinetic 2K/(3V) from the logged DYNA kinetic energy at the frame time (centroid kinetic energy is NOT in the log),,,,,,,3322.12,,,,,
+aco,20,35.6934,45474,kinetic,kinetic_atomic_from_log_Ekin,atomic kinetic 2K/(3V) from the logged DYNA kinetic energy at the frame time (centroid kinetic energy is NOT in the log),,,,,,,3467.47,,,,,
+aco,24,35.5464,44914.6,kinetic,kinetic_atomic_from_log_Ekin,atomic kinetic 2K/(3V) from the logged DYNA kinetic energy at the frame time (centroid kinetic energy is NOT in the log),,,,,,,3448.48,,,,,
+aco,28,35.4385,44506.9,kinetic,kinetic_atomic_from_log_Ekin,atomic kinetic 2K/(3V) from the logged DYNA kinetic energy at the frame time (centroid kinetic energy is NOT in the log),,,,,,,3499.2,,,,,
+aco,32,35.4527,44560.4,kinetic,kinetic_atomic_from_log_Ekin,atomic kinetic 2K/(3V) from the logged DYNA kinetic energy at the frame time (centroid kinetic energy is NOT in the log),,,,,,,3493.49,,,,,
+aco,36,35.4699,44625.2,kinetic,kinetic_atomic_from_log_Ekin,atomic kinetic 2K/(3V) from the logged DYNA kinetic energy at the frame time (centroid kinetic energy is NOT in the log),,,,,,,3472.51,,,,,
+aco,40,35.2915,43955.2,kinetic,kinetic_atomic_from_log_Ekin,atomic kinetic 2K/(3V) from the logged DYNA kinetic energy at the frame time (centroid kinetic energy is NOT in the log),,,,,,,3433.67,,,,,
+aco,44,35.4072,44389.1,kinetic,kinetic_atomic_from_log_Ekin,atomic kinetic 2K/(3V) from the logged DYNA kinetic energy at the frame time (centroid kinetic energy is NOT in the log),,,,,,,3515.88,,,,,
+aco,48,35.5496,44926.5,kinetic,kinetic_atomic_from_log_Ekin,atomic kinetic 2K/(3V) from the logged DYNA kinetic energy at the frame time (centroid kinetic energy is NOT in the log),,,,,,,3455.83,,,,,
+aco,52,35.613,45167.4,kinetic,kinetic_atomic_from_log_Ekin,atomic kinetic 2K/(3V) from the logged DYNA kinetic energy at the frame time (centroid kinetic energy is NOT in the log),,,,,,,3499.36,,,,,
+aco,56,35.4071,44388.5,kinetic,kinetic_atomic_from_log_Ekin,atomic kinetic 2K/(3V) from the logged DYNA kinetic energy at the frame time (centroid kinetic energy is NOT in the log),,,,,,,3595.05,,,,,
+aco,60,35.3463,44160.4,kinetic,kinetic_atomic_from_log_Ekin,atomic kinetic 2K/(3V) from the logged DYNA kinetic energy at the frame time (centroid kinetic energy is NOT in the log),,,,,,,3495.74,,,,,
+aco,64,35.481,44666.9,kinetic,kinetic_atomic_from_log_Ekin,atomic kinetic 2K/(3V) from the logged DYNA kinetic energy at the frame time (centroid kinetic energy is NOT in the log),,,,,,,3439.64,,,,,
+aco,68,35.4213,44442.1,kinetic,kinetic_atomic_from_log_Ekin,atomic kinetic 2K/(3V) from the logged DYNA kinetic energy at the frame time (centroid kinetic energy is NOT in the log),,,,,,,3474,,,,,
+aco,72,35.3247,44079.5,kinetic,kinetic_atomic_from_log_Ekin,atomic kinetic 2K/(3V) from the logged DYNA kinetic energy at the frame time (centroid kinetic energy is NOT in the log),,,,,,,3499.8,,,,,
+aco,76,35.5625,44975.5,kinetic,kinetic_atomic_from_log_Ekin,atomic kinetic 2K/(3V) from the logged DYNA kinetic energy at the frame time (centroid kinetic energy is NOT in the log),,,,,,,3460.22,,,,,
+aco,80,35.5049,44757.3,kinetic,kinetic_atomic_from_log_Ekin,atomic kinetic 2K/(3V) from the logged DYNA kinetic energy at the frame time (centroid kinetic energy is NOT in the log),,,,,,,3576.44,,,,,
+dcm,20,37.0873,51012.5,kinetic,kinetic_atomic_from_log_Ekin,atomic kinetic 2K/(3V) from the logged DYNA kinetic energy at the frame time (centroid kinetic energy is NOT in the log),,,,,,,1771.78,,,,,
+dcm,31,36.7195,49509.8,kinetic,kinetic_atomic_from_log_Ekin,atomic kinetic 2K/(3V) from the logged DYNA kinetic energy at the frame time (centroid kinetic energy is NOT in the log),,,,,,,1841.2,,,,,
+dcm,43,36.4216,48314.6,kinetic,kinetic_atomic_from_log_Ekin,atomic kinetic 2K/(3V) from the logged DYNA kinetic energy at the frame time (centroid kinetic energy is NOT in the log),,,,,,,1849.13,,,,,
+dcm,54,36.1928,47409.5,kinetic,kinetic_atomic_from_log_Ekin,atomic kinetic 2K/(3V) from the logged DYNA kinetic energy at the frame time (centroid kinetic energy is NOT in the log),,,,,,,1859.94,,,,,
+dcm,66,36.4057,48251.2,kinetic,kinetic_atomic_from_log_Ekin,atomic kinetic 2K/(3V) from the logged DYNA kinetic energy at the frame time (centroid kinetic energy is NOT in the log),,,,,,,1862.03,,,,,
+dcm,78,36.3247,47929.9,kinetic,kinetic_atomic_from_log_Ekin,atomic kinetic 2K/(3V) from the logged DYNA kinetic energy at the frame time (centroid kinetic energy is NOT in the log),,,,,,,1878.06,,,,,
+dcm,89,36.4593,48464.6,kinetic,kinetic_atomic_from_log_Ekin,atomic kinetic 2K/(3V) from the logged DYNA kinetic energy at the frame time (centroid kinetic energy is NOT in the log),,,,,,,1828.16,,,,,
+dcm,101,36.5041,48643.4,kinetic,kinetic_atomic_from_log_Ekin,atomic kinetic 2K/(3V) from the logged DYNA kinetic energy at the frame time (centroid kinetic energy is NOT in the log),,,,,,,1859.12,,,,,
+dcm,113,36.2225,47526.6,kinetic,kinetic_atomic_from_log_Ekin,atomic kinetic 2K/(3V) from the logged DYNA kinetic energy at the frame time (centroid kinetic energy is NOT in the log),,,,,,,1878.52,,,,,
+dcm,124,36.4388,48383,kinetic,kinetic_atomic_from_log_Ekin,atomic kinetic 2K/(3V) from the logged DYNA kinetic energy at the frame time (centroid kinetic energy is NOT in the log),,,,,,,1882.18,,,,,
+dcm,136,36.3969,48216.3,kinetic,kinetic_atomic_from_log_Ekin,atomic kinetic 2K/(3V) from the logged DYNA kinetic energy at the frame time (centroid kinetic energy is NOT in the log),,,,,,,1848.83,,,,,
+dcm,147,36.3678,48100.8,kinetic,kinetic_atomic_from_log_Ekin,atomic kinetic 2K/(3V) from the logged DYNA kinetic energy at the frame time (centroid kinetic energy is NOT in the log),,,,,,,1860.6,,,,,
+dcm,159,36.496,48611.1,kinetic,kinetic_atomic_from_log_Ekin,atomic kinetic 2K/(3V) from the logged DYNA kinetic energy at the frame time (centroid kinetic energy is NOT in the log),,,,,,,1851.68,,,,,
+dcm,171,36.3335,47964.6,kinetic,kinetic_atomic_from_log_Ekin,atomic kinetic 2K/(3V) from the logged DYNA kinetic energy at the frame time (centroid kinetic energy is NOT in the log),,,,,,,1841.41,,,,,
+dcm,182,36.5403,48788.4,kinetic,kinetic_atomic_from_log_Ekin,atomic kinetic 2K/(3V) from the logged DYNA kinetic energy at the frame time (centroid kinetic energy is NOT in the log),,,,,,,1798.99,,,,,
+dcm,194,36.2332,47568.5,kinetic,kinetic_atomic_from_log_Ekin,atomic kinetic 2K/(3V) from the logged DYNA kinetic energy at the frame time (centroid kinetic energy is NOT in the log),,,,,,,1897.88,,,,,
+dcm,206,36.446,48411.5,kinetic,kinetic_atomic_from_log_Ekin,atomic kinetic 2K/(3V) from the logged DYNA kinetic energy at the frame time (centroid kinetic energy is NOT in the log),,,,,,,1866.84,,,,,
+dcm,217,36.3489,48025.9,kinetic,kinetic_atomic_from_log_Ekin,atomic kinetic 2K/(3V) from the logged DYNA kinetic energy at the frame time (centroid kinetic energy is NOT in the log),,,,,,,1869.58,,,,,
+dcm,229,36.4656,48489.8,kinetic,kinetic_atomic_from_log_Ekin,atomic kinetic 2K/(3V) from the logged DYNA kinetic energy at the frame time (centroid kinetic energy is NOT in the log),,,,,,,1847.44,,,,,
+dcm,241,36.3166,47897.7,kinetic,kinetic_atomic_from_log_Ekin,atomic kinetic 2K/(3V) from the logged DYNA kinetic energy at the frame time (centroid kinetic energy is NOT in the log),,,,,,,1896.72,,,,,
