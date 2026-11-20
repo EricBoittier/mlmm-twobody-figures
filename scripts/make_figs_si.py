@@ -197,6 +197,28 @@ def figS05():
     save(fig, SI + 'figS05_virial_guard.pdf')
 
 
+# ---------------------------------------------------------------------------------------------- S06
+def figS06():
+    import acodcm_helpers as m
+    fig, ax = plt.subplots(figsize=(7 * 0.6, 2.9), constrained_layout=True)
+    res = json.load(open(AN + 'acodcm_store/results/results.json'))['diffusion']
+    for mol, nm, c in (('DCM', 'dcm_nvt_long', DCMC), ('ACO', 'aco_nvt_long', ACOC)):
+        tj = m.traj(nm); sel = tj['t_ps'] >= 100
+        x, box = m.unwrap_com(tj, sel); dt = float(np.median(np.diff(tj['t_ps'][sel])))
+        msd = m.msd_fft(x); lag = np.arange(msd.size) * dt
+        ax.plot(lag, msd, color=c, label=f"{'DCM' if mol == 'DCM' else 'Acetone'}: $D_\\mathrm{{PBC}}$ = {res[mol]['D_pbc'] * 1e9:.2f}$\\pm${res[mol]['D_pbc_se'] * 1e9:.2f} $\\times10^{{-9}}$ m$^2$ s$^{-1}$")
+        segm = [m.msd_fft(x[sg]) for sg in np.array_split(np.arange(x.shape[0]), 3)]   # 3 consecutive segments (as for the SE of D in analyze.py)
+        nn = min(len(q) for q in segm); Q = np.array([q[:nn] for q in segm]); lg = np.arange(nn) * dt
+        ax.fill_between(lg, Q.mean(0) - Q.std(0, ddof=1) / np.sqrt(3), Q.mean(0) + Q.std(0, ddof=1) / np.sqrt(3), color=c, alpha=0.3, lw=0)
+        print('  S06', mol, 'segments', len(segm), 'segment length ps', round(nn * dt, 1), 'band half-width / msd at 100 ps:', round(float((Q.std(0, ddof=1) / np.sqrt(3))[int(100 / dt)] / Q.mean(0)[int(100 / dt)]), 3))
+        lo, hi = res[mol]['fit_lag_ps']; f = (lag >= lo) & (lag <= hi)
+        ax.plot(lag[f], np.polyval(np.polyfit(lag[f], msd[f], 1), lag[f]), color=K, ls='--', lw=0.7)
+    ax.axvspan(20, 200, color='0.93', lw=0, zorder=0)
+    ax.set(xlabel='lag (ps)', ylabel=r'centre-of-mass MSD (Å$^2$)', xlim=(0, 400), ylim=(0, None)); ax.legend(frameon=False, loc='upper left')
+    note(ax, 'ML/MM NVT, 32 Å, 300 K\nfit 20-200 ps (shaded, dashed)', 'br')
+    save(fig, SI + 'figS06_msd.pdf')
+
+
 # ---------------------------------------------------------------------------------------------- S10
 def figS10():
     R = H + 'results/s7/'; T = MR + 'training/acodcm_mp2/results/'
