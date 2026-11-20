@@ -1,0 +1,58 @@
+{
+ "source": "$MLMM_ROOT/analysis/aco_npt_live/img/shell_s4.pov (ML/MM NpT acetone, t = 500 ps, central molecule + 8 nearest neighbours)",
+ "renderer": "POV-Ray 3.7.0.8, orthographic, transparent background (+UA)",
+ "central_molecule": 5,
+ "neighbours_drawn_liquid": [
+  2,
+  3,
+  4
+ ],
+ "neighbour_centroid_distances_A": {
+  "2": 4.23,
+  "3": 4.56,
+  "4": 4.56
+ },
+ "purpose": "schematic pictograms for Fig. 6a' (C=O stretch, gas vs liquid); arrows are symbolic, not displacement amplitudes",
+ "aco_gas": {
+  "png": "aco_gas.png",
+  "pov": "aco_gas.pov",
+  "crop_box_px": [
+   108,
+   16,
+   792,
+   723
+  ],
+  "A_per_px": 0.006667,
+  "centre_A": [
+   0.138,
+   -0.362
+  ],
+  "half_width_A": 3.0,
+  "pixels": 900,
+  "central_C_A": [
+   0.0,
+   0.0
+  ]
+ },
+ "aco_liquid": {
+  "png": "aco_liquid.png",
+  "pov": "aco_liquid.pov",
+  "crop_box_px": [
+   170,
+   15,
+   741,
+   885
+  ],
+  "A_per_px": 0.012601,
+  "centre_A": [
+   0.332,
+   -1.161
+  ],
+  "half_width_A": 5.671,
+  "pixels": 900,
+  "central_C_A": [
+   0.0,
+   0.0
+  ]
+ }
+}
