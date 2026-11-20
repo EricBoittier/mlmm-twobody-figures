@@ -249,6 +249,35 @@ def figS07():
     save(fig, SI + 'figS07_site_rdfs.pdf')
 
 
+# ---------------------------------------------------------------------------------------------- S08
+def figS08():
+    import acodcm_exp_ir as e
+    z = np.load(H + 'results/s2_ir_spectra.npz')
+    fig, axs = plt.subplots(2, 1, figsize=(7, 4.8), constrained_layout=True, sharex=True)
+    lo, hi = 500, 3200
+    def get(k, dip):
+        wn, I = z[f'{k}|{dip}|wn'], z[f'{k}|{dip}|I']; m = (wn >= lo) & (wn <= hi); I = I[m]; return wn[m], I / np.nanmax(I)
+    sets = {'dcm': dict(liq='dcm_mlmm_liquid', gas='dcm_mlmm_gas_jax_T300', cg='dcm_cgenff_liquid', ex='DCM'),
+            'aco': dict(liq='aco_mlmm_liquid_T300', gas='aco_mlmm_gas_jax_T300', cg='aco_cgenff_liquid', ex='ACO')}
+    for ax, (mol, d), lab in zip(axs, sets.items(), 'ab'):
+        for key, dip, c, ls, nm in ((d['liq'], 'fixed CGenFF charges', ML, '-', 'ML/MM liquid, fixed charges'),
+                                    (d['liq'], 'E3x one-body', LRN, '-.', 'ML/MM liquid, learned dipoles'),
+                                    (d['gas'], 'fixed CGenFF charges', ROLE['mlmm_gas'], ':', 'ML/MM gas, fixed charges'),
+                                    (d['cg'], 'fixed CGenFF charges', MM, '--', 'full CGenFF liquid')):
+            try:
+                x, y = get(key, dip); ax.plot(x, y, color=c, ls=ls, lw=0.7, label=nm)
+            except KeyError:
+                print('missing', key, dip)
+        ex = e.load_exp(d['ex'], 'liquid')
+        if ex is not None:
+            wn, A = ex[0], ex[1]; m = (wn >= lo) & (wn <= hi); ax.plot(wn[m], A[m] / np.nanmax(A[m]), color=K, lw=0.7, label='experiment (NIST, liquid)')
+        ax.set(ylabel='normalised intensity', xlim=(lo, hi)); L(ax, lab, dx=-0.06)
+        ax.text(0.99, 0.95, 'DCM' if mol == 'dcm' else 'Acetone', transform=ax.transAxes, ha='right', va='top', weight='bold', fontsize=7)
+    h, l_ = axs[0].get_legend_handles_labels(); fig.legend(h, l_, loc='outside upper center', ncol=5, frameon=False, fontsize=5.8)
+    axs[1].set_xlabel(r'$\tilde\nu$ (cm$^{-1}$)')
+    save(fig, SI + 'figS08_ir_full.pdf')
+
+
 # ---------------------------------------------------------------------------------------------- S10
 def figS10():
     R = H + 'results/s7/'; T = MR + 'training/acodcm_mp2/results/'
