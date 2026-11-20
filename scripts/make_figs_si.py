@@ -1,6 +1,6 @@
 """SI figures S01-S12 (+ fig02_data, fig03_engines) written to out/. Run:  python scripts/make_figs_si.py [fig02 S01 ... S12 fig03]
 Style: mmml 'nature' preset, autumn-caramel Okabe semantic colours from figstyle.ROLE (ML/MM burnt caramel, CGenFF deep teal, reference black).
-DUMMY watermark only on panels that truly lack data (S11 panel b, not in the manuscript).
+No panel uses placeholder data (the dummy() watermark helper is kept but not called).
 Run:  python make_figs_si.py [name ...]   (no args = all)
 """
 import sys, os
@@ -327,33 +327,70 @@ def figS11():
     ax.plot(hh, p['hole_transfer_o1c150_lr5e-4'], color=ML, label='after (+ hole labels)')
     ax.plot(hh, p['mp2'], 'o', mfc='none', mec=K, ms=3, label='RI-MP2/def2-TZVP')
     ax.set(xlabel=r'd(H$-$H) (Å)', ylabel=r'$E-E(1.8\,\mathrm{Å})$ ' + KC); ax.invert_xaxis(); ax.legend(frameon=False, loc='upper left', fontsize=5.8); L(ax, 'a')
-    ax.text(0.96, 0.04, 'DCM H$_2$ elimination', transform=ax.transAxes, ha='right', fontsize=6.5)
-    ax = axs[1]; dummy(ax); ax.set(xlabel=r'd(H$\cdots$Cl) (Å)', ylabel=r'$E_\mathrm{int}$ ' + KC); ax.set_xlim(1.0, 3.0); ax.set_ylim(-60, 20); L(ax, 'b')
-    ax.text(0.96, 0.04, r'DCM H$\cdots$Cl contact', transform=ax.transAxes, ha='right', fontsize=6.5)
+    ax.set_title('DCM H$_2$ elimination', loc='right', fontsize=6.5)
+    # (b) rigid COM approach path 7 of training/intermolecular_holes (closest pair H...Cl at every point); before = production
+    #     PET-distilled student, after = contact-repaired student (c15ft, 939 contact dimers); symbols = PET-OMol-L teacher on the same geometries
+    import csv
+    P = list(csv.DictReader(open(DATA + 'figdata/si_cost_defects/dcm_HCl_contact_path.csv')))
+    P = [r for k, r in enumerate(P) if k == 0 or r['dmin_A'] != P[k - 1]['dmin_A']]   # the stored path repeats the 2.00 A point once
+    dm = np.array([float(r['dmin_A']) for r in P]); col = lambda k: np.array([float(r[k]) for r in P])
+    ax = axs[1]
+    ax.plot(dm, col('U_production_kcal'), color=ROLE['ink2'], ls='--', label='before (production)')
+    ax.plot(dm, col('U_repaired_c15ft_kcal'), color=ML, label='after (+ contacts)')
+    ax.plot(dm, col('U_teacher_PET_OMol_L_kcal'), 'o', mfc='none', mec=K, ms=3, label='PET-OMol-L')
+    ax.axhline(0, color='0.6', lw=0.5)
+    cap = 15 * 23.0605; ax.axhline(cap, color='0.55', lw=0.6, ls=':')   # repair-set cap: path points with teacher U <= 15 eV were training labels
+    ax.text(3.15, cap + 15, 'repair-set cap (15 eV)', fontsize=5.5, color='0.4', ha='left', va='bottom')
+    ax.set(xlabel=r'd(H$\cdots$Cl) (Å)', ylabel=r'$E_\mathrm{int}$ ' + KC, xlim=(3.25, 0.85), ylim=(-120, 1280)); L(ax, 'b')
+    ax.legend(frameon=False, loc='upper left', fontsize=5.8)
+    ax.set_title(r'DCM H$\cdots$Cl contact', loc='right', fontsize=6.5)
+    print('  S11b production min %.1f kcal/mol at %.2f A' % (col('U_production_kcal').min(), dm[col('U_production_kcal').argmin()]))
     a = d['aco_paths']['ch_pet']; t = np.array(a['target'])
     ax = axs[2]
     ax.plot(t, a['transfer'], color=ROLE['ink2'], ls='--'); ax.plot(t, a['hole_transfer_o1c300_lr5e-4'], color=ML); ax.plot(t, a['mp2'], 'o', mfc='none', mec=K, ms=3)
-    ax.set(xlabel=r'd(C$-$H) (Å)', ylabel=r'$E-E_\mathrm{min}$ ' + KC); ax.text(0.96, 0.04, 'acetone C$-$H stretch', transform=ax.transAxes, ha='right', fontsize=6.5); L(ax, 'c')
+    ax.set(xlabel=r'd(C$-$H) (Å)', ylabel=r'$E-E_\mathrm{min}$ ' + KC); ax.set_title('acetone C$-$H stretch', loc='right', fontsize=6.5); L(ax, 'c')
     save(fig, SI + 'figS11_defects.pdf')
 
 
-# ---------------------------------------------------------------------------------------------- S01 / S12 (no data)
+# ---------------------------------------------------------------------------------------------- S01 / S12
+MMK = {9: 'o', 10.5: 'D', 11: 's', 12.5: '^', 13: 'v'}    # MM endpoint -> marker (same in both panels of S01)
+
+
 def figS01():
-    """(a) throughput: no timings yet (GPU job 273925 pending). (b) |E(rh)-E(rh=8)|/N at MM endpoint 9 A, 20 NpT frames (36 A boxes), mean +- SE over frames."""
+    """Cutoff grid (SI Table si:tab:cutoffgrid), data/figdata/si_cost_defects/cutoff_grid.csv (extract/si_cost_defects/build_figdata.py).
+    (a) CHARMM+MLpot NVE MD-loop throughput (RTX 5090, 36 A boxes, 0.5 fs; mean of 3 reps, bars SD over reps) vs outer ML switch radius,
+    one series per MM endpoint. (b) |E(rh)-E(rh=8)|/N at the same MM endpoint, 20 NpT frames, mean +- SE over frames."""
+    import csv
+    from matplotlib.lines import Line2D
+    rows = list(csv.DictReader(open(DATA + 'figdata/si_cost_defects/cutoff_grid.csv')))
     fig, axs = plt.subplots(1, 2, figsize=(7, 2.7), constrained_layout=True)
-    ax = axs[0]; ax.set(xlabel=r'outer ML switch radius $r_\mathrm{h}$ (Å) / MM endpoint (Å)', ylabel=r'ns day$^{-1}$', xlim=(5.5, 13.5)); ax.set_xticks([6, 7, 8, 9, 11, 13]); L(ax, 'a')
-    ax.text(0.5, 0.5, 'no GPU timings yet\n(job 273925 pending)', transform=ax.transAxes, ha='center', va='center', fontsize=7, color='0.4')
-    ax = axs[1]; fr = AN + 'cutoff_cost/frames/'
-    for mol, nm, c, mk in (('dcm', 'DCM', DCMC, 'o'), ('aco', 'Acetone', ACOC, 's')):
-        E_ = {rh: np.load(fr + f'npt36_{mol}_rh{rh}_mm9.npz', allow_pickle=False) for rh in (6, 7, 8)}
-        nmol = int(__import__('json').loads(str(E_[8]['meta']))['n_mol']); xs, ys, es = [], [], []
-        for rh in (6, 7):
-            d = np.abs(E_[rh]['E'] - E_[8]['E']) * 23.060549 / nmol          # per frame, kcal/mol per molecule
-            xs.append(rh); ys.append(d.mean()); es.append(d.std(ddof=1) / np.sqrt(len(d)))
-            print(f'  S01b {nm} rh={rh}: |dE|/N = {d.mean():.3f} +- {es[-1]:.3f} kcal/mol (SE over {len(d)} frames; N={nmol})')
-        ax.errorbar(xs, ys, yerr=es, color=c, marker=mk, ms=3.5, capsize=2.5, lw=0.9, label=f'{nm} ($N={nmol}$)')
-    ax.plot([8], [0], 'k*', ms=5, label='reference $r_\\mathrm{h}=8$ Å')
-    ax.set(xlabel=r'outer ML switch radius $r_\mathrm{h}$ (Å), MM endpoint 9 Å', ylabel=r'$|\Delta E|/N$ ' + KC, xlim=(5.5, 8.5), ylim=(-0.05, None)); ax.set_xticks([6, 7, 8]); ax.legend(frameon=False, fontsize=5.8, loc='upper right'); L(ax, 'b')
+    nmol = {}
+    for mol, nm, c in (('dcm', 'DCM', DCMC), ('aco', 'Acetone', ACOC)):
+        R = [r for r in rows if r['mol'] == mol]; nmol[mol] = int(R[0]['n_mol'])
+        mms = sorted({float(r['mm_end_A']) for r in R})
+        for k, mm in enumerate(mms):
+            S = sorted((r for r in R if float(r['mm_end_A']) == mm), key=lambda r: float(r['rh_A']))
+            rh = np.array([float(r['rh_A']) for r in S]); dx = (k - (len(mms) - 1) / 2) * 0.06
+            ms, sd = np.array([float(r['ms_step_mean']) for r in S]), np.array([float(r['ms_step_sd']) for r in S])
+            nsd = 43.2 / ms; nsd_e = nsd * sd / ms                       # ns/day at 0.5 fs = 43.2 / (ms per step)
+            mk = MMK[mm]
+            axs[0].errorbar(rh + dx, nsd, yerr=nsd_e, color=c, marker=mk, ms=4.2, mfc=c, mec='white', mew=0.3, capsize=1.5, lw=0.6)
+            de, se = np.array([float(r['dE_per_N_kcal']) for r in S]), np.array([float(r['dE_per_N_se_kcal']) for r in S])
+            m = rh < 8
+            axs[1].errorbar(rh[m] + dx, de[m], yerr=se[m], color=c, marker=mk, ms=4.2, mfc=c, mec='white', mew=0.3, capsize=1.5, lw=0.6)
+            axs[1].plot([8 + dx], [0], ls='none', marker=mk, ms=4.0, mfc='white', mec=c, mew=0.7)
+            for r in S:
+                print(f"  S01 {nm} rh={r['rh_A']} mm={r['mm_end_A']}: {r['ms_step_mean']} ms/step, {43.2 / float(r['ms_step_mean']):.3f} ns/day, "
+                      f"|dE|/N={r['dE_per_N_kcal']} +- {r['dE_per_N_se_kcal']}")
+    ax = axs[0]
+    ax.set(xlabel=r'outer ML switch radius $r_\mathrm{h}$ (Å)', ylabel=r'MD-loop speed (ns day$^{-1}$)', xlim=(5.6, 8.4), ylim=(0, 1.3)); ax.set_xticks([6, 7, 8])
+    hm = [Line2D([], [], color=c, marker='o', ms=4.2, mec='white', mew=0.3, lw=0.6, label=f'{nm} ($N={nmol[mol]}$)') for mol, nm, c in (('dcm', 'DCM', DCMC), ('aco', 'Acetone', ACOC))]
+    ax.legend(handles=hm, frameon=False, fontsize=5.8, loc='upper right'); L(ax, 'a')
+    ax = axs[1]
+    hk = [Line2D([], [], color='0.35', marker=MMK[mm], ms=4.2, mfc='0.35', mec='0.35', mew=0.3, ls='none', label=f'{mm:g} Å') for mm in sorted(MMK)]
+    hk.append(Line2D([], [], color='0.35', marker='o', ms=4.0, mfc='white', mec='0.35', mew=0.7, ls='none', label='reference (8 Å)'))
+    ax.legend(handles=hk, title='MM endpoint', title_fontsize=5.8, frameon=False, fontsize=5.8, loc='upper right', ncol=1)
+    ax.set(xlabel=r'outer ML switch radius $r_\mathrm{h}$ (Å)', ylabel=r'$|E(r_\mathrm{h})-E(8\,\mathrm{Å})|/N$ ' + KC, xlim=(5.6, 8.4), ylim=(-0.04, 1.0)); ax.set_xticks([6, 7, 8]); L(ax, 'b')
     save(fig, SI + 'figS01_cost_cutoff.pdf')
 
 
@@ -398,8 +435,10 @@ def fig03():
         if mol == 'dcm': m64 = d64
         else: a64m = d64
     lim = (-150, 150); ax.plot(lim, lim, color=K, lw=0.4); ax.set(xlim=lim, ylim=lim, aspect='equal', xlabel=r'$F_\mathrm{PyCHARMM}$ ' + KCA, ylabel=r'$F_\mathrm{JAX\text{-}MD}$ ' + KCA)
-    note(ax, f'float32 MAE: DCM {mm[0]:.3f}, acetone {ma[0]:.3f}\nfloat32 max: {mm[2]:.2f}, {ma[2]:.2f}\nfloat64 max: {m64:.1e}, {a64m:.1e}', 'tl')
-    ax.legend(frameon=False, loc='lower right', markerscale=4); L(ax, 'a')
+    e1 = lambda v: f'{v:.1e}'.replace('e-0', 'e-')
+    ax.text(0.98, 0.03, f'DCM, acetone\nfloat32 MAE: {mm[0]:.3f}, {ma[0]:.3f}\nfloat32 max: {mm[2]:.2f}, {ma[2]:.2f}\nfloat64 max: {e1(m64)}, {e1(a64m)}',
+            transform=ax.transAxes, ha='right', va='bottom', fontsize=5.6, multialignment='left')
+    ax.legend(frameon=False, loc='upper left', markerscale=4); L(ax, 'a')
     # (b) pressure: JAX-MD vs CHARMM configurational pressure error (SI table of the manuscript; per-frame data not stored)
     ax = axs[0, 1]
     sysn = ['Acetone\n379/36 Å', 'DCM\n439/36 Å', 'Acetone\n266/32 Å']
@@ -409,7 +448,7 @@ def fig03():
     for j, (k, c) in enumerate((('float64', ROLE['jaxmd_f64']), ('float32, fd', ROLE['jaxmd']), ('float32, fd64', ROLE['jaxmd_fd64']))):
         ax.bar(x + (j - 1) * 0.26, rms[k], 0.24, color=c, label=k); ax.plot(x + (j - 1) * 0.26, mx[k], 'v', color=K, ms=3, ls='none', label='maximum' if j == 0 else None)
     ax.set(yscale='log', ylabel='JAX-MD $-$ CHARMM\n' + r'$|\Delta P_\mathrm{conf}|$ RMS (atm)'); ax.set_xticks(x, sysn, fontsize=6)
-    ax.set_ylim(0.5, 3e4); ax.legend(frameon=False, fontsize=5.8, loc='upper center', ncol=2); L(ax, 'b'); ax.set_title('31 identical frames (SI table values)', fontsize=6.5, loc='left')
+    ax.set_ylim(0.5, 3e4); ax.legend(frameon=False, fontsize=5.8, loc='upper center', ncol=2); L(ax, 'b'); ax.set_title('20 identical frames (SI table values)', fontsize=6.5, loc='left')
     # (c) NVE
     ax = axs[1, 0]
     th = np.load(AN + 'acodcm_store/thermo/dcm_nve_long.npz'); t = th['t_ps']; E = th['Etot']; N = 308
@@ -422,17 +461,23 @@ def fig03():
     ax.fill_between(bm[:, 0], bm[:, 1] - bm[:, 2], bm[:, 1] + bm[:, 2], color=C, alpha=_fs.SD_ALPHA, lw=0, label=r'bin mean $\pm$1 SD within bin')
     ax.plot(bm[:, 0], bm[:, 1], color=C, lw=1.3)
     ax.set(xscale='log', xlabel='t (ps)', ylabel=r'$\Delta E_\mathrm{tot}$ per molecule ' + KC); ax.legend(frameon=False, loc='upper left', fontsize=5.8)
-    note(ax, 'DCM, 0.5 fs; PyCHARMM only (JAX-MD NVE with the\ncorrected time step: replicas in preparation)', 'br', color='0.35'); L(ax, 'c')
-    # (d) speed
+    ax.set_title('DCM, 0.5 fs', loc='right', fontsize=6.5); L(ax, 'c')   # JAX-MD 64-bit NVE replicas: figS14 (si:fig:cons a) and si:tab:conserv64
+    # (d) speed: like-for-like rows of SI Table si:tab:engine (same revision f67e18c5d, 32 A boxes, RTX 5090, 0.5 fs),
+    #     data/figdata/si_cost_defects/engine_speed.csv (extract/si_cost_defects/build_figdata.py)
+    import csv
+    ES = {(r['mol'], r['row']): float(r['ns_day']) for r in csv.DictReader(open(DATA + 'figdata/si_cost_defects/engine_speed.csv'))}
     ax = axs[1, 1]
-    sp = {'DCM': [1.62, 1.54, 1.15], 'Acetone': [0.63, 0.46, 0.40]}; names = ['PyCHARMM\nNVE', 'JAX-MD\nfloat32 NVT', 'JAX-MD\nfloat64 NVE']
-    cols = [ROLE['charmm'], ROLE['jaxmd'], ROLE['jaxmd_f64']]
-    for i, (mol, v) in enumerate(sp.items()):
-        for j, val in enumerate(v):
-            ax.bar(i * 4 + j, val, 0.8, color=cols[j], label=names[j].replace('\n', ' ') if i == 0 else None); ax.text(i * 4 + j, val + 0.03, f'{val:.2f}', ha='center', fontsize=5.8)
-        ax.text(i * 4 + 3, 0.04, 'PET-OMol-L\n(metatomic)\nnot measured', ha='center', va='bottom', fontsize=5.2, color='0.45')
-    ax.set_xticks([1.5, 5.5], ['DCM (1,540 atoms)', 'Acetone (2,660 atoms)']); ax.set_ylabel(r'MD-loop speed (ns day$^{-1}$)'); ax.set_ylim(0, 2.0)
-    ax.legend(frameon=False, fontsize=5.8, loc='upper right'); L(ax, 'd'); dummy_part = ax
+    bars = [('CHARMM+MLpot, NVE, float32 network + float64 state', 'CHARMM/MLpot NVE', ROLE['charmm'], None),
+            ('JAX-MD, NVE, float32 network + float64 state', 'JAX-MD NVE (float32 + x64 state)', ROLE['jaxmd'], None),
+            ('JAX-MD, NVE, float64', 'JAX-MD NVE float64', ROLE['jaxmd_f64'], None),
+            ('JAX-MD, NVT, float32', 'JAX-MD NVT float32', ROLE['jaxmd'], '////')]
+    for i, (mol, nm) in enumerate((('dcm', 'DCM'), ('aco', 'Acetone'))):
+        for j, (row, lab, c, ht) in enumerate(bars):
+            val = ES[(mol, row)]
+            ax.bar(i * 5 + j, val, 0.8, color=c, hatch=ht, edgecolor='white' if ht else None, lw=0, label=lab if i == 0 else None)
+            ax.text(i * 5 + j, val + 0.05, f'{val:.2f}', ha='center', fontsize=5.8)
+    ax.set_xticks([1.5, 6.5], ['DCM (1,540 atoms)', 'Acetone (2,660 atoms)']); ax.set_ylabel(r'MD-loop speed (ns day$^{-1}$)'); ax.set_ylim(0, 5.0)
+    ax.legend(frameon=False, fontsize=5.8, loc='upper center', ncol=2); L(ax, 'd')
     save(fig, MAIN + 'fig03_engines.pdf')
 
 
