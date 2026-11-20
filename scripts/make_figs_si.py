@@ -357,6 +357,29 @@ def figS01():
     save(fig, SI + 'figS01_cost_cutoff.pdf')
 
 
+def figS12():
+    """Many-body energy per molecule of 20-mer liquid clusters; data/builder: analysis/figure_uq_audit/scripts/build_manybody.py"""
+    import csv
+    rows = list(csv.DictReader(open(AN + 'figure_uq_audit/data/manybody_clusters.csv')))
+    fig, ax = plt.subplots(figsize=(7 * 0.6, 2.8), constrained_layout=True)
+    rng = np.random.default_rng(1)
+    for xi, (mol, c) in enumerate((('DCM', DCMC), ('acetone', ACOC))):
+        for src, mk in (('ML/MM NVT', 'o'), ('PET-MAD box', '^')):
+            v = np.array([float(r['Emb_per_mol_kcal']) for r in rows if r['mol'] == mol and r['source'] == src])
+            if len(v):
+                ax.plot(xi + rng.uniform(-0.18, 0.18, len(v)), v, mk, color=c, ms=3, mfc='none' if mk == '^' else c, mew=0.7, alpha=0.8,
+                        label=f'{src} ($n={len(v)}$)' if xi == 0 else None)
+        v = np.array([float(r['Emb_per_mol_kcal']) for r in rows if r['mol'] == mol])
+        m, se = v.mean(), v.std(ddof=1) / np.sqrt(len(v))
+        ax.errorbar([xi + 0.34], [m], yerr=[se], fmt='s', color='k', ms=3.5, capsize=2.5, lw=1.0, label='mean $\\pm$ SE (all clusters)' if xi == 0 else None)
+        ax.text(xi + 0.34, m + se + 0.01, f'{m:.3f}$\\pm${se:.3f}', fontsize=5.8, ha='center', va='bottom')
+    ax.axhline(0, color='0.6', lw=0.5)
+    ax.set_xticks([0, 1]); ax.set_xticklabels(['DCM', 'acetone']); ax.set_xlim(-0.5, 1.6); ax.set_ylim(-0.08, 0.22)
+    ax.set_ylabel(r'$(E_\mathrm{total}-E_\mathrm{2\text{-}body})/n$ ' + KC)
+    ax.legend(frameon=False, loc='upper right', fontsize=5.8)
+    save(fig, SI + 'figS12_manybody.pdf')
+
+
 # ---------------------------------------------------------------------------------------------- fig03 engines
 def fig03():
     EP = AN + 'engine_parity/'
