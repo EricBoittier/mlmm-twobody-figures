@@ -300,6 +300,39 @@ def si_fig():
     finish(fig, 'figS15_ir_ordering')
 
 
+def si_budget():
+    """SI Fig. S16: (a) shift estimators (formerly Fig. 7b), (b) gas-replica C=O bond-coordinate peak against T_vib, (c) uncertainty budget of the 300 K ML/MM shift."""
+    fig = plt.figure(figsize=(7.1, 2.9))
+    gs = GridSpec(1, 3, figure=fig, width_ratios=[1.15, 1.0, 1.0], left=0.075, right=0.985, top=0.90, bottom=0.24, wspace=0.62)
+    a = fig.add_subplot(gs[0]); rows = [r for r in csv.DictReader(l for l in open(args.shifts) if not l.startswith('#'))]
+    est = ['peak', 'centroid', 'bond coordinate', 'learned dipole (peak)']
+    for m, c, dx, mk in (('ML/MM', ML, -0.17, 'o'), ('CGenFF', MM, 0.17, 's')):
+        for k, e in enumerate(est):
+            r = [r for r in rows if r['model'] == m and r['estimator'] == e][0]; y = float(r['shift_cm1']); er = float(r['err_cm1'])
+            a.errorbar(k + dx, y, er, fmt=mk, color=c, ms=4, capsize=2, lw=0.8)
+            a.text(k + dx, y + (-er - 1.2 if m == 'ML/MM' else er + 1.2), fmt(y) if True else '', fontsize=5.8, color=c, ha='center', va='top' if m == 'ML/MM' else 'bottom')
+    a.axhline(-19.0, color=INK, lw=0.8); a.axhline(0, color=GRID, lw=0.5, zorder=0); a.set_xlim(-0.5, 3.5); a.set_ylim(-36, 12)
+    a.set_xticks(range(4)); a.set_xticklabels(['peak', 'cen-\ntroid', 'bond\ncoord.', 'learned\ndipole$^\\dagger$'], fontsize=6)
+    a.set_ylabel(r'gas$\to$liquid shift (cm$^{-1}$)'); lab(a, '(a)', dx=-0.16); ticks_inside(a)
+    a.legend([Line2D([], [], marker='o', ls='', color=ML, ms=4), Line2D([], [], marker='s', ls='', color=MM, ms=4), Line2D([], [], color=INK, lw=0.8)], ['ML/MM', 'CGenFF', 'expt. $-$19.0'], loc='lower center', bbox_to_anchor=(0.5, 0.0), ncol=3, frameon=False, handletextpad=0.2, columnspacing=0.8, fontsize=5.8)
+    b = fig.add_subplot(gs[1]); g = B['gas_peaks_bond_coordinate']
+    T = np.array([g[k]['T_vib'] for k in g if 'peak' in g[k]]); P = np.array([g[k]['peak'] for k in g if 'peak' in g[k]]); names = [k for k in g if 'peak' in g[k]]
+    f64 = np.array([n == 'f64_s21' for n in names]); dup = np.array([n == 's7' for n in names])
+    ok = ~f64 & ~dup
+    b.plot(T[ok], P[ok], 'o', color=ML, ms=3.6, label='9 f32 runs'); b.plot(T[f64], P[f64], 's', mfc='none', mec=ML, ms=4, label='f64 run')
+    xx = np.array([T[ok].min() - 3, T[ok].max() + 3]); b.plot(xx, B['gas_peak_at_Tliq'] + B['gas_T_slope'] * (xx - B['T_liq'] if 'T_liq' in B else xx - 302.45), color=INK, lw=0.7)
+    b.set_xlabel(r'gas $T_{\rm vib}$ (K)'); b.set_ylabel(r'C=O bond-coordinate peak (cm$^{-1}$)'); lab(b, '(b)', dx=-0.22); ticks_inside(b)
+    b.text(0.04, 0.04, f'slope {sg(B["gas_T_slope"], 3)} $\\pm$ {B["gas_T_slope_se"]:.3f} cm$^{{-1}}$/K', transform=b.transAxes, fontsize=5.8, color=INK)
+    b.legend(frameon=False, loc='upper right', handletextpad=0.3, borderaxespad=0.1, fontsize=6)
+    c = fig.add_subplot(gs[2])
+    items = [('gas sampling', 0.26), ('liquid sampling', 0.22), ('estimator', B['numerical_sd_all_variants']), ('students ($\\geq$)', B['epistemic_family_calibrated']), ('gas $T$ offset', abs(B['shift_pooled_raw'] - B['shift_Tmatched'])), ('teacher $-$ student', B['teacher_cluster']['teacher_minus_student'])]
+    ys = np.arange(len(items))[::-1]
+    for y, (nme, v) in zip(ys, items):
+        c.barh(y, v, color=ML if v < 5 else ROLE['hybrid'], height=0.6); c.text(v + 0.3, y, f'{v:.2f}', fontsize=6, va='center')
+    c.set_yticks(ys); c.set_yticklabels([n for n, _ in items], fontsize=6); c.set_xlim(0, 20); c.set_xlabel(r'contribution (cm$^{-1}$)'); lab(c, '(c)', dx=-0.52)
+    finish(fig, 'figS16_ir_budget')
+
+
 if __name__ == '__main__':
     if 'budget' in args.ir_only: print('== Fig. S16 (IR budget)'); si_budget()
     if 'main' in args.ir_only: print('== Fig. 5 (IR hero)'); main_fig()
