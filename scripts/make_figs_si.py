@@ -112,6 +112,19 @@ def fig02():
     save(fig, MAIN + 'fig02_data.pdf')
 
 
+# ---------------------------------------------------------------------------------------------- S02
+def figS02():
+    fig, axs = plt.subplots(2, 2, figsize=(7 * 0.85, 6.0), constrained_layout=True)
+    for i, mol in enumerate(('dcm', 'aco')):
+        z = student_vs_teacher(mol); kind, Fr, Fp = split_forces(z)
+        for j, (k, lab) in enumerate(((0, 'monomers'), (1, 'dimers'))):
+            ax = axs[i, j]; m = kind == k
+            parity(ax, Fr[m].ravel(), Fp[m].ravel(), gs=80, unit='kcal/mol/Å', pct=0.05)
+            ax.set(xlabel=r'$F_\mathrm{ref}$ ' + KCA, ylabel=r'$F_\mathrm{ML}$ ' + KCA)
+            note(ax, f"{('DCM', 'Acetone')[i]}, {lab}", 'br'); L(ax, 'abcd'[2 * i + j])
+    save(fig, SI + 'figS02_force_parity.pdf')
+
+
 ALL = dict(fig02=fig02, S01=figS01, S02=figS02, S03=figS03, S04=figS04, S05=figS05, S06=figS06, S07=figS07, S08=figS08, S09=figS09,
            S10=figS10, S11=figS11, S12=figS12, fig03=fig03)
 if __name__ == '__main__':
