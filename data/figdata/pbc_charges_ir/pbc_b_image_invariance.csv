@@ -1,0 +1,20 @@
+# liquid; case index; operation; n_mol in frame; |dE|/N (kcal/mol per molecule, float32 PET-OMol-L student+CGenFF hybrid, 36 A liquid frame); max|dF| (kcal/mol/A). 9 operations per liquid (NOT 209 cases; see MANIFEST).
+liquid,case,op,n_mol,absdE_per_mol_kcal,dF_max_kcal_A
+DCM,0,"translate_all [0.001, 0.0, 0.0]",439,4.193451e-07,0.0016754981
+DCM,1,"translate_all [0.137, -0.291, 0.443]",439,1.2533054e-07,0.0018548906
+DCM,2,"translate_all [3.3, 7.1, -5.9]",439,1.3838963e-06,0.0044051465
+DCM,3,"translate_all [36.3166, 0.0, 0.0]",439,2.7745323e-07,0.0049594532
+DCM,4,"translate_all [0.0, -36.3166, 72.6332]",439,5.490881e-06,0.0080894396
+DCM,5,"translate_all [18.1583, 18.1583, 18.1583]",439,6.2095511e-06,0.0078415217
+DCM,6,"face-crossing sweep (8 shifts of s*L e_x, rewrapped by COM)",439,2.2385317e-06,0.0039172503
+DCM,7,move 10 whole molecules by +-L e_a (75 face-straddling in frame; 6 of them moved),439,2.4913829e-07,0.0038252774
+DCM,8,atom-wise wrapped (75 molecules split across faces),439,1.6693145e-07,0.00076947603
+acetone,0,"translate_all [0.001, 0.0, 0.0]",379,2.4963934e-06,0.0036699454
+acetone,1,"translate_all [0.137, -0.291, 0.443]",379,3.4410034e-06,0.0043696074
+acetone,2,"translate_all [3.3, 7.1, -5.9]",379,8.52911e-07,0.0069556838
+acetone,3,"translate_all [35.5049, 0.0, 0.0]",379,1.1407533e-07,0.011830962
+acetone,4,"translate_all [0.0, -35.5049, 71.0098]",379,2.787883e-06,0.018831978
+acetone,5,"translate_all [17.7524, 17.7524, 17.7524]",379,1.8843843e-06,0.0122824
+acetone,6,"face-crossing sweep (8 shifts of s*L e_x, rewrapped by COM)",379,3.9651864e-06,0.0082428704
+acetone,7,move 10 whole molecules by +-L e_a (89 face-straddling in frame; 6 of them moved),379,5.9297004e-07,0.00551402
+acetone,8,atom-wise wrapped (89 molecules split across faces),379,6.4582989e-07,0.0025319869
