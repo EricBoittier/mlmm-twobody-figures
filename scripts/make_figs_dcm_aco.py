@@ -20,6 +20,12 @@ FD=DATA+'figdata/dcm_aco/'; OUT=OUTD
 def load(f): return list(csv.DictReader(l for l in open(FD+f) if not l.startswith('#')))
 def col(R,k,sel=None): return np.array([float(r[k]) if r[k]!='' else np.nan for r in R if (sel is None or sel(r))])
 def smooth(y,w=15): return np.convolve(y,np.ones(w)/w,mode='valid')
+def smooth_full(y,w=15):
+    """Centred running mean that keeps the full time range: the window shrinks symmetrically at the ends (first/last point = raw value)."""
+    y=np.asarray(y,float); n=len(y); h=w//2; c=np.concatenate([[0.0],np.cumsum(y)]); out=np.empty(n)
+    for i in range(n):
+        k=min(h,i,n-1-i); out[i]=(c[i+k+1]-c[i-k])/(2*k+1)
+    return out
 def grid(ax): ax.grid(True,alpha=0.2,lw=0.4)
 def tag(ax,s): ax.text(-0.13,1.04,s,transform=ax.transAxes,fontsize=8,fontweight='bold',ha='right',va='bottom')
 
@@ -68,7 +74,7 @@ def extra_engine(ax,f,model,color,ls,label,exp,disc=100.0,slot=3,minlen=50.0):
 
 def density(ax,f,exp,exp_lab,disc,ylim):
     """ML/MM: one thin line per replica (n=3); text/band = mean of whole-run replica means +- SE between replicas (n=3).
-    CGenFF: single replica, whole-run mean +- 5-block SE (n=1 replica; shown to 500 ps of 2200 ps)."""
+    CGenFF: single replica, whole-run mean +- 5-block SE (n=1 replica; drawn over the shortest ML/MM replica's range only)."""
     R=load(f); reps=sorted(set(r['replica'] for r in R if r['model']=='mlmm'))
     means=[]
     ser=[]
@@ -76,17 +82,23 @@ def density(ax,f,exp,exp_lab,disc,ylim):
         sel=lambda r,rep=rep:r['model']=='mlmm' and r['replica']==rep
         t=col(R,'t_ps',sel); y=col(R,'rho_g_cm3',sel); ser.append((t,y))
         means.append(y[t>=disc].mean())   # ML/MM: discard first `disc` ps (table convention: 50 ps DCM, 20 ps acetone)
-    # repeats convention (figstyle.repeats_band): thin replicas (15-point running mean), bold mean where >=2 replicas run, +-1 SD and +-SE bands
-    rb=repeats_band(ax,ser,ML,label=None,smooth=15)
+    # Shown time range = length of the shortest ML/MM replica, so every drawn trace spans the whole axis (DCM 150 ps, acetone 300 ps).
+    # Only the drawing is cut: replica means (t >= disc) and the CGenFF mean/SE below use the full runs.
+    tshow=min(t[-1] for t,_ in ser)
+    # repeats convention (figstyle.repeats_band): thin replicas (15-point centred running mean, window shrinking at the ends so the
+    # lines reach both axis ends), bold mean (all replicas run over the shown range), +-1 SD and +-SE bands
+    ser_show=[(t[t<=tshow],smooth_full(y)[t<=tshow]) for t,y in ser]
+    rb=repeats_band(ax,ser_show,ML,label=None,smooth=1)
     equil_span(ax,0,disc)
-    sel=lambda r:r['model']=='cgenff'; t=col(R,'t_ps',sel); y=col(R,'rho_g_cm3',sel); s=smooth(y)
-    ax.plot(t[7:7+len(s)],s,color=MM,ls='--',lw=0.8,label='CGenFF')
+    sel=lambda r:r['model']=='cgenff'; t=col(R,'t_ps',sel); y=col(R,'rho_g_cm3',sel); s=smooth_full(y)
+    w=t<=tshow+np.median(np.diff(t))   # CGenFF drawn over the same range (one point past the end; clipped by xlim)
+    ax.plot(t[w],s[w],color=MM,ls='--',lw=0.8,label='CGenFF')
     ax.axhline(exp,color=K,lw=0.8,label=exp_lab)
     m=np.mean(means); se=np.std(means,ddof=1)/np.sqrt(len(means))
     bl=[b.mean() for b in np.array_split(y,5)]; mc=y.mean(); sc=np.std(bl,ddof=1)/np.sqrt(5)
     ax.axhspan(mc-sc,mc+sc,color=MM,alpha=0.25,lw=0)   # CGenFF: one replica, whole-run mean +- 5-block SE
     d=lambda v:100*(v-exp)/exp
-    ax.set_xlim(0,500); ax.set_xlabel('t (ps)'); ax.set_ylabel(r'$\rho$ (g cm$^{-3}$)'); ax.set_ylim(*ylim); grid(ax)
+    ax.set_xlim(0,tshow); ax.set_xlabel('t (ps)'); ax.set_ylabel(r'$\rho$ (g cm$^{-3}$)'); ax.set_ylim(*ylim); grid(ax)
     # stacked in the empty band under the lowest trace (the old paragraph covered CGenFF)
     box=dict(fc='white', ec='none', alpha=0.92, pad=0.25)
     for i,(txt,ink) in enumerate((
@@ -192,8 +204,17 @@ def render_panel(ax,pat):
     return im.shape,fs[0]
 
 BOT_W=[1.12,0.95,0.93]   # width ratios of the bottom row: (c), (d) render, legend
+def hide_offview_ticklabels(f):
+    """Hide labels of tick objects outside the view interval (never drawn, but matplotlib keeps them visible with stale
+    positions, which the text-overlap check would report, e.g. '1.350' above a 1.33 y-limit)."""
+    for ax in f.axes:
+        for axis in (ax.xaxis,ax.yaxis):
+            lo,hi=sorted(axis.get_view_interval()); tol=1e-9*max(abs(hi-lo),1e-12)
+            for tk in axis.get_major_ticks()+axis.get_minor_ticks():
+                if tk.get_loc() is None or not (lo-tol<=tk.get_loc()<=hi+tol):
+                    tk.label1.set_visible(False); tk.label2.set_visible(False)
 def finish(f,name):
-    f.canvas.draw(); ov=find_overlapping_text(f); print(name,'overlaps:',ov)
+    f.canvas.draw(); hide_offview_ticklabels(f); ov=find_overlapping_text(f); print(name,'overlaps:',ov)
     f.savefig(OUT+name+'.pdf'); plt.close(f); return ov
 
 def fig(kind):

@@ -109,40 +109,47 @@ def fig6():
     models = [('classical TIP4P/2005+OPLS', 'classical', MM, '-'),
               ('ML/MM original student', 'ML/MM original', ML, '-'),
               ('ML/MM guard fine-tune', 'ML/MM guard', ML, (0, (3, 1.2)))]
-    grid = np.arange(0, 1501, 2.0)
+    # Shown window: many ML/MM runs crashed before 1500 ps (no continuations exist). The axis ends at T_SHOW = the longest time at
+    # which every model still has >= 3 runs (needed for the SD/SE bands), i.e. the 3rd-longest run of the shortest-lived model
+    # (guard fine-tune: 237 ps). Only runs that reach T_SHOW are drawn, so every drawn trace, mean and band spans the whole axis.
+    # t_{A=0.5}, run counts and crash counts in the legend are computed from ALL runs (full length), as before.
+    ends = collections.defaultdict(list)
+    for (run, ml, st), d in runs.items(): ends[ml].append(max(t for t, _ in d))
+    T_SHOW = min(sorted(ends[lab])[-3] for lab, *_ in models)
+    grid = np.arange(0, T_SHOW + 0.5, 1.0)
     notes = []; lines = []
     for mi, (lab, short, c, ls) in enumerate(models):
-        ys = []; tc = []; fin = []; ncr = 0; nr = 0
+        ys = []; tc = []; fin = []; ncr = 0; nr = 0; nshow = 0
         for (run, ml, st), d in runs.items():
             if ml != lab: continue
             d = np.array(sorted(d)); nr += 1
-            ax.plot(d[:, 0], d[:, 1], color=c, lw=figstyle.REP_LW, alpha=figstyle.REP_ALPHA, ls=ls)
-            y = np.interp(grid, d[:, 0], d[:, 1], right=np.nan); y[grid > d[-1, 0]] = np.nan; ys.append(y)
-            if st == 'crashed_at_end':
-                ncr += 1; ax.plot(d[-1, 0], d[-1, 1], 'x', color=c, ms=3.5, mew=0.9)
+            if st == 'crashed_at_end': ncr += 1
             fin.append(d[-1, 1])
             below = np.where(d[:, 1] < 0.5)[0]
             if len(below): tc.append(d[below[0], 0])
+            if d[-1, 0] < T_SHOW - 1e-6: continue   # ended before the shown window: not drawn (counted above)
+            nshow += 1; w = d[:, 0] <= T_SHOW + 1e-6
+            ax.plot(d[w, 0], d[w, 1], color=c, lw=figstyle.REP_LW, alpha=figstyle.REP_ALPHA, ls=ls)
+            y = np.interp(grid, d[:, 0], d[:, 1], right=np.nan); y[grid > d[-1, 0]] = np.nan; ys.append(y)
         ys = np.array(ys); n_alive = np.sum(~np.isnan(ys), 0); mean = np.nanmean(np.where(n_alive >= 2, ys, np.nan), 0)
         ysm = np.where(n_alive >= 3, ys, np.nan); se = np.nanstd(ysm, 0, ddof=1) / np.sqrt(np.maximum(n_alive, 1))   # SE over runs still alive at t (n_alive >= 3)
         sd = np.nanstd(ysm, 0, ddof=1)
         ax.fill_between(grid, mean - sd, mean + sd, where=n_alive >= 3, color=c, alpha=figstyle.SD_ALPHA, lw=0)   # repeats convention: light +-1 SD between runs
         ax.fill_between(grid, mean - se, mean + se, where=n_alive >= 3, color=c, alpha=figstyle.SE_ALPHA, lw=0)   # darker +-SE of the mean
-        print(f'  fig6c {short}: n runs {nr}, n alive at 0/500/1000/1500 ps = {[int(n_alive[int(t/2)]) for t in (0,500,1000,1500)]}')
+        print(f'  fig6c {short}: n runs {nr} (crashed {ncr}), drawn {nshow} (reach {T_SHOW:.0f} ps), n alive min/max over window = {int(n_alive.min())}/{int(n_alive.max())}, run ends {sorted(ends[lab])}')
         lines.append(ax.plot(grid, mean, color=c, lw=1.5, ls=ls)[0])
-        notes.append((short, c, tc, nr, np.mean(fin), ncr))
+        notes.append((short, c, tc, nr, np.mean(fin), ncr, nshow))
     ax.axhline(0.5, color='0.6', lw=0.5, ls=':')
-    ax.set_xlabel('t (ps)'); ax.set_ylabel('mixing order parameter $A$'); ax.set_xlim(0, 1500); ax.set_ylim(0, 0.66)
-    for k, (short, c, tc, nr, fm, ncr) in enumerate(notes):
+    ax.set_xlabel('t (ps)'); ax.set_ylabel('mixing order parameter $A$'); ax.set_xlim(0, T_SHOW); ax.set_ylim(0, 0.66)
+    for k, (short, c, tc, nr, fm, ncr, nshow) in enumerate(notes):
         t = (f'$t_{{A=0.5}}$ = {np.median(tc):.0f} ps ({len(tc)}/{nr})' if len(tc) else
              f'final $A$ = {fm:.2f}')
-        t += f'; {ncr} crashed' if ncr else ''
+        t += f'; {nshow} shown' if nshow < nr else ''
         lines[k].set_label(f'{short}: {t}'.replace('ML/MM original','ML/MM orig.').replace('ML/MM guard','ML/MM guard').replace('; ',', '))
-    ax.plot([], [], 'x', color='0.3', ms=3.5, mew=0.9, label='run ended early')
     ax.fill_between([], [], [], color='0.35', alpha=figstyle.SD_ALPHA + 0.08, lw=0, label='$\\pm$1 SD / $\\pm$SE between runs (light/dark)')
     leg = ax.legend(loc='upper right', bbox_to_anchor=(1.04, -0.2), ncol=1, handlelength=1.6, fontsize=6.2, bbox_transform=ax.transAxes,
                     borderaxespad=0, labelspacing=0.25)
-    for t_, c_ in zip(leg.get_texts(), [m[2] for m in models] + ['0.3', '0.3']): t_.set_color(c_)
+    for t_, c_ in zip(leg.get_texts(), [m[2] for m in models] + ['0.3']): t_.set_color(c_)
     # ---- (d) ML/MM/MM partitioning: render + pair-treatment key (scheme: karml KARML_ML_SOLUTE solute mode, Sec. octanol)
     ax = axin(0.03, 0.32, 1.68, 1.68 * 1133 / 1100)
     for t_, xin in (('d', 0.14), ('e', 3.52), ('f', 5.12)):   # bottom-row letters on one baseline
