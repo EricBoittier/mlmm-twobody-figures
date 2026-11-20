@@ -79,7 +79,8 @@ FX=os.environ.get('FIG_FASTPATH_RUNS',os.path.expanduser('~/6af46c5b96bf2904683c
 def load_fastpath(kind):
     import h5py
     out=[]
-    for rd in sorted(glob.glob(FX+kind+'_r[0-9]')):
+    for rd in sorted(glob.glob(FX+kind+'_r[0-9]*')):
+        if os.path.exists(rd+'/EXCLUDE'): continue    # defective start (reason inside the file)
         if glob.glob(rd+'/FLAG_DRIFT*')+glob.glob(rd+'/*/FLAG_DRIFT*'):
             print('fastpath: FLAG_DRIFT, replica not used:',rd); continue
         T=[]; Y=[]; t0=0.0
