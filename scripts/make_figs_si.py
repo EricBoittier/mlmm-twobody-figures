@@ -158,6 +158,21 @@ def figS03():
     save(fig, SI + 'figS03_rotation_maps.pdf')
 
 
+# ---------------------------------------------------------------------------------------------- S04
+def figS04():
+    fig, ax = plt.subplots(figsize=(7 * 0.6, 2.9), constrained_layout=True)
+    eps = [1e-3, 1e-4, 1e-5]
+    for mol, tag, c in (('dcm', 'dcm36', DCMC), ('aco', 'aco36', ACOC)):
+        for prec, ls, mk in (('f32', '-', 'o'), ('f64', '--', 's')):
+            d = json.load(open(H + f'results/s1_raw/pbc_{mol}_{tag}_pet_{prec}.json'))['V']['max_abs_impl_minus_fd_atm']
+            y = [d[f'eps={e:g}'] for e in eps]
+            ax.plot(eps, y, ls=ls, marker=mk, ms=3.5, color=c, label=f"{'DCM' if mol == 'dcm' else 'Acetone'}, float{prec[1:]}")
+    ax.set(xscale='log', yscale='log', xlabel='strain step', ylabel=r'max $|\Delta\sigma|$ (atm)')
+    ax.invert_xaxis(); ax.legend(frameon=False, loc='upper left')
+    note(ax, 'analytic stress vs central finite difference\n(36 Å cell, one frame)', 'br')
+    save(fig, SI + 'figS04_stress_fd.pdf')
+
+
 # ---------------------------------------------------------------------------------------------- S10
 def figS10():
     R = H + 'results/s7/'; T = MR + 'training/acodcm_mp2/results/'
