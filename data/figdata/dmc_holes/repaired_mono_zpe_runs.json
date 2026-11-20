@@ -1,0 +1,34 @@
+{
+ "mono/hole_transfer_o1c150_lr5e-4_dt5_s0": {
+  "zpe_cm": 6479.056261120026,
+  "zpe_block_se_cm": 2.88411994879754,
+  "nwalk": 5000,
+  "dt": 5.0,
+  "seed": 0,
+  "n_holes": 0
+ },
+ "mono/hole_transfer_o1c150_lr5e-4_dt5_s1": {
+  "zpe_cm": 6483.296201839081,
+  "zpe_block_se_cm": 3.014955479606596,
+  "nwalk": 5000,
+  "dt": 5.0,
+  "seed": 1,
+  "n_holes": 0
+ },
+ "mono/hole_transfer_o1c150_lr5e-4_dt5_s2": {
+  "zpe_cm": 6492.281874009478,
+  "zpe_block_se_cm": 3.4102211741999957,
+  "nwalk": 5000,
+  "dt": 5.0,
+  "seed": 2,
+  "n_holes": 0
+ },
+ "mono_w/hole_transfer_o1c150_lr5e-4_w20k_dt5_s0": {
+  "zpe_cm": 6481.679319196664,
+  "zpe_block_se_cm": 1.7982731083947459,
+  "nwalk": 20000,
+  "dt": 5.0,
+  "seed": 0,
+  "n_holes": 0
+ }
+}

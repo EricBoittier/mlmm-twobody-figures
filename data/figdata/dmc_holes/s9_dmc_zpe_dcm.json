@@ -1,0 +1,217 @@
+{
+ "zpe": {
+  "dcm": {
+   "exp_half_sum_nu_cm": 6291.0,
+   "exp_source": "CCCBDB exp2x casno=75092 (Shimanouchi NSRDS-NBS 39, 1972); CCCBDB ZPE 6291.0 cm-1",
+   "models": {
+    "pet": {
+     "zpe_harm_cm": 6493.228500310521,
+     "zpe_emp_quarter_omega_plus_nu_cm": 6392.11425015526,
+     "runs": [
+      {
+       "tag": "pet_dt10_s0",
+       "zpe": 6024.3094740056085,
+       "se": 205.50031942455982,
+       "hole_frac": 0.0006729218640572986,
+       "clean": false
+      },
+      {
+       "tag": "pet_dt5_s0",
+       "zpe": 6384.553767786705,
+       "se": 3.160422904917322,
+       "hole_frac": 1.0459330089723433e-06,
+       "clean": true
+      },
+      {
+       "tag": "pet_dt5_s1",
+       "zpe": 5926.443161434522,
+       "se": 135.43672155764557,
+       "hole_frac": 0.0007862595288237074,
+       "clean": false
+      },
+      {
+       "tag": "pet_dt5_s2",
+       "zpe": 6387.18984893121,
+       "se": 3.2001377191822464,
+       "hole_frac": 6.435780053870053e-07,
+       "clean": true
+      }
+     ],
+     "zpe_dmc_cm": 6385.871808358957,
+     "zpe_dmc_se_cm": 1.3180405722523572,
+     "n_clean": 2,
+     "n_runs": 4,
+     "n_hole_runs": 2
+    },
+    "transfer": {
+     "zpe_harm_cm": 6568.6281155603765,
+     "zpe_emp_quarter_omega_plus_nu_cm": 6429.814057780188,
+     "runs": [
+      {
+       "tag": "transfer_dt10_s0",
+       "zpe": 5698.373057056503,
+       "se": 223.7998228211353,
+       "hole_frac": 0.000351328204266159,
+       "clean": false
+      },
+      {
+       "tag": "transfer_dt5_s0",
+       "zpe": 6124.423717144505,
+       "se": 123.24225182156393,
+       "hole_frac": 9.046787721179805e-05,
+       "clean": false
+      },
+      {
+       "tag": "transfer_dt5_s1",
+       "zpe": 5059.386061580128,
+       "se": 3.19527305318097,
+       "hole_frac": 0.00045924562265295204,
+       "clean": false
+      },
+      {
+       "tag": "transfer_dt5_s2",
+       "zpe": 5061.698484285797,
+       "se": 3.116268120377441,
+       "hole_frac": 0.00044172012853446524,
+       "clean": false
+      }
+     ],
+     "n_runs": 4,
+     "n_hole_runs": 4
+    },
+    "scratch": {
+     "zpe_harm_cm": 6563.999244163853,
+     "zpe_emp_quarter_omega_plus_nu_cm": 6427.499622081927,
+     "runs": [
+      {
+       "tag": "scratch_dt10_s0",
+       "zpe": 6393.6843893800105,
+       "se": 2.1410140163155256,
+       "hole_frac": 1.9097824012524257e-05,
+       "clean": false
+      },
+      {
+       "tag": "scratch_dt5_s0",
+       "zpe": 6398.026405854505,
+       "se": 4.255310891578409,
+       "hole_frac": 9.518097363849585e-06,
+       "clean": true
+      },
+      {
+       "tag": "scratch_dt5_s1",
+       "zpe": 6395.395384459696,
+       "se": 4.573476142899681,
+       "hole_frac": 6.840998844031971e-06,
+       "clean": true
+      },
+      {
+       "tag": "scratch_dt5_s2",
+       "zpe": 6394.070207314213,
+       "se": 3.983619685619732,
+       "hole_frac": 6.213929515791399e-06,
+       "clean": true
+      }
+     ],
+     "zpe_dmc_cm": 6395.8306658761385,
+     "zpe_dmc_se_cm": 1.1626090136954608,
+     "n_clean": 3,
+     "n_runs": 4,
+     "n_hole_runs": 1
+    }
+   },
+   "mp2_lit": {
+    "def2-TZVPP": {
+     "zpe_harm_cm": 6564.0,
+     "omega": [
+      3161,
+      1484,
+      741,
+      290,
+      1193,
+      3242,
+      915,
+      1305,
+      796
+     ],
+     "zpe_emp_quarter_omega_plus_nu_cm": 6427.25,
+     "source": "https://cccbdb.nist.gov/vibs3x.asp?method=3&basis=38 (session casno=75092)",
+     "note": "CCCBDB Release 22 computed vibrational frequencies (vibs3x.asp, method=3 MP2 = MP2(FC)); unscaled harmonic; accessed 27 Sep 2026"
+    },
+    "cc-pVTZ": {
+     "zpe_harm_cm": 6559.0,
+     "omega": [
+      3158,
+      1483,
+      740,
+      289,
+      1193,
+      3240,
+      917,
+      1302,
+      796
+     ],
+     "zpe_emp_quarter_omega_plus_nu_cm": 6425.0,
+     "source": "https://cccbdb.nist.gov/vibs3x.asp?method=3&basis=6 (session casno=75092)",
+     "note": "CCCBDB Release 22 computed vibrational frequencies (vibs3x.asp, method=3 MP2 = MP2(FC)); unscaled harmonic; accessed 27 Sep 2026"
+    },
+    "aug-cc-pVTZ": {
+     "zpe_harm_cm": 6568.0,
+     "omega": [
+      3153,
+      1493,
+      741,
+      290,
+      1200,
+      3234,
+      924,
+      1309,
+      793
+     ],
+     "zpe_emp_quarter_omega_plus_nu_cm": 6429.75,
+     "source": "https://cccbdb.nist.gov/vibs3x.asp?method=3&basis=18 (session casno=75092)",
+     "note": "CCCBDB Release 22 computed vibrational frequencies (vibs3x.asp, method=3 MP2 = MP2(FC)); unscaled harmonic; accessed 27 Sep 2026"
+    }
+   },
+   "zpe_empirical_cm": 6427.25,
+   "zpe_empirical_def": "1/4 sum(omega_MP2(FC)/def2-TZVPP [CCCBDB] + nu_exp [CCCBDB/Shimanouchi])",
+   "seed_models": {
+    "s7_scratch_seed1": [
+     {
+      "tag": "s7_scratch_seed1_dt5_s0",
+      "zpe": 6014.344637460849,
+      "se": 2.7458780048334654,
+      "hole_frac": 8.021444787180281e-09,
+      "clean": false
+     }
+    ],
+    "s7_scratch_seed2": [
+     {
+      "tag": "s7_scratch_seed2_dt5_s0",
+      "zpe": 5135.8086954429655,
+      "se": 2.9526527484656073,
+      "hole_frac": 0.000909394693679419,
+      "clean": false
+     }
+    ],
+    "s7_transfer_seed1": [
+     {
+      "tag": "s7_transfer_seed1_dt5_s0",
+      "zpe": 6409.494000410215,
+      "se": 2.7704260045779803,
+      "hole_frac": 4.824862943334944e-08,
+      "clean": true
+     }
+    ],
+    "s7_transfer_seed2": [
+     {
+      "tag": "s7_transfer_seed2_dt5_s0",
+      "zpe": 5767.849275344796,
+      "se": 141.00908781376327,
+      "hole_frac": 0.00014893684143247254,
+      "clean": false
+     }
+    ]
+   }
+  }
+ }
+}
