@@ -1,0 +1,13 @@
+fig,panel,file,status,source_path_or_generator,notes
+mwo,a,mwo_a_schedule_v2.csv,real,"<home>/mmml-perf/mmml/md/alchemy.py (S1_ML,S2_ELEC,S2_VDW_V2; make_real.py)","32 states; ljfix checkout lacks v2, mmml-perf has it"
+mwo,b,mwo_b_dGsolv_dHvap.csv,real,"<home>/training/watmeoh/freeenergy/{mlmm,results_classical.json}, thermo/dhvap_*.json, scorecard/exp_reference.md","ML/MM dG, classical, exp verified; ML/MM+density rows and water ML/MM dHvap 10.59 are user-supplied (file says 10.315); see verification column"
+mwo,c,mwo_c_mixing_At.csv,real,<home>/training/watmeoh/mixing/results_mlmm.json + runs/classical/A/L3.2/r0*/zprof_*.npz,"3 classical + 10 ML/MM L32 runs (b original, g guard), downsampled <=2000 rows"
+mwo,f,mwo_f_overlap_water_fwd.csv,real,<home>/training/octanol/freeenergy/mlmm_chain/ft3sol_100/_views/water_fwd_f000 (overlap_water.py),"recomputed with pymbar on CPU; S1 and S2 stage blocks, no S1-S2 cross terms; min adjacent 0.0327 matches stored"
+kowlj,"a,b",kowlj_ab_chains_frame0.csv,real,<home>/training/octanol/freeenergy/mlmm_chain/ft3sol_100/kow_results_multiframe.json,frame 0 only; MBAR/BAR/TI fwd+rev
+kowlj,"a,b",kowlj_ab_classical_replicas.csv,real,<home>/training/octanol/freeenergy/classical/kow_results.json,classical per-replica reference
+kowlj,"a,b",kowlj_ab_chains_frames1to4_dummy.csv,dummy,make_dummy.py,placeholder for unfinished frames 1-4; replace when jobs finish
+kowlj,c,kowlj_c_logKow.csv,real,kow_results_multiframe.json; classical/kow_results.json,-1.07+-0.17+-0.57; classical -0.73+-0.07
+kowlj,d,kowlj_d_dcm_dHvap_T.csv,real,<home>/analysis/refcheck_2026-11-17/s3/s3_refit_dcm_repro.json,lambda_eps 1.1513; kJ/mol; 6 T points; advisor wants regeneration with clean volume
+kowlj,d,kowlj_d_dcm_dHvap_T_rho1.260.csv,real,<home>/analysis/refcheck_2026-11-17/s3/s3_refit_dcm_rho1.260.json,"alt volume, lambda 1.201; not the paper value"
+kowlj,e,kowlj_e_B2_vs_lambda_eps.csv,real,"<home>/analysis/virial_B2/results/B2_table.csv, B2_summary.json","endpoints only (stock, tuned), CGenFF, experiment"
+kowlj,e,kowlj_e_B2_vs_lambda_eps_dummy_scan.csv,dummy,make_dummy.py,intermediate lambda scan placeholder
