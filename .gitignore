@@ -3,3 +3,7 @@ out_smoke/
 __pycache__/
 *.pyc
 .env
+
+# publisher figure images used for digitisation: kept locally, not versioned
+data/expt_rdf/source/*.png
+data/expt_rdf/source/*.jpg

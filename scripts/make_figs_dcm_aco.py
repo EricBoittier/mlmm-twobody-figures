@@ -146,7 +146,11 @@ def draw_ref(b,kind,fn,o,lo,hi,info,key):
     if ref is None: return None
     r,g,lab=ref; lab=lab or REF_LAB[kind]
     b.plot(r,g+o,color=K,ls=(0,(1.5,1.5)),lw=0.9,zorder=5,label=lab if not info.get('ref_drawn') else None); info['ref_drawn']=True
-    p=first_peak(r,g,lo,hi); b.plot([p[0]],[p[1]+o],'v',color=K,ms=2.5,mew=0,zorder=6)
+    p=first_peak(r,g,lo,hi)
+    m=(r>=lo)&(r<=hi); rin=r[m]
+    if p[0]>=rin[-2] or p[0]<=rin[1]:            # maximum sits on the window edge: no first peak in [lo, hi] (shoulder only)
+        info.setdefault('ref_pk',{})[key]=(None,hi); return ref
+    b.plot([p[0]],[p[1]+o],'v',color=K,ms=2.5,mew=0,zorder=6)
     info.setdefault('ref_pk',{})[key]=p
     return p
 
@@ -241,10 +245,10 @@ def fig(kind):
         b.set_xlabel('r (Å)'); b.set_ylabel('g(r) + offset'); b.set_xlim(1.5,12); b.set_ylim(-0.1,5.0+(0.3 if info.get('ref_pk') else 0.0)); grid(b)
         for k,nm,o,lo,hi in (('C(O)-C(O)','C(O)--C(O)',0.0,3.0,6.0),('O-H(methyl)','O--H(methyl)',2.4,1.8,3.6)):
             pm=info['pk'][(k,'ML/MM')]; pc=info['pk'][(k,'CGenFF')]
-            rp=info.get('ref_pk',{}).get(k); rl=f"\nRef. {rp[0]:.2f} Å, {rp[1]:.2f}" if rp else ''
+            rp=info.get('ref_pk',{}).get(k); rl=''
             # a 4th line (reference) appears when data/expt_rdf/aco_{cc,oh}.csv exist; the block then starts one line higher (ylim +0.3) to stay above the plateau
             block(b,11.85,o+2.05+(0.3 if rp else 0.0),[(nm,'0.1'),(f'ML/MM {pm[0]:.2f} Å, {pm[1]:.2f}',ML),(f'CGenFF {pc[0]:.2f} Å, {pc[1]:.2f}',MM)]
-                  +([(f'Ref. {rp[0]:.2f} Å, {rp[1]:.2f}',K)] if rp else []),ha='right',va='top',fs=6.8)
+                  +([((f'Ref. {rp[0]:.2f} Å, {rp[1]:.2f}' if rp[0] is not None else f'Ref. no max. < {rp[1]:.1f} Å'),K)] if rp else []),ha='right',va='top',fs=6.8)
         info['b2']=b2(c,'aco_c_B2.csv','exp_LemmonSpan2006_EOS','experiment',None)
         rr=render_panel(d,'*aco*box*.png')
     for ax,s in zip((a,b,c),'abc'): tag(ax,'('+s+')')
@@ -260,7 +264,7 @@ def fig(kind):
         if y not in ll: hh.append(x); ll.append(y)
     rh,rl=repeats_legend_handles(ML)   # explains the bands of panel (a)
     hh+=rh; ll+=['(a) replicas','(a) replica mean',r'(a) $\pm$1 SD',r'(a) $\pm$SE of mean','(a) equilibration']
-    ll=[{'RMC (neutron+X-ray), Ref.':'RMC fit\n(neutron+X-ray)','Ref. (neutron diffraction + model), Ref.':'Ref. (diffr.\n+ model)'}.get(x,x) for x in ll]
+    ll=[{'RMC (neutron+X-ray), Ref.':'RMC fit\n(neutron+X-ray)','RMC fit to neutron+X-ray F(Q), Pothoczki 2010':'RMC fit to\nneutron+X-ray F(Q)\n(Pothoczki 2010)','Ref. (neutron diffraction + model), Ref.':'Ref. (diffr.\n+ model)'}.get(x,x) for x in ll]
     # column 1 = series, column 2 = the (a) conventions (legend fills column-wise); pad column 1 with blank entries if shorter
     from matplotlib.patches import Patch
     ns=len(ll)-len(rh); nr=max(ns,len(rh))
