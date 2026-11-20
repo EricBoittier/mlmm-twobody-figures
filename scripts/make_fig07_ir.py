@@ -271,6 +271,35 @@ def main_fig():
     finish(fig, 'fig07_ir')
 
 
+# =====================================================================================================
+# SI figure: ordering
+# =====================================================================================================
+def si_fig():
+    o = ordering_stats(); fig, ax = plt.subplots(2, 3, figsize=(7.1, 4.4), gridspec_kw=dict(left=0.075, right=0.985, top=0.94, bottom=0.095, wspace=0.40, hspace=0.50))
+    ax = ax.ravel(); nm = {'mlmm': 'ML/MM', 'cgenff': 'CGenFF'}; col = {'mlmm': ML, 'cgenff': MM}
+    spec = [('g', r'$g(r)$ (centroids)', (0, 2.0), 1.0), ('g1', r'$g_1(r)=\langle\cos\theta_{ij}\rangle$', (-0.3, 0.45), 0.0), ('g2', r'$g_2(r)=\langle P_2(\cos\theta_{ij})\rangle$', (-0.1, 0.25), 0.0),
+            ('anti_frac', r'antiparallel pairs, $\cos\theta<-0.5$ (fraction)', (0.1, 0.45), 0.25), ('GK', r'cumulative $G_{\rm K}(r)$', (-1.2, 2.2), 1.0)]
+    for k, (key, yl, yr, base) in enumerate(spec):
+        a = ax[k]
+        for tag in ('mlmm', 'cgenff'):
+            rc = o[tag]['rc']; m, e = mse(o[tag]['c'][key]); a.fill_between(rc, m - e, m + e, color=col[tag], alpha=0.3, lw=0); a.plot(rc, m, color=col[tag], lw=1.0, ls='-' if tag == 'mlmm' else (0, (3.5, 1.5)), label=nm[tag])
+        a.axhline(base, color=INK2, lw=0.5, ls=':'); a.set_xlim(3.6 if key in ('g1', 'g2', 'anti_frac') else (2.5 if key == 'g' else 0), 15); a.set_ylim(*yr); a.set_xlabel(r'$r$ (Å)'); a.set_ylabel(yl, fontsize=6.8); ticks_inside(a)
+        lab(a, f'({"abcdef"[k]})', dx=-0.03)
+    ax[0].legend(frameon=False, loc='upper right', handlelength=1.4)
+    # table-like panel (f): first-shell numbers
+    a = ax[5]; a.axis('off'); lab(a, '(f)', dx=-0.03)
+    lines = ['pair fractions: antiparallel (cos<$-$0.5),', 'parallel (cos>0.5); random 0.25 each']
+    for tag in ('mlmm', 'cgenff'):
+        cu = o[tag]['c']; rc = o[tag]['rc']; out = []
+        for r1 in (6.0, 7.4):
+            j = np.argmin(abs(rc + 0.125 - r1)); n_, ne = mse(cu['nnb'][:, j:j + 1]); a_, ae = mse(cu['anti'][:, j:j + 1] / cu['nnb'][:, j:j + 1]); p_, pe = mse(cu['par'][:, j:j + 1] / cu['nnb'][:, j:j + 1])
+            out.append(f'r<{r1:.1f} Å: n {n_[0]:.1f}, anti {a_[0]:.3f}, par {p_[0]:.3f}')
+        lines += [nm[tag] + ':'] + ['  ' + s_ for s_ in out]
+    lines += ['block SE (5 blocks) <= 0.001 (lower bound)', 'box G_K, these frames:', f'  ML/MM {o["mlmm"]["GKbox"][0]:.2f}$\\pm${o["mlmm"]["GKbox"][1]:.2f}, CGenFF {o["cgenff"]["GKbox"][0]:.2f}$\\pm${o["cgenff"]["GKbox"][1]:.2f}', '  (SI S12, CGenFF-q: 0.31, 1.88)']
+    a.text(0.0, 0.97, '\n'.join(lines), transform=a.transAxes, fontsize=5.6, va='top', ha='left', color=INK, linespacing=1.35)
+    finish(fig, 'figS15_ir_ordering')
+
+
 if __name__ == '__main__':
     if 'budget' in args.ir_only: print('== Fig. S16 (IR budget)'); si_budget()
     if 'main' in args.ir_only: print('== Fig. 5 (IR hero)'); main_fig()
