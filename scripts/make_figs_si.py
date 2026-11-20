@@ -173,6 +173,30 @@ def figS04():
     save(fig, SI + 'figS04_stress_fd.pdf')
 
 
+# ---------------------------------------------------------------------------------------------- S05
+def figS05():
+    d = json.load(open(H + 'results/s1_raw/viri_forensics_runs.json'))
+    ref = {('DCM', 'val_start'): -1392.20, ('ACO', 'val_start'): -1910.56, ('DCM', 'model.crd'): -4287.8}
+
+    def clean(r):
+        s = r['start']; k = 'val_start' if s.startswith('val_start') and 'MP2' not in s else ('model.crd' if s.startswith('model.crd') and r['molecule'] == 'DCM' else None)
+        return ref.get((r['molecule'], k)) if k else r.get('call1_trace')
+    rows = [r for r in d if r.get('call1_trace') is not None]
+    fig, ax = plt.subplots(figsize=(7 * 0.7, 3.0), constrained_layout=True)
+    for i, r in enumerate(rows):
+        c = clean(r); tr = r['call1_trace']; bad = abs(tr - c) > 1.0
+        ax.plot([i - 0.35, i + 0.35], [c, c], color=K, lw=0.9, zorder=2)
+        ax.plot(i, tr, marker='o' if r['molecule'] == 'DCM' else 's', ms=3.8, mfc=ROLE['flag'] if bad else 'none', mec=ROLE['flag'] if bad else ML, zorder=3, ls='none')
+    ax.plot([], [], 'o', mec=ML, mfc='none', label='DCM (open) / acetone (square), within $\\pm$1 kcal/mol')
+    ax.plot([], [], 'o', color=ROLE['flag'], label='biased first callback (excluded)')
+    ax.plot([], [], color=K, lw=0.9, label='value logged by accepted runs from that start')
+    ax.set(xlabel='NpT / NVT start index', ylabel='first-callback strain-virial trace ' + KC)
+    ax.set_ylim(-4500, -300); ax.legend(frameon=False, loc='upper left', fontsize=5.6)
+    nb = sum(abs(r['call1_trace'] - clean(r)) > 1 for r in rows)
+    note(ax, f'{nb} of {len(rows)} starts biased', 'br')
+    save(fig, SI + 'figS05_virial_guard.pdf')
+
+
 # ---------------------------------------------------------------------------------------------- S10
 def figS10():
     R = H + 'results/s7/'; T = MR + 'training/acodcm_mp2/results/'
