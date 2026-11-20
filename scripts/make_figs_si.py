@@ -158,6 +158,24 @@ def figS03():
     save(fig, SI + 'figS03_rotation_maps.pdf')
 
 
+# ---------------------------------------------------------------------------------------------- S10
+def figS10():
+    R = H + 'results/s7/'; T = MR + 'training/acodcm_mp2/results/'
+    fig, axs = plt.subplots(1, 2, figsize=(7 * 0.85, 2.9), constrained_layout=True, sharey=False)
+    for ax, mol, nm, l in zip(axs, ('dcm', 'aco'), ('DCM', 'Acetone'), 'ab'):
+        tf = [T + f'curves_{mol}_mp2_transfer.npz'] + [R + f'curves_{mol}_mp2_transfer_seed{s}.npz' for s in (1, 2)]
+        sc = [T + f'curves_{mol}_mp2_scratch.npz'] + [R + f'curves_{mol}_mp2_scratch_seed{s}.npz' for s in (1, 2)]
+        for fs, c, lab in ((tf, ML, 'transfer from PET-OMol-L weights'), (sc, ROLE['lam'], 'random start')):
+            for j, f in enumerate(fs):
+                d = np.load(f); ax.plot(d['epoch'], d['valid_energy_mae'], color=c, lw=0.8, alpha=0.9 if j == 0 else 0.45, label=lab if j == 0 else None)
+        pv = np.load(T + f'preds_{mol}_student_valid.npz'); mae = np.abs(pv['E_pred'] - pv['E_ref']).mean()
+        ax.axhline(mae, color=K, ls=':', lw=0.9, label='PET-OMol-L-trained model'); ax.text(395, mae * 1.05, f'{mae:.2f}', fontsize=6, ha='right', va='bottom')
+        ax.set(xlabel='epoch', ylabel=r'validation energy MAE ' + KC, yscale='log', xlim=(0, 400)); L(ax, l)
+        ax.text(0.04, 0.04, nm, transform=ax.transAxes, fontsize=7, weight='bold')
+    axs[0].legend(frameon=False, loc='upper right', fontsize=5.8)
+    save(fig, SI + 'figS10_mp2_transfer.pdf')
+
+
 ALL = dict(fig02=fig02, S01=figS01, S02=figS02, S03=figS03, S04=figS04, S05=figS05, S06=figS06, S07=figS07, S08=figS08, S09=figS09,
            S10=figS10, S11=figS11, S12=figS12, fig03=fig03)
 if __name__ == '__main__':
