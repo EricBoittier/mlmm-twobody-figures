@@ -215,6 +215,26 @@ def figS10():
     save(fig, SI + 'figS10_mp2_transfer.pdf')
 
 
+# ---------------------------------------------------------------------------------------------- S01 / S12 (no data)
+def figS01():
+    """(a) throughput: no timings yet (GPU job 273925 pending). (b) |E(rh)-E(rh=8)|/N at MM endpoint 9 A, 20 NpT frames (36 A boxes), mean +- SE over frames."""
+    fig, axs = plt.subplots(1, 2, figsize=(7, 2.7), constrained_layout=True)
+    ax = axs[0]; ax.set(xlabel=r'outer ML switch radius $r_\mathrm{h}$ (Å) / MM endpoint (Å)', ylabel=r'ns day$^{-1}$', xlim=(5.5, 13.5)); ax.set_xticks([6, 7, 8, 9, 11, 13]); L(ax, 'a')
+    ax.text(0.5, 0.5, 'no GPU timings yet\n(job 273925 pending)', transform=ax.transAxes, ha='center', va='center', fontsize=7, color='0.4')
+    ax = axs[1]; fr = AN + 'cutoff_cost/frames/'
+    for mol, nm, c, mk in (('dcm', 'DCM', DCMC, 'o'), ('aco', 'Acetone', ACOC, 's')):
+        E_ = {rh: np.load(fr + f'npt36_{mol}_rh{rh}_mm9.npz', allow_pickle=False) for rh in (6, 7, 8)}
+        nmol = int(__import__('json').loads(str(E_[8]['meta']))['n_mol']); xs, ys, es = [], [], []
+        for rh in (6, 7):
+            d = np.abs(E_[rh]['E'] - E_[8]['E']) * 23.060549 / nmol          # per frame, kcal/mol per molecule
+            xs.append(rh); ys.append(d.mean()); es.append(d.std(ddof=1) / np.sqrt(len(d)))
+            print(f'  S01b {nm} rh={rh}: |dE|/N = {d.mean():.3f} +- {es[-1]:.3f} kcal/mol (SE over {len(d)} frames; N={nmol})')
+        ax.errorbar(xs, ys, yerr=es, color=c, marker=mk, ms=3.5, capsize=2.5, lw=0.9, label=f'{nm} ($N={nmol}$)')
+    ax.plot([8], [0], 'k*', ms=5, label='reference $r_\\mathrm{h}=8$ Å')
+    ax.set(xlabel=r'outer ML switch radius $r_\mathrm{h}$ (Å), MM endpoint 9 Å', ylabel=r'$|\Delta E|/N$ ' + KC, xlim=(5.5, 8.5), ylim=(-0.05, None)); ax.set_xticks([6, 7, 8]); ax.legend(frameon=False, fontsize=5.8, loc='upper right'); L(ax, 'b')
+    save(fig, SI + 'figS01_cost_cutoff.pdf')
+
+
 # ---------------------------------------------------------------------------------------------- fig03 engines
 def fig03():
     EP = AN + 'engine_parity/'
