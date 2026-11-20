@@ -30,5 +30,41 @@
   "k": 22,
   "hh": 0.6807340487933039,
   "eval_hh": 0.6807340487933039
+ },
+ "dcm_mono": {
+  "geometry": "X0 (model minimum) of $MLMM_ROOT/training/acodcm_mp2/dmc/runs/dcm/mono_w/hole_transfer_o1c150_lr5e-4_w20k_dt5_s0/dmc.npz",
+  "rod": false,
+  "px_per_A": 110,
+  "fov_A": 7.0,
+  "orientation": "overlap-minimising random-rotation search (seed 0), largest extent horizontal",
+  "driver": "render_fig3d_provenance.py.txt",
+  "date": "2026-11-20"
+ },
+ "dcm_dimer": {
+  "geometry": "X0 (model minimum) of $MLMM_ROOT/training/acodcm_mp2/dmc/runs/dcm/dimer_w/hole_transfer_o1c150_lr5e-4_w20k_dt5_s0/dmc.npz",
+  "rod": false,
+  "px_per_A": 110,
+  "fov_A": 9.5,
+  "orientation": "overlap-minimising random-rotation search (seed 0), largest extent horizontal",
+  "driver": "render_fig3d_provenance.py.txt",
+  "date": "2026-11-20"
+ },
+ "aco_mono": {
+  "geometry": "X0 (model minimum) of $MLMM_ROOT/training/acodcm_mp2/dmc/runs/aco/mono_w/refined_o1c300lr5e-4_w20k_dt5_s0/dmc.npz",
+  "rod": false,
+  "px_per_A": 110,
+  "fov_A": 7.0,
+  "orientation": "overlap-minimising random-rotation search (seed 0), largest extent horizontal",
+  "driver": "render_fig3d_provenance.py.txt",
+  "date": "2026-11-20"
+ },
+ "aco_dimer": {
+  "geometry": "X0 (model minimum) of $MLMM_ROOT/training/acodcm_mp2/dmc/runs/aco/dimer_w/refined_o1c300lr5e-4_w20k_dt5_s0/dmc.npz",
+  "rod": false,
+  "px_per_A": 110,
+  "fov_A": 9.5,
+  "orientation": "overlap-minimising random-rotation search (seed 0), largest extent horizontal",
+  "driver": "render_fig3d_provenance.py.txt",
+  "date": "2026-11-20"
  }
 }

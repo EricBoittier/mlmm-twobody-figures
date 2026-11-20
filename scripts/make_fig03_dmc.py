@@ -1,14 +1,17 @@
 """Main-text Fig. 3 (fig:dmc): holes in the ML pair potential of DCM and their repair (DMC work), out/fig03_dmc.pdf.
-Source: <manuscript>/figdata/dmc/make_fig_dmc_holes_v2.py (manuscript commit 8471148; the committed figures/main/fig03_dmc.pdf is
-byte-identical to that script's fig_dmc_holes_v2.pdf). Only the input paths (now data/), the output (out/), the palette import
-(figstyle.ROLE, same hex values as before) and the dropped PNG/PROOF/numbers_used.json side outputs differ.
+Origin: <manuscript>/figdata/dmc/make_fig_dmc_holes_v2.py (manuscript commit 8471148). Review round 1 (20 Nov 2026) changed panel d
+(repaired RI-MP2-transfer models of DCM and acetone only, renders as overlays), the panel-c key (coloured text) and text sizes.
 Data (provenance: extract/fig03_figS_fq_embedded/build_figdata.py):
   data/figdata/dmc_holes/transfer_path.json          H2-elimination path scan, RI-MP2 / PET student / repaired model (panel b)
   data/figdata/dmc_holes/preds_holetest_{pet,repaired}.npz   held-out walker energies E, E_ref (RI-MP2), group, name (panels a, c)
-  data/figdata/dmc_holes/s9_dmc_zpe_dcm.json         DCM monomer DMC ZPE of the old models and references (panel d, left)
-  data/figdata/dmc_holes/repaired_mono_zpe_runs.json repaired-model monomer ZPE runs (5k walkers x 3 seeds, 20k walkers)
-  data/figdata/dmc_holes/dmc_conv_table_19Nov.csv    dimer D0 table (panel d, right; incl. the DCM 1e6-walker D0 = 3.10 kcal/mol)
-  data/renders/dmc_holes/*.png, render_info.json     POV-Ray renders (raster, not regenerated here; extract/fig03_figS_fq_embedded/render_gallery.py)
+  data/figdata/dmc_holes/dmc_conv_table_19Nov.csv    DMC table (panel d): monomer E0 (20k walkers) and dimer D0 (column D0_mono20k,
+                                                     i.e. with the 20k-walker monomer, as in the manuscript) of the repaired
+                                                     RI-MP2-transfer models, DCM and acetone, 2e4 and 1e6 walkers
+  data/figdata/dmc_holes/zpe_d0_refs_fig3d.json      harmonic / empirical-anharmonic ZPE, De, harmonic D0 (manuscript values)
+  (review round 1, 20 Nov 2026: panel d simplified to the repaired RI-MP2-transfer models only, acetone added, renders as overlays;
+   s9_dmc_zpe_dcm.json / repaired_mono_zpe_runs.json (old-model ZPEs) are no longer plotted)
+  data/renders/dmc_holes/*.png, render_info.json     POV-Ray renders (raster, not regenerated here; extract/fig03_figS_fq_embedded/render_gallery.py;
+                                                     {dcm,aco}_{mono,dimer}.png: render_fig3d_provenance.py.txt)
 """
 import csv, json, sys, os
 from pathlib import Path
@@ -17,7 +20,6 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.gridspec import GridSpec, GridSpecFromSubplotSpec
-from matplotlib.lines import Line2D
 from PIL import Image
 
 REPO = Path(__file__).resolve().parent.parent
@@ -60,7 +62,8 @@ def put_image(ax, name, cx, cy, in_per_A):
 
 
 # ---------------------------------------------------------------------------------------------------
-fig = plt.figure(figsize=(7.1, 6.8))
+FW, FH = 7.1, 6.8
+fig = plt.figure(figsize=(FW, FH))
 gs = GridSpec(2, 2, figure=fig, left=0.085, right=0.985, top=0.97, bottom=0.075, wspace=0.20, hspace=0.30,
               width_ratios=[0.47, 0.53], height_ratios=[1.12, 0.92])
 
@@ -82,7 +85,7 @@ for k, (key, title, idx) in enumerate(cells):
     col, row = k % 2, k // 2
     x0, ytop = col * cw + (0.06 if col else 0.0), Ha - TOP - row * ch
     xr = x0 + cw - 0.14
-    ga.text(x0 + 0.02, ytop, title, fontsize=7.5, fontweight="bold", va="top", ha="left")
+    ga.text(x0 + 0.02, ytop, title, fontsize=8, fontweight="bold", va="top", ha="left")
     ipa = IPA_DIM if key == "dimerhole" else IPA_MONO
     put_image(ga, key, x0 + cw * 0.5 + 0.12, ytop - 0.47, ipa)
     hh_ = RINFO[key]["hh"]
@@ -93,8 +96,8 @@ for k, (key, title, idx) in enumerate(cells):
     else:
         rows_ += [("repaired", f"{RINFO['repaired_walker']['V_kcal']:.1f}", NEW), ("RI-MP2", "n/a", INK2)]
     for j, (l_, v_, c_) in enumerate(rows_):
-        ga.text(x0 + 0.05, ty - j * 0.108, l_, fontsize=7, color=c_, ha="left", va="top")
-        ga.text(xr, ty - j * 0.108, v_, fontsize=7, color=c_, ha="right", va="top")
+        ga.text(x0 + 0.05, ty - j * 0.125, l_, fontsize=7.5, color=c_, ha="left", va="top")
+        ga.text(xr, ty - j * 0.125, v_, fontsize=7.5, color=c_, ha="right", va="top")
 ga.plot([0.04, 0.04 + 1.0 * IPA_MONO], [Ha - 0.40] * 2, color=INK, lw=0.8, solid_capstyle="butt")
 ga.text(0.04 + IPA_MONO + 0.03, Ha - 0.40, "1 Å", fontsize=7, ha="left", va="center")
 ga.plot([cw + 0.10, cw + 0.10 + 2 * IPA_DIM], [Ha - 0.40 - ch] * 2, color=INK, lw=0.8, solid_capstyle="butt")
@@ -114,9 +117,9 @@ gb.set_xlim(1.96, 0.56); gb.set_xticks([1.8, 1.6, 1.4, 1.2, 1.0, 0.8, 0.6]); gb.
 gb.set_xlabel("H$\\cdots$H distance on the H$_2$-elimination path (Å)"); gb.set_ylabel("E − E$_{min}$ (kcal mol$^{-1}$)")
 gb.axhline(0, color=INK2, lw=0.4, zorder=1)
 gb.grid(True, color=GRID, lw=0.5); gb.set_axisbelow(True)
-gb.text(1.28, 92, "RI-MP2", color=INK, fontsize=7.5, ha="center", va="center", fontweight="bold")
-gb.text(1.28, 78, "repaired model", color=NEW, fontsize=7.5, ha="center", va="center", fontweight="bold")
-gb.text(1.52, -15, "PET student (before repair)", color=OLD, fontsize=7.5, ha="center", va="center", fontweight="bold")
+gb.text(1.28, 92, "RI-MP2", color=INK, fontsize=8, ha="center", va="center", fontweight="bold")
+gb.text(1.28, 78, "repaired model", color=NEW, fontsize=8, ha="center", va="center", fontweight="bold")
+gb.text(1.52, -15, "PET student (before repair)", color=OLD, fontsize=8, ha="center", va="center", fontweight="bold")
 # gap bracket at the right end
 gx = 0.625
 gb.annotate("", xy=(gx, mp2[-1]), xytext=(gx, pet[-1]), arrowprops=dict(arrowstyle="<->", color=OLD, lw=0.8, shrinkA=0, shrinkB=0))
@@ -162,71 +165,89 @@ st = {k: (mae(Eo, s_), mae(En, s_)) for k, s_ in (("all", w), ("mono", w & mono)
 gc.text(392, 330, "y = x", color=INK, fontsize=7, ha="right", va="top")
 gc.text(398, 2, f"MAE, {int(w.sum())} held-out walkers (kcal mol$^{{-1}}$)\nmonomers {st['mono'][0]:.0f} → {st['mono'][1]:.0f}\ndimers {st['dimer'][0]:.0f} → {st['dimer'][1]:.0f}",
         fontsize=7, ha="right", va="bottom", linespacing=1.3, color=INK)
-hnd = [Line2D([], [], marker="o", ls="", mfc="white", mec=OLD, mew=0.9, ms=4, label="PET student"),
-       Line2D([], [], marker="o", ls="", mfc=NEW, mec=NEW, ms=4, label="repaired"),
-       Line2D([], [], marker="o", ls="", mfc=INK2, mec=INK2, ms=3.5, label="monomer"), Line2D([], [], marker="s", ls="", mfc=INK2, mec=INK2, ms=3.3, label="dimer")]
-gc.legend(handles=hnd, loc="upper right", frameon=False, handletextpad=0.2, borderaxespad=0.1, labelspacing=0.3, bbox_to_anchor=(1.0, 1.0))
+# key as coloured text (series identity by colour; marker shape = monomer / dimer)
+for j, (t_, c_) in enumerate((("PET student (open)", OLD), ("repaired (filled)", NEW))):
+    gc.text(392, 518 - j * 24, t_, color=c_, fontsize=7.5, ha="right", va="top", fontweight="bold")
+gc.text(392, 470, "○ monomer   □ dimer", color=INK, fontsize=7.5, ha="right", va="top")
 letter(gc, "c", x=-0.2, y=1.0)
 gc.set_title("held-out DMC walkers from the old-model runs (DCM)", fontsize=7.5, loc="left", pad=3, color=INK)
 
-# ============================================ (d) ZPE and D0 =======================================
-sd = GridSpecFromSubplotSpec(1, 2, subplot_spec=gs[1, 1], width_ratios=[1.75, 0.95], wspace=0.60)
-gz, gd = fig.add_subplot(sd[0]), fig.add_subplot(sd[1])
-s9 = json.load(open(D / "s9_dmc_zpe_dcm.json")); dz = s9["zpe"]["dcm"]
-cats = [("pet", "PET"), ("transfer", "MP2-\ntransfer"), ("scratch", "MP2-\nscratch")]
-for xi, (key, lab) in enumerate(cats):
-    runs = [r for r in dz["models"][key]["runs"] if "_dt5_" in r["tag"]]
-    for j, r in enumerate(runs):
-        x = xi + (j - (len(runs) - 1) / 2) * 0.16
-        clean = r["clean"]
-        gz.errorbar(x, r["zpe"], yerr=r["se"], fmt="o", ms=4.0, mfc=(OLD if clean else "white"), mec=OLD, mew=0.9, ecolor=OLD, elinewidth=0.8, capsize=1.5, zorder=5)
-RR = json.load(open(D / "repaired_mono_zpe_runs.json"))
-reps = [(r["zpe_cm"], r["zpe_block_se_cm"]) for k, r in sorted(RR.items()) if k.startswith("mono/") and "_dt5_s" in k]
-for j, (z, e) in enumerate(reps):
-    gz.errorbar(3 + (j - 1) * 0.16, z, yerr=e, fmt="o", ms=4.0, mfc=NEW, mec=NEW, ecolor=NEW, elinewidth=0.8, capsize=1.5, zorder=5)
-r20 = RR["mono_w/hole_transfer_o1c150_lr5e-4_w20k_dt5_s0"]
-gz.errorbar(3.0, r20["zpe_cm"], yerr=r20["zpe_block_se_cm"], fmt="D", ms=4.2, mfc="white", mec=NEW, mew=1.0, ecolor=NEW, capsize=1.5, elinewidth=0.8, zorder=6, ls="")
-refs = [(dz["mp2_lit"]["def2-TZVPP"]["zpe_harm_cm"], "MP2 harmonic", (0, (1, 1.5))),
-        (dz["zpe_empirical_cm"], "empirical anharmonic", (0, (4, 2))),
-        (dz["exp_half_sum_nu_cm"], "expt. ½ $\\Sigma\\nu$", "-")]
-for v, lab, ls in refs:
-    gz.axhline(v, color=INK, lw=0.7, ls=ls, zorder=2)
-for v, t_ in ((refs[0][0], "harm."), (refs[1][0], "emp."), (refs[2][0], "expt.")):
-    gz.text(3.62, v, f"{t_} {v:.0f}", fontsize=7, ha="left", va="center", color=INK)
-gz.set_xlim(-0.5, 3.6); gz.set_ylim(4900, 6760)
-gz.set_xticks([0, 1, 2, 3]); gz.set_xticklabels([c[1] for c in cats] + ["repaired"], fontsize=7)
-gz.set_ylabel("DCM monomer ZPE, DMC (cm$^{-1}$)")
-gz.grid(True, axis="y", color=GRID, lw=0.5); gz.set_axisbelow(True)
-gz.text(-0.20, 5600, "run with holes", color=OLD, fontsize=7, ha="left", va="center")
-gz.plot([-0.34], [5600], "o", ms=4, mfc="white", mec=OLD, mew=0.9, clip_on=False)
-gz.text(-0.20, 5440, "hole-free run", color=OLD, fontsize=7, ha="left", va="center")
-gz.plot([-0.34], [5440], "o", ms=4, mfc=OLD, mec=OLD, mew=0.9, clip_on=False)
-letter(gz, "d", x=-0.36, y=1.0)
-
-# D0 panel
+# ============================================ (d) ZPE and D0, repaired RI-MP2-transfer models =========
+# DCM and acetone; monomer ZPE (left) and dimer D0 (right); faint POV-Ray renders of the monomer / dimer minimum behind each column.
+REF = json.load(open(D / "zpe_d0_refs_fig3d.json"))
 rows = list(csv.DictReader(open(D / "dmc_conv_table_19Nov.csv")))
-def d0(mol, N, warm=None):
-    out = [(float(r["D0"]), float(r["D0_se"])) for r in rows if r["mol"] == mol and r["system"] == "dimer" and int(float(r["N"])) == N
-           and float(r["dt"]) == 5.0 and "refined" in r["run"] and (warm is None or (r["warm"] == "True") == warm)]
+def pick(mol, system, N, runs=None, warm=None):
+    out = [r for r in rows if r["mol"] == mol and r["system"] == system and int(float(r["N"])) == N and float(r["dt"]) == 5.0
+           and (runs is None or any(r["run"].endswith(x) for x in runs)) and (warm is None or (r["warm"] == "True") == warm)]
     return out
-dcm20 = [(float(r["D0"]), float(r["D0_se"])) for r in rows if r["mol"] == "dcm" and r["system"] == "dimer" and int(float(r["N"])) == 20000 and float(r["dt"]) == 5.0]
-aco20 = d0("aco", 20000, warm=False); aco1m = d0("aco", 1000000)
-dcm1m = [(float(r["D0"]), float(r["D0_se"])) for r in rows if r["mol"] == "dcm" and r["system"] == "dimer" and int(float(r["N"])) == 1000000 and float(r["dt"]) == 5.0]
-print("dcm1m", dcm1m)
-col = [("DCM", 0, dcm20, 3.09, 3.5621), ("DCM", 1, dcm1m, 3.09, 3.5621), ("acetone", 2, aco20, 4.40, 5.6435), ("acetone", 3, aco1m, 4.40, 5.6435)]
-for nm_, x, vals, harm, de in col:
-    for j, (v, e) in enumerate(vals):
-        gd.errorbar(x + (j - (len(vals) - 1) / 2) * 0.17, v, yerr=e, fmt="o", ms=4.0, mfc=NEW, mec=NEW, ecolor=NEW, elinewidth=0.8, capsize=1.5, zorder=5)
-    gd.plot([x - 0.3, x + 0.3], [harm, harm], color=INK, lw=0.9, ls=(0, (1, 1.2)), zorder=3)
-    gd.plot([x - 0.3, x + 0.3], [de, de], color=INK, lw=0.9, zorder=3)
-gd.set_xlim(-0.55, 3.55)
-gd.set_xticks([0, 1, 2, 3]); gd.set_xticklabels(["DCM\n2e4", "DCM\n1e6", "ace\n2e4", "ace\n1e6"], fontsize=5.6)
-gd.set_ylabel("dimer $D_0$ (kcal mol$^{-1}$)")
+MOL = [("dcm", "DCM", "dcm", "hole_transfer_o1c150_lr5e-4"), ("acetone", "acetone", "aco", "refined_o1c300lr5e-4")]
+mono, dim20, dim1m = {}, {}, {}
+for key, _, m, tag in MOL:
+    mr = pick(m, "mono", 20000, runs=[f"{tag}_w20k_dt5_s{i}" for i in range(3)])
+    z = np.array([float(r["E0"]) for r in mr]); se = np.array([float(r["se"]) for r in mr])
+    mono[key] = (z.mean(), np.sqrt((se ** 2).sum()) / len(se))                 # mean of seeds, combined block SE
+    dim20[key] = [(float(r["D0_mono20k"]), float(r["D0_se"])) for r in pick(m, "dimer", 20000, runs=[f"{tag}_w20k_dt5_s0", f"{tag}_w20k_dt5_s1"])]
+    dim1m[key] = [(float(r["D0_mono20k"]), float(r["D0_se"])) for r in pick(m, "dimer", 1000000)]
+print("mono ZPE", mono); print("D0 2e4", dim20); print("D0 1e6", dim1m)
+
+sd = GridSpecFromSubplotSpec(1, 2, subplot_spec=gs[1, 1], width_ratios=[1.0, 1.0], wspace=0.42)
+gz, gd = fig.add_subplot(sd[0]), fig.add_subplot(sd[1])
+
+def overlay(ax, name, xc, yc, ipa, alpha=0.30):
+    """Faint render centred at data (xc, yc), ipa inches per Angstrom, drawn behind the data."""
+    im, _ = load_rgba(name); a = np.asarray(im).astype(float) / 255.0; a[..., 3] *= alpha
+    pos = ax.get_position(); x0, x1 = ax.get_xlim(); y0, y1 = ax.get_ylim()
+    wd = im.size[0] / PXA * ipa / (pos.width * FW) * (x1 - x0); hd = im.size[1] / PXA * ipa / (pos.height * FH) * (y1 - y0)
+    ax.imshow(a, extent=(xc - wd / 2, xc + wd / 2, yc - hd / 2, yc + hd / 2), aspect="auto", interpolation="lanczos", zorder=0.5)
+    ax.set_xlim(x0, x1); ax.set_ylim(y0, y1)
+
+def ref_seg(ax, x, v, ls, lw=0.9, hw=0.30):
+    ax.plot([x - hw, x + hw], [v, v], color=INK, lw=lw, ls=ls, zorder=3, solid_capstyle="butt")
+
+# ---- monomer ZPE, relative to the model's harmonic ZPE (the two ZPEs differ threefold) ----
+XL = (-0.50, 2.40); HW = 0.24
+gz.set_xlim(*XL); gz.set_ylim(-400, 185)
+for x, (key, lab, _, _) in enumerate(MOL):
+    overlay(gz, "dcm_mono" if key == "dcm" else "aco_mono", x, 100, 0.12, alpha=0.6)
+for x, (key, lab, _, _) in enumerate(MOL):
+    h, e = REF[key]["zpe_harm_cm"], REF[key]["zpe_emp_cm"]; z, se = mono[key]
+    ref_seg(gz, x, 0.0, (0, (1, 1.2)), hw=HW); ref_seg(gz, x, e - h, (0, (4, 2)), hw=HW)
+    gz.errorbar(x, z - h, yerr=se, fmt="o", ms=5.0, mfc=NEW, mec="white", mew=0.5, ecolor=NEW, elinewidth=0.9, capsize=1.8, zorder=6)
+    gz.text(x, z - h - 22, f"{z:.0f}", color=NEW, fontsize=8, ha="center", va="top", zorder=7)
+gz.text(1 + HW + 0.05, 0.0, "harmonic", fontsize=7.5, ha="left", va="center")
+gz.text(1 + HW + 0.05, REF["acetone"]["zpe_emp_cm"] - REF["acetone"]["zpe_harm_cm"], "empirical\nanharm.", fontsize=7.5, ha="left", va="center", linespacing=1.0)
+gz.text(1 + HW + 0.05, mono["acetone"][0] - REF["acetone"]["zpe_harm_cm"], "DMC", color=NEW, fontsize=7, ha="left", va="center", fontweight="bold")
+gz.set_xticks([0, 1]); gz.set_xticklabels([m[1] for m in MOL], fontsize=7.5)
+gz.set_yticks([0, -100, -200, -300, -400])
+gz.set_ylabel("ZPE − harmonic ZPE (cm$^{-1}$)")
+gz.grid(True, axis="y", color=GRID, lw=0.5); gz.set_axisbelow(True)
+gz.set_title("monomer ZPE (cm$^{-1}$)", fontsize=7.5, fontweight="bold", loc="left", pad=3)
+letter(gz, "d", x=-0.50, y=1.02)
+
+# ---- dimer D0 ----
+gd.set_xlim(*XL); gd.set_ylim(0, 6.0)
+for x, (key, lab, _, _) in enumerate(MOL):
+    overlay(gd, "dcm_dimer" if key == "dcm" else "aco_dimer", x, 1.0, 0.078, alpha=0.6)
+for x, (key, lab, _, _) in enumerate(MOL):
+    ref_seg(gd, x, REF[key]["De_kcal"], "-", hw=HW); ref_seg(gd, x, REF[key]["D0_harm_kcal"], (0, (1, 1.2)), hw=HW)
+    for j, (v, e) in enumerate(dim20[key]):
+        gd.errorbar(x - 0.11 + (j - 0.5) * 0.09, v, yerr=e, fmt="o", ms=4.0, mfc="white", mec=NEW, mew=0.9, ecolor=NEW, elinewidth=0.8, capsize=1.3, zorder=6)
+    for j, (v, e) in enumerate(dim1m[key]):
+        gd.errorbar(x + 0.12 + (j - (len(dim1m[key]) - 1) / 2) * 0.07, v, yerr=e, fmt="o", ms=4.0, mfc=NEW, mec="white", mew=0.4, ecolor=NEW, elinewidth=0.8, capsize=1.3, zorder=6)
+    m1 = np.array([v for v, _ in dim1m[key]])
+    s1 = m1.std(ddof=1) / np.sqrt(len(m1)) if len(m1) > 1 else dim1m[key][0][1]
+    print(key, "D0 1e6 mean", m1.mean(), "+-", s1)
+lo = np.mean([v for v, _ in dim20["acetone"]]); hi = np.mean([v for v, _ in dim1m["acetone"]])
+gd.text(1.0, hi + 0.22, f"{hi:.2f} (10$^6$ walkers)", color=NEW, fontsize=7.5, ha="center", va="bottom")
+gd.text(1.0, lo - 0.25, f"{lo:.1f} (2×10$^4$)", color=NEW, fontsize=7.5, ha="center", va="top")
+gd.text(0.25, 2.80, f"{dim1m['dcm'][0][0]:.2f} (10$^6$)", color=NEW, fontsize=7.5, ha="center", va="top")
+gd.text(1 + HW + 0.05, REF["acetone"]["De_kcal"], "$D_e$", fontsize=7.5, ha="left", va="center")
+gd.text(1 + HW + 0.05, REF["acetone"]["D0_harm_kcal"], "harm.\n$D_0$", fontsize=7.5, ha="left", va="center", linespacing=1.0)
+gd.set_xticks([0, 1]); gd.set_xticklabels([m[1] for m in MOL], fontsize=7.5)
+gd.set_ylabel("$D_0$ (kcal mol$^{-1}$)")
 gd.grid(True, axis="y", color=GRID, lw=0.5); gd.set_axisbelow(True)
-gd.legend(handles=[Line2D([], [], color=INK, lw=0.9, label="$D_e$ (model)"), Line2D([], [], color=INK, lw=0.9, ls=(0, (1, 1.2)), label="harmonic $D_0$")],
-          loc="upper left", frameon=False, handlelength=1.5, handletextpad=0.4, borderaxespad=0.0, labelspacing=0.25, bbox_to_anchor=(0.03, 1.03))
-gd.text(0.02, 0.02, "old DCM\nmodels: no\nvalid $D_0$", color=OLD, fontsize=7, ha="left", va="bottom", linespacing=1.15, transform=gd.transAxes)
-gd.set_ylim(0, 7.3)
+gd.set_title("dimer $D_0$ (kcal mol$^{-1}$)", fontsize=7.5, fontweight="bold", loc="left", pad=3)
+
 # ---- save ----------------------------------------------------------------------------------------
 def overlaps(fig):
     import matplotlib.text

@@ -1,0 +1,5 @@
+{
+ "_provenance": "Reference values for Fig. 3d (repaired RI-MP2-transfer models), as reported in the manuscript (v0.tex SI DMC paragraph 'Neither monomer ZPE nor dimer D0 has an experimental value...' and Table tab:dmc-dcm / tab:dmc-aco captions; SI si:sec:dmc). Harmonic ZPE = harmonic frequencies of the repaired model; empirical anharmonic = 1/4 sum(omega_MP2 + nu_exp) (CCCBDB). De = model dimer well depth; harmonic D0 of the same model. DMC values themselves are read from dmc_conv_table_19Nov.csv (column D0_mono20k = D0 with the 20,000-walker monomer, as in the manuscript). Source tree: $MLMM_ROOT/training/acodcm_mp2/dmc (conv_table.py, 19 Nov 2026).",
+ "dcm":     {"zpe_harm_cm": 6572.0, "zpe_emp_cm": 6427.0, "De_kcal": 3.5621, "D0_harm_kcal": 3.09},
+ "acetone": {"zpe_harm_cm": 18477.0, "zpe_emp_cm": 18133.0, "De_kcal": 5.6435, "D0_harm_kcal": 4.40}
+}
