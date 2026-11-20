@@ -317,6 +317,26 @@ def figS10():
     save(fig, SI + 'figS10_mp2_transfer.pdf')
 
 
+# ---------------------------------------------------------------------------------------------- S11
+def figS11():
+    d = json.load(open(H + 'results/s11_hole_tl.json'))
+    fig, axs = plt.subplots(1, 3, figsize=(7, 2.7), constrained_layout=True)
+    p = d['dcm_path']; hh = np.array(p['hh'])
+    ax = axs[0]
+    ax.plot(hh, p['transfer'], color=ROLE['ink2'], ls='--', label='before (MP2 transfer)')
+    ax.plot(hh, p['hole_transfer_o1c150_lr5e-4'], color=ML, label='after (+ hole labels)')
+    ax.plot(hh, p['mp2'], 'o', mfc='none', mec=K, ms=3, label='RI-MP2/def2-TZVP')
+    ax.set(xlabel=r'd(H$-$H) (Å)', ylabel=r'$E-E(1.8\,\mathrm{Å})$ ' + KC); ax.invert_xaxis(); ax.legend(frameon=False, loc='upper left', fontsize=5.8); L(ax, 'a')
+    ax.text(0.96, 0.04, 'DCM H$_2$ elimination', transform=ax.transAxes, ha='right', fontsize=6.5)
+    ax = axs[1]; dummy(ax); ax.set(xlabel=r'd(H$\cdots$Cl) (Å)', ylabel=r'$E_\mathrm{int}$ ' + KC); ax.set_xlim(1.0, 3.0); ax.set_ylim(-60, 20); L(ax, 'b')
+    ax.text(0.96, 0.04, r'DCM H$\cdots$Cl contact', transform=ax.transAxes, ha='right', fontsize=6.5)
+    a = d['aco_paths']['ch_pet']; t = np.array(a['target'])
+    ax = axs[2]
+    ax.plot(t, a['transfer'], color=ROLE['ink2'], ls='--'); ax.plot(t, a['hole_transfer_o1c300_lr5e-4'], color=ML); ax.plot(t, a['mp2'], 'o', mfc='none', mec=K, ms=3)
+    ax.set(xlabel=r'd(C$-$H) (Å)', ylabel=r'$E-E_\mathrm{min}$ ' + KC); ax.text(0.96, 0.04, 'acetone C$-$H stretch', transform=ax.transAxes, ha='right', fontsize=6.5); L(ax, 'c')
+    save(fig, SI + 'figS11_defects.pdf')
+
+
 # ---------------------------------------------------------------------------------------------- S01 / S12 (no data)
 def figS01():
     """(a) throughput: no timings yet (GPU job 273925 pending). (b) |E(rh)-E(rh=8)|/N at MM endpoint 9 A, 20 NpT frames (36 A boxes), mean +- SE over frames."""
