@@ -241,6 +241,137 @@ def fig2():
 
 
 # =====================================================================================================
+# FIG. 4  acetone charges
+# =====================================================================================================
+def fig4():
+    # Fig. 4 uses the manuscript palette (figstyle.ROLE): fixed charges teal, fine-tuned DCMnet n=3 / n=4 plum tints.  The released (QM9) DCMnet is no longer shown.
+    sys.path.insert(0, ROOT)
+    from figstyle import ROLE, apply_palette
+    apply_palette()
+    MM, HY, C_FT4 = ROLE['q_fixed'], ROLE['q_ft3'], ROLE['q_ft4']
+    fig = plt.figure(figsize=(7.0, 6.3))
+    gs = GridSpec(1, 3, figure=fig, width_ratios=[1.0, 1.3, 1.55], left=0.02, right=0.985, top=0.975, bottom=0.675, wspace=0.30)
+    # ---------------- (a) charge sites of the fine-tuned n=3 DCMnet (best repeat, n3_cgenff) on one liquid-phase conformer
+    a = fig.add_subplot(gs[0])
+    d3 = np.load(DCMR + '../v2/charges_120.npz')
+    ic = 0   # conformer index in the 120-monomer test set (approved)
+    q = d3['q_n3_cgenff'][ic]; keep = np.abs(q) > 1e-6
+    # POV-Ray render (renders/render_aco_c0_sites.py): atoms ghosted, sites caramel (q>0) / teal (q<0), radius ~ sqrt|q|
+    from PIL import Image
+    im = Image.open(DATA + 'renders/aco_c0_sites.png').convert('RGBA'); bb = im.split()[3].getbbox(); im = im.crop(bb)
+    a.imshow(np.asarray(im), interpolation='lanczos'); a.set_xticks([]); a.set_yticks([])
+    for s2 in a.spines.values():
+        s2.set_visible(False)
+    h = [Line2D([], [], marker='o', ls='', mfc=ROLE['mlmm'], mec='none', ms=5), Line2D([], [], marker='o', ls='', mfc=ROLE['cgenff'], mec='none', ms=5)]
+    legend_below(a, h, [r'site $q>0$', r'site $q<0$'], ncol=2, dy=0.0)
+    a.text(0.5, -0.20, r'marker size $\propto\sqrt{|q|}$; atoms shaded', transform=a.transAxes, fontsize=5.5, ha='center', va='top', color=ROLE['ink2'])
+    print(f'  fig4a: fine-tuned n=3 (n3_cgenff) conformer {ic}; n sites {keep.sum()}, |q| max {np.abs(q).max():.2f} e, sum q {q.sum():.1e}; POV-Ray render')
+    lab(a, '(a)')
+
+    # ---------------- (b) histograms of per-conformer ESP RMSE
+    b = fig.add_subplot(gs[1])
+    base = np.genfromtxt(DCMR + 'esp_rmse_per_conformer.csv', delimiter=',', names=True)
+    ft = np.genfromtxt(DCMR + 'esp_rmse_finetuned.csv', delimiter=',', names=True)
+    assert np.array_equal(ft['conformer'], base['conformer'])
+    models = [('CGenFF fixed charges', base['rmse_fixed'], MM, '-'),
+              ('DCMnet fine-tuned, n=3', ft['rmse_dcmnet3'], HY, '-'), ('DCMnet fine-tuned, n=4', ft['rmse_dcmnet4'], C_FT4, '-')]
+    edges = np.linspace(0.5, max(m[1].max() for m in models) * 1.02, 46)
+    handles, labels = [], []
+    for name, v, c, ls_ in models:
+        b.hist(v, bins=edges, histtype='stepfilled', color=c, alpha=0.18, lw=0)
+        b.hist(v, bins=edges, histtype='step', color=c, lw=1.0, ls=ls_)
+        b.axvline(v.mean(), color=c, lw=0.8, ls=':')
+        handles.append(Line2D([], [], color=c, lw=1.2, ls=ls_)); labels.append(rf'{name}: ${v.mean():.2f}\pm{v.std(ddof=1)/np.sqrt(len(v)):.2f}$')
+        print(f'  {name}: {v.mean():.3f} +- {v.std(ddof=1)/np.sqrt(len(v)):.3f}; better than fixed on {100*np.mean(v<models[0][1]):.0f}%')
+    b.set_xlabel(r'ESP RMSE per conformer (kcal mol$^{-1}$ e$^{-1}$)'); b.set_ylabel('conformers (n = 120)')
+    b.set_xlim(0.5, edges[-1]); b.set_ylim(bottom=0)
+    legend_below(b, handles, labels, ncol=1, dy=-0.2)
+    lab(b, '(b)')
+
+    # ---------------- (c) dESP maps in the dimer plane
+    sub = GridSpecFromSubplotSpec(2, 2, subplot_spec=gs[2], height_ratios=[1, 0.07], hspace=0.12, wspace=0.05)
+    d = np.load(ESP + 'desp_aco_min.npz')
+    shp = tuple(d['plane_shape']); mask = d['plane_mask']; Zs, Rs = d['Z'], d['R']
+    ax_, ay_, c0 = d['plane_axes'][0], d['plane_axes'][1], d['plane_origin']
+    h = (shp[0] - 1) * 0.1 / 2
+    # sanity: index (i,j) <-> position c0 + ((i-n/2)*ax + (j-n/2)*ay)*0.1
+    gp = d['plane_ang']; Pp = np.stack([(gp - c0) @ ax_, (gp - c0) @ ay_], 1)
+    ii = np.flatnonzero(mask)[:200]
+    ij = np.stack([ii // shp[1], ii % shp[1]], 1)
+    pred = (ij - (shp[0] - 1) / 2) * 0.1
+    assert np.abs(pred - Pp[:200]).max() < 0.06, np.abs(pred - Pp[:200]).max()
+    lim = float(np.ceil(np.abs(d['dESP_qm_plane']).max() * 10) / 10)
+    cm = plt.get_cmap('teal_caramel').copy(); cm.set_bad('0.88')
+    ims = None
+    summ = [r for r in csv.DictReader(open(ESP + 'desp_summary.csv')) if r['dimer'] == 'aco_min']
+    rms_plane = float([r for r in summ if r['grid'] == 'plane'][0]['rms_qm']); rms_surf = float([r for r in summ if r['grid'] == 'surf'][0]['rms_qm'])
+    rms_cg_plane = float([r for r in summ if r['grid'] == 'plane'][0]['rms_cgenff'])
+    eint = float(summ[0]['E_int_uncp_kcal'])
+    for k, (key, title) in enumerate((('dESP_qm_plane', 'QM (PBE0/def2-TZVP)'), ('dESP_cgenff_plane', 'fixed CGenFF charges'))):
+        ax = fig.add_subplot(sub[0, k])
+        full = np.full(mask.shape, np.nan); full[mask] = d[key]
+        ims = ax.imshow(full.reshape(shp).T, origin='lower', extent=[-h, h, -h, h], cmap=cm, vmin=-lim, vmax=lim, interpolation='nearest')
+        Pa = np.stack([(Rs - c0) @ ax_, (Rs - c0) @ ay_], 1)
+        for z_, ms, fc in ((6, 3.2, '0.25'), (8, 3.8, '0.25'), (1, 1.8, '0.8')):
+            m = Zs == z_
+            ax.plot(Pa[m, 0], Pa[m, 1], 'o', ms=ms, mfc=fc, mec='k', mew=0.3, zorder=3)
+        ax.set_xlim(-5.2, 5.2); ax.set_ylim(-5.2, 5.2); ax.set_aspect('equal'); ax.set_xticks([]); ax.set_yticks([])
+        ax.set_title(title, fontsize=6.5, pad=2)
+        rms = rms_plane if k == 0 else rms_cg_plane
+        ax.text(0.5, 0.03, (rf'RMS {rms:.2f}' if k == 0 else 'RMS 0 by construction'), transform=ax.transAxes, fontsize=5.8, ha='center', va='bottom')
+        if k == 0:
+            ax.text(-0.02, 1.16, '(c)', transform=ax.transAxes, fontsize=8, fontweight='bold', ha='left', va='bottom')
+            ax.plot([-4.8, -2.8], [-4.4, -4.4], '-', color='k', lw=0.8); ax.text(-3.8, -4.25, '2 Å', fontsize=5.5, ha='center', va='bottom')
+    cax = fig.add_subplot(sub[1, :])
+    cb = fig.colorbar(ims, cax=cax, orientation='horizontal')
+    cb.set_label(r'$\Delta$ESP = ESP(AB) $-$ ESP(A) $-$ ESP(B)  (kcal mol$^{-1}$ e$^{-1}$)', fontsize=6.5, labelpad=1)
+    cb.ax.tick_params(labelsize=6)
+    print(f'  dESP aco_min: plane RMS QM {rms_plane:.3f} (fixed {rms_cg_plane:.1e}), surface RMS QM {rms_surf:.3f}; colour limit +-{lim}; max|QM| plane {np.abs(d["dESP_qm_plane"]).max():.3f}; E_int(uncp) {eint:.2f} kcal/mol')
+
+    # ---------------- row 2: point-wise analysis (distance dependence, 1/r)
+    P = np.load(DCMR + 'esp_points_distance.npz', allow_pickle=False)
+    VQ = P['V_qm']
+    keys = [('V_fixed', 'CGenFF fixed', MM, '-'), ('V_ft3', 'fine-tuned n=3', HY, '-'), ('V_ft4', 'fine-tuned n=4', C_FT4, '-')]
+    gs2 = GridSpec(1, 3, figure=fig, left=0.085, right=0.95, top=0.50, bottom=0.095, wspace=0.55)
+    # (d) histogram of signed point errors
+    d_ = fig.add_subplot(gs2[0]); ed = np.linspace(-14, 14, 113)
+    for k, nm, c, ls_ in keys:
+        e = P[k] - VQ
+        d_.hist(e, bins=ed, histtype='step', color=c, lw=1.0, ls=ls_, density=True)
+        print(f'  point error {nm}: mean {e.mean():+.2f}, SD {e.std():.2f}, 5-95% [{np.percentile(e,5):.1f},{np.percentile(e,95):.1f}], frac |e|<1: {100*np.mean(abs(e)<1):.0f}%')
+    d_.set_yscale('log'); d_.set_ylim(3e-4, 2); d_.set_xlim(-14, 14)
+    d_.set_xlabel(r'ESP error, model $-$ QM (kcal mol$^{-1}$ e$^{-1}$)'); d_.set_ylabel('density of grid points')
+    d_.text(0.97, 0.97, f'{len(VQ):,} points', transform=d_.transAxes, ha='right', va='top', fontsize=6, color='0.35')
+    lab(d_, '(d)', dx=-0.12)
+    # (e) RMS error vs distance to nearest atom
+    e_ = fig.add_subplot(gs2[1]); eb = np.array([0.7, 1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 2.75, 3.0, 4.0]); ctr = 0.5 * (eb[1:] + eb[:-1])
+    ix = np.digitize(P['d_atom'], eb) - 1
+    def binrms(x):
+        return np.array([np.sqrt(np.mean(x[ix == q] ** 2)) if (ix == q).sum() > 200 else np.nan for q in range(len(ctr))])
+    sys.path.insert(0, str(REPO / 'scripts'))
+    from esp_boot import binned_rms_boot
+    cnt = np.array([(ix == q).sum() for q in range(len(ctr))]); okb = cnt > 200
+    e_.plot(ctr, binrms(VQ), color='k', lw=1.2, ls=(0, (3, 1.5)), label='QM ESP (rms)')
+    for k, nm, c, ls_ in keys:
+        est, lo, hi, _ = binned_rms_boot(P['conf'], ix, P[k] - VQ, len(ctr))
+        est[~okb] = np.nan; lo[~okb] = np.nan; hi[~okb] = np.nan
+        e_.plot(ctr, est, color=c, ls=ls_, lw=1.1, marker='o', ms=2.5, label=nm); e_.fill_between(ctr, lo, hi, color=c, alpha=0.25, lw=0)
+        print(f'  (e) {nm}: 95% conformer-bootstrap half-width / rms by bin: ' + ' '.join(f'{(h-l)/2/m:.2f}' for m, l, h in zip(est, lo, hi) if np.isfinite(m)))
+    e_.set_yscale('log'); e_.set_xlabel(r'distance to nearest atom (Å)'); e_.set_ylabel(r'rms ESP (kcal mol$^{-1}$ e$^{-1}$)')
+    e_.set_ylim(0.2, 5000); e_.set_yticks([1, 10, 100]); e_.legend(frameon=False, fontsize=5.8, loc='upper right', ncol=1, handlelength=1.6, borderaxespad=0.3, labelspacing=0.25)
+    lab(e_, '(e)', dx=-0.12)
+    print('  rms by d_atom: ' + '; '.join(f'{c:.2f}: ' + ' '.join(f'{nm.split()[0]}{binrms(P[k]-VQ)[n]:.2f}' for k, nm, _, _ in keys) for n, c in enumerate(ctr)))
+    # (f) far field on QM radial shells (no vdW-shell confound), from make_fig09_farfield.py
+    sys.path.insert(0, ROOT)
+    from make_fig09_farfield import farfield_panel
+    import make_fig09_farfield as _ff; _ff.STYLE.update({'fixed': ('CGenFF fixed', MM, '-'), 'n3_cgenff': ('fine-tuned n=3', HY, '-'), 'n4_qm': ('fine-tuned n=4', C_FT4, '-')})
+    f_ = fig.add_subplot(gs2[2]); farfield_panel(f_); f_.set_xlabel(r'distance from centre of mass (Å)')
+    lab(f_, '(f)', dx=-0.12)
+    finish(fig, 'fig09_dcmnet', None)
+    return False, True
+
+
+# =====================================================================================================
 # FIG. 5  IR
 # =====================================================================================================
 def fig5():
