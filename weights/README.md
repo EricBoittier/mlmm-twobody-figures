@@ -2,14 +2,19 @@
 
 The checkpoints behind the manuscript's numbers live in the **private** Hugging Face model repo
 [EricBoi/mlmm-twobody-weights](https://huggingface.co/EricBoi/mlmm-twobody-weights) (private until publication; then make it public
-and point the Data Availability statement at it). This folder holds only  (sha256, size, cluster source path,
-training job, epoch, EMA/raw, manuscript labels per model) so the figure repo pins exactly which weights it was made with.
+and point the Data Availability statement at it). This folder holds only `MANIFEST.json` (sha256, size, cluster source path,
+training job, epoch, EMA/raw, manuscript labels per model), so the figure repo pins exactly which weights it was made with.
 
+```bash
+hf auth login                      # token with read access to EricBoi/mlmm-twobody-weights
+python scripts/fetch_weights.py --list
+python scripts/fetch_weights.py                    # all models -> weights/hf/, sha256-verified
+python scripts/fetch_weights.py --only dcm_student acetone_student
+```
 
-
-Loading (Orbax epoch dirs need explicit CPU sharding with orbax >= 0.12; take ): see the model card README.md in the HF repo.
+Loading: Orbax epoch dirs need explicit CPU sharding with orbax >= 0.12 and `ema_params`; the model card (README.md in the HF repo) has the snippet.
 Third-party weights (PET-OMol-L teacher, PET-MAD-xs sampler, released QM9 DCMnet) and CHARMM/CGenFF files are not included;
- ->  gives file names, sha256 and references.
+`MANIFEST.json` -> `third_party_not_included` gives file names, sha256 and references.
 
 35 models, 518 files, 22.6 MB.
 
