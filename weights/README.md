@@ -20,13 +20,13 @@ Third-party weights (PET-OMol-L teacher, PET-MAD-xs sampler, released QM9 DCMnet
 
 | model | epoch | params | MB | used in |
 |---|---|---|---|---|
-| dcm_student | 140 | EMA | 1.16 | tab:models; fig:pbc; fig:dcm; tab:dcm; tab:lj; si:fig:data; si:fig:force-parity; si:fig:rotation; si:tab:pbc; si:tab:virial-defect; si:fig:guard; si:tab:conserv64; si:tab:engine; si:fig:cons; si:fig:engines; si:tab:cutoffgrid; si:tab:cost; si:tab:npt; si:fig:msd; si:fig:rdf; si:tab:ljfit; si:tab:ljscan; si:tab:virial; si:tab:dielectric; si:fig:defects(b, before); si:tab:mp2 (PET-OMol-L-trained row); si:fig:manybody; si:fig:fq |
-| acetone_student | 144 | EMA | 1.14 | tab:models; fig:pbc; fig:aco; tab:aco; fig:ir; tab:ir; tab:lj; si:fig:data; si:fig:force-parity; si:fig:rotation; si:tab:pbc; si:tab:virial-defect; si:fig:guard; si:tab:engine; si:fig:cons; si:fig:engines; si:tab:cutoffgrid; si:tab:cost; si:tab:npt; si:fig:msd; si:fig:rdf; si:tab:ljfit; si:tab:ljscan; si:tab:virial; si:tab:dielectric; si:fig:irfull; si:fig:irwindow; si:fig:irorder; si:fig:irbudget; si:tab:mp2 (PET-OMol-L-trained row); si:fig:manybody |
-| acetone_student_v2_ep100 | 100 | EMA | 0.58 | sec:aco text: "student family spans at least 0.55 cm-1" (epistemic IR spread); si:fig:irbudget |
-| acetone_student_v2_ep130 | 130 | EMA | 0.59 | sec:aco text: "student family spans at least 0.55 cm-1" (epistemic IR spread); si:fig:irbudget |
-| acetone_student_v1_ep86 | 86 | EMA | 0.58 | sec:aco text: "student family spans at least 0.55 cm-1" (epistemic IR spread); si:fig:irbudget |
-| acetone_mp2_transfer_s0 | 397 | EMA | 1.15 | si:tab:mp2; si:fig:mp2; si:tab:ljfit (MP2 rows); si:tab:virial (MP2 row); si:sec:mp2 text (dHvap, D); si:fig:defects (before); sec:aco text (MP2-transfer student C=O 1767.3 cm-1); sec:aco text: "student family spans at least 0.55 cm-1" (epistemic IR spread); si:fig:irbudget |
-| acetone_mp2_scratch_s0 | 400 | EMA | 0.57 | si:tab:mp2; si:fig:mp2; sec:aco text: "student family spans at least 0.55 cm-1" (epistemic IR spread); si:fig:irbudget |
+| dcm_student | 140 | EMA | 1.16 | tab:models; fig:pbc; fig:dcm; tab:dcm; tab:lj; si:fig:data; si:fig:force-parity; si:fig:rotation; si:fig:fq; si:fig:defects(b, before); si:tab:mp2 (PET-OMol-L-trained row); scope: all ML/MM DCM/acetone liquid MD and static evaluations with the production model (sec:validation, sec:dcm, sec:aco; SI si:sec:pbc, si:sec:virial, si:sec:engines, si:sec:cost, si:sec:liquid, si:sec:b2, si:sec:dielectric text on ML/MM trajectories, si:sec:manybody) |
+| acetone_student | 144 | EMA | 1.14 | tab:models; fig:pbc; fig:aco; tab:aco; fig:ir; tab:ir; tab:lj; si:fig:data; si:fig:force-parity; si:fig:rotation; si:fig:irbudget; si:tab:mp2 (PET-OMol-L-trained row); scope: all ML/MM DCM/acetone liquid MD and static evaluations with the production model (sec:validation, sec:dcm, sec:aco; SI si:sec:pbc, si:sec:virial, si:sec:engines, si:sec:cost, si:sec:liquid, si:sec:b2, si:sec:dielectric text on ML/MM trajectories, si:sec:manybody) |
+| acetone_student_v2_ep100 | 100 | EMA | 0.58 | sec:aco text: "student family spans at least 0.55 cm-1" (members v2 ep100, v2 ep130, v1 ep86 vs production); si:fig:irbudget(c) |
+| acetone_student_v2_ep130 | 130 | EMA | 0.59 | sec:aco text: "student family spans at least 0.55 cm-1" (members v2 ep100, v2 ep130, v1 ep86 vs production); si:fig:irbudget(c) |
+| acetone_student_v1_ep86 | 86 | EMA | 0.58 | sec:aco text: "student family spans at least 0.55 cm-1" (members v2 ep100, v2 ep130, v1 ep86 vs production); si:fig:irbudget(c) |
+| acetone_mp2_transfer_s0 | 397 | EMA | 1.15 | si:tab:mp2; si:fig:mp2; si:tab:ljfit (MP2 rows); si:tab:virial (MP2 row); si:sec:mp2 text (dHvap, D); si:fig:defects (before); sec:aco text (MP2-transfer student C=O 1767.3 cm-1) |
+| acetone_mp2_scratch_s0 | 400 | EMA | 0.57 | si:tab:mp2; si:fig:mp2 |
 | dcm_mp2_transfer_s0 | 400 | EMA | 1.17 | si:tab:mp2; si:fig:mp2; si:tab:ljfit (MP2 rows); si:tab:virial (MP2 row); si:sec:mp2 text (dHvap, D); si:fig:defects (before) |
 | dcm_mp2_scratch_s0 | 399 | EMA | 0.58 | si:tab:mp2; si:fig:mp2 |
 | acetone_mp2_transfer_s1 | 395 | EMA | 0.59 | si:tab:mp2; si:fig:mp2 |

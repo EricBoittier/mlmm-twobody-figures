@@ -20,28 +20,12 @@
     "si:fig:data",
     "si:fig:force-parity",
     "si:fig:rotation",
-    "si:tab:pbc",
-    "si:tab:virial-defect",
-    "si:fig:guard",
-    "si:tab:conserv64",
-    "si:tab:engine",
-    "si:fig:cons",
-    "si:fig:engines",
-    "si:tab:cutoffgrid",
-    "si:tab:cost",
-    "si:tab:npt",
-    "si:fig:msd",
-    "si:fig:rdf",
-    "si:tab:ljfit",
-    "si:tab:ljscan",
-    "si:tab:virial",
-    "si:tab:dielectric",
+    "si:fig:fq",
     "si:fig:defects(b, before)",
     "si:tab:mp2 (PET-OMol-L-trained row)",
-    "si:fig:manybody",
-    "si:fig:fq"
+    "scope: all ML/MM DCM/acetone liquid MD and static evaluations with the production model (sec:validation, sec:dcm, sec:aco; SI si:sec:pbc, si:sec:virial, si:sec:engines, si:sec:cost, si:sec:liquid, si:sec:b2, si:sec:dielectric text on ML/MM trajectories, si:sec:manybody)"
    ],
-   "notes": "All production DCM ML/MM runs (CHARMM/MLpot and JAX-MD; 101 run manifests checked) load the JSON.",
+   "notes": "All production DCM ML/MM runs (CHARMM/MLpot and JAX-MD) load the JSON: 79 run_manifest.json files on this path + 36 on a sha-identical copy (analysis/ipi_npt_2026-11-18/in), incl. the 20 Nov fast-path runs.",
    "source_run": "/mmhome/boittier/home/metatomic-runs/training/acodcm/ckpts/dcm_omol_l_A_seedsplit_frags_v2-a2815f11-4220-4ee4-84db-c6c4c1e694cf",
    "entry_points": [
     "dcm_omol_l_A_v2_best.json",
@@ -70,29 +54,11 @@
     "si:fig:data",
     "si:fig:force-parity",
     "si:fig:rotation",
-    "si:tab:pbc",
-    "si:tab:virial-defect",
-    "si:fig:guard",
-    "si:tab:engine",
-    "si:fig:cons",
-    "si:fig:engines",
-    "si:tab:cutoffgrid",
-    "si:tab:cost",
-    "si:tab:npt",
-    "si:fig:msd",
-    "si:fig:rdf",
-    "si:tab:ljfit",
-    "si:tab:ljscan",
-    "si:tab:virial",
-    "si:tab:dielectric",
-    "si:fig:irfull",
-    "si:fig:irwindow",
-    "si:fig:irorder",
     "si:fig:irbudget",
     "si:tab:mp2 (PET-OMol-L-trained row)",
-    "si:fig:manybody"
+    "scope: all ML/MM DCM/acetone liquid MD and static evaluations with the production model (sec:validation, sec:dcm, sec:aco; SI si:sec:pbc, si:sec:virial, si:sec:engines, si:sec:cost, si:sec:liquid, si:sec:b2, si:sec:dielectric text on ML/MM trajectories, si:sec:manybody)"
    ],
-   "notes": "All production acetone ML/MM runs load the JSON (incl. the 100 ps IR NVE run 215032).",
+   "notes": "All production acetone ML/MM runs load the JSON: 81 run_manifest.json files on this path + 39 on a sha-identical copy (analysis/speed_2026-11-18/ckpt), incl. the 100 ps IR NVE run 215032.",
    "source_run": "/mmhome/boittier/home/metatomic-runs/training/acodcm/ckpts/aco_omol_l_A_seedsplit_frags_v2-d47ffeb2-279a-4ed4-a6f1-ce91ecdff593",
    "entry_points": [
     "aco_omol_l_A_v2_best.json",
@@ -111,8 +77,8 @@
    "training_job": "none (gpu08, pipeline_v2.sh)",
    "code": "mmml f6cf2deaf (~/mmml-boxcheck, clean; squash-merged as d25531b4d / PR #253)",
    "used_in": [
-    "sec:aco text: \"student family spans at least 0.55 cm-1\" (epistemic IR spread)",
-    "si:fig:irbudget"
+    "sec:aco text: \"student family spans at least 0.55 cm-1\" (members v2 ep100, v2 ep130, v1 ep86 vs production)",
+    "si:fig:irbudget(c)"
    ],
    "notes": "",
    "source_run": "/mmhome/boittier/home/metatomic-runs/training/acodcm/ckpts/aco_omol_l_A_seedsplit_frags_v2-d47ffeb2-279a-4ed4-a6f1-ce91ecdff593",
@@ -132,8 +98,8 @@
    "training_job": "none (gpu08, pipeline_v2.sh)",
    "code": "mmml f6cf2deaf (~/mmml-boxcheck, clean; squash-merged as d25531b4d / PR #253)",
    "used_in": [
-    "sec:aco text: \"student family spans at least 0.55 cm-1\" (epistemic IR spread)",
-    "si:fig:irbudget"
+    "sec:aco text: \"student family spans at least 0.55 cm-1\" (members v2 ep100, v2 ep130, v1 ep86 vs production)",
+    "si:fig:irbudget(c)"
    ],
    "notes": "",
    "source_run": "/mmhome/boittier/home/metatomic-runs/training/acodcm/ckpts/aco_omol_l_A_seedsplit_frags_v2-d47ffeb2-279a-4ed4-a6f1-ce91ecdff593",
@@ -153,8 +119,8 @@
    "training_job": "none (gpu08)",
    "code": "mmml f6cf2deaf (~/mmml-boxcheck, clean; squash-merged as d25531b4d / PR #253) (v1 run; commit at v1 training time not separately recorded)",
    "used_in": [
-    "sec:aco text: \"student family spans at least 0.55 cm-1\" (epistemic IR spread)",
-    "si:fig:irbudget"
+    "sec:aco text: \"student family spans at least 0.55 cm-1\" (members v2 ep100, v2 ep130, v1 ep86 vs production)",
+    "si:fig:irbudget(c)"
    ],
    "notes": "",
    "source_run": "/mmhome/boittier/home/metatomic-runs/training/acodcm/ckpts/aco_omol_l_A_seedsplit_frags-853ebc42-2a74-46f0-90bb-2638c8b8ee27",
@@ -180,9 +146,7 @@
     "si:tab:virial (MP2 row)",
     "si:sec:mp2 text (dHvap, D)",
     "si:fig:defects (before)",
-    "sec:aco text (MP2-transfer student C=O 1767.3 cm-1)",
-    "sec:aco text: \"student family spans at least 0.55 cm-1\" (epistemic IR spread)",
-    "si:fig:irbudget"
+    "sec:aco text (MP2-transfer student C=O 1767.3 cm-1)"
    ],
    "notes": "seed 0 of 3. MD runs with the MP2 model load the JSON.",
    "source_run": "/mmhome/boittier/home/metatomic-runs/training/acodcm_mp2/ckpts/aco_mp2_transfer-521e071d-1beb-4bc6-872e-f7dbfc750f6d",
@@ -204,9 +168,7 @@
    "code": "mmml f6cf2deaf (~/mmml-boxcheck, clean; squash-merged as d25531b4d / PR #253)",
    "used_in": [
     "si:tab:mp2",
-    "si:fig:mp2",
-    "sec:aco text: \"student family spans at least 0.55 cm-1\" (epistemic IR spread)",
-    "si:fig:irbudget"
+    "si:fig:mp2"
    ],
    "notes": "seed 0 of 3.",
    "source_run": "/mmhome/boittier/home/metatomic-runs/training/acodcm_mp2/ckpts/aco_mp2_scratch-e60d7a49-4227-4891-9603-d944a9feb81b",
@@ -473,7 +435,7 @@
   },
   "dcm_repair_h2elim": {
    "name": "dcm_repair_h2elim",
-   "title": "Repaired DCM model (MP2 transfer + H2-elimination hole labels; key hole_transfer_o1c150_lr5e-4)",
+   "title": "Repaired DCM model: PET-OMol-L student (dcm_student JSON) refined on RI-MP2 data + RI-MP2 H2-elimination hole labels (key hole_transfer_o1c150_lr5e-4)",
    "family": "targeted repair",
    "format": "Orbax epoch",
    "epoch": 400,
@@ -499,7 +461,7 @@
   },
   "acetone_repair_ch": {
    "name": "acetone_repair_ch",
-   "title": "Repaired acetone model (MP2 transfer + C-H stretch hole labels; key hole_transfer_o1c300_lr5e-4)",
+   "title": "Repaired acetone model: PET-OMol-L student (acetone_student JSON) refined on RI-MP2 data + RI-MP2 C-H stretch hole labels (key hole_transfer_o1c300_lr5e-4)",
    "family": "targeted repair",
    "format": "Orbax epoch",
    "epoch": 398,
