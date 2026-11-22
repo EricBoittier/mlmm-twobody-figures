@@ -16,7 +16,7 @@ Loading: Orbax epoch dirs need explicit CPU sharding with orbax >= 0.12 and `ema
 Third-party weights (PET-OMol-L teacher, PET-MAD-xs sampler, released QM9 DCMnet) and CHARMM/CGenFF files are not included;
 `MANIFEST.json` -> `third_party_not_included` gives file names, sha256 and references.
 
-35 models, 518 files, 22.6 MB.
+36 models, 524 files, 22.7 MB.
 
 | model | epoch | params | MB | used in |
 |---|---|---|---|---|
@@ -54,4 +54,5 @@ Third-party weights (PET-OMol-L teacher, PET-MAD-xs sampler, released QM9 DCMnet
 | dcmnet_n3_qm | 81 | raw | 0.08 | tab:charges (mean rows) |
 | dcmnet_n4_cgenff | 75 | raw | 0.07 | tab:charges (mean rows) |
 | dcmnet_n4_qm | 117 | raw | 0.09 | tab:charges (mean rows); tab:charges (best rows); fig:dcmnet; si:fig:embedded |
+| dcmnet_n3_desp_dimer | 148 | raw | 0.11 | fig:dcmnet(c); SI text: dESP-fitted DCMnet (n=3) fine-tuned from the released weights on the QM dESP of liquid dimers (test dESP RMSE 0.42 vs zero model 0.705; CGenFF-minimum dimer 0.19; 19-dimer mean 0.39 +- 0.17) |
 | acetone_lincd_charges | - | n/a | 0.01 | tab:charges (Nuclear charges, conformation-dependent; one refitted set) |

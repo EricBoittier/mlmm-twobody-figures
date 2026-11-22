@@ -776,6 +776,31 @@
    ],
    "size": 92091
   },
+  "dcmnet_n3_desp_dimer": {
+   "name": "dcmnet_n3_desp_dimer",
+   "title": "DCMnet n=3 fine-tuned from the released QM9 weights on the QM dESP of liquid acetone dimers (dESP-fitted DCMnet)",
+   "family": "DCMnet fine-tune",
+   "format": "flax msgpack (raw params, no EMA)",
+   "epoch": 148,
+   "params": "raw params of the best validation epoch (val dESP RMSE 0.366; finetune_dimer.py, no EMA)",
+   "training_job": "33265259 (sciCORE rtx4090; sibling job 33265260 = start from n3_cgenff, results/dimer_from_n3cgenff, test dESP 0.469, NOT used)",
+   "code": "standalone finetune_dimer.py (sciCORE ~/dcmnet_esp/v2/scripts) + dcmnet_model.py (github.com/EricBoittier/dcmnet a31b41b2 MessagePassingModel, dc_scale=0.3)",
+   "used_in": [
+    "fig:dcmnet(c)",
+    "SI text: dESP-fitted DCMnet (n=3) fine-tuned from the released weights on the QM dESP of liquid dimers (test dESP RMSE 0.42 vs zero model 0.705; CGenFF-minimum dimer 0.19; 19-dimer mean 0.39 +- 0.17)"
+   ],
+   "notes": "Pinned by FINAL test rmse_dESP 0.4202 vs QM rms 0.7047 (= zero model) in logs/dimft_dimft_33265259.out; args start=released. Split: 235 train / 41 val / 124 test dimers. sha256 identical to analysis/dcmnet_rescore/v2/results/dimer_ft/dimer_from_released/best_params.msgpack. Initialised from the released QM9 DCMnet qm9_esp_dipole/ndcm3 (third party, not uploaded).",
+   "source_run": "scicore:~/dcmnet_esp/v2/results/dimer_from_released",
+   "entry_points": [
+    "best_params.msgpack",
+    "model_config.json",
+    "log.json",
+    "final.json",
+    "start.json",
+    "train_ft.sh"
+   ],
+   "size": 105323
+  },
   "acetone_lincd_charges": {
    "name": "acetone_lincd_charges",
    "title": "Conformation-dependent nuclear charges for acetone (linear ridge in 45 distances d and 1/d) + static refitted sets",
@@ -3889,6 +3914,42 @@
    "source": "/tmp/claude-2073/-mmhome-boittier-home/0c1aac46-c1cb-4a78-aef3-ecad95146935/scratchpad/w/sci/n4_qm/log.json",
    "model": "dcmnet_n4_qm"
   },
+  "dcmnet_n3_desp_dimer/best_params.msgpack": {
+   "sha256": "b87606238bc40ee642c6933ee9ece74cf3ec8f84fbde537747102b6e42affd7c",
+   "size": 24709,
+   "source": "/tmp/claude-2073/-mmhome-boittier-home/0c1aac46-c1cb-4a78-aef3-ecad95146935/scratchpad/w/sci/dimer_from_released/best_params.msgpack",
+   "model": "dcmnet_n3_desp_dimer"
+  },
+  "dcmnet_n3_desp_dimer/model_config.json": {
+   "sha256": "830c4408a836a0a6dbe60645dde2282ff8234dd127635f72448d3de76ec97332",
+   "size": 835,
+   "source": "/tmp/claude-2073/-mmhome-boittier-home/0c1aac46-c1cb-4a78-aef3-ecad95146935/scratchpad/w/sci/dimer_from_released/model_config.json",
+   "model": "dcmnet_n3_desp_dimer"
+  },
+  "dcmnet_n3_desp_dimer/log.json": {
+   "sha256": "b79f3fc38a71766fc6ba7bb6a5398ebeeb95d177bd4fe8a19b1a66f13adfe81b",
+   "size": 60846,
+   "source": "/tmp/claude-2073/-mmhome-boittier-home/0c1aac46-c1cb-4a78-aef3-ecad95146935/scratchpad/w/sci/dimer_from_released/log.json",
+   "model": "dcmnet_n3_desp_dimer"
+  },
+  "dcmnet_n3_desp_dimer/final.json": {
+   "sha256": "d2086be74d5a2703b310901ac48392ab25ce40cd52fd1a1e3976f5eb1ec6ea70",
+   "size": 12588,
+   "source": "/tmp/claude-2073/-mmhome-boittier-home/0c1aac46-c1cb-4a78-aef3-ecad95146935/scratchpad/w/sci/dimer_from_released/final.json",
+   "model": "dcmnet_n3_desp_dimer"
+  },
+  "dcmnet_n3_desp_dimer/start.json": {
+   "sha256": "3e3a0f4c666fb6217acd1bacf3b34dc5c884ccd8e3d6a2bc85cbe5f3b904ba03",
+   "size": 5855,
+   "source": "/tmp/claude-2073/-mmhome-boittier-home/0c1aac46-c1cb-4a78-aef3-ecad95146935/scratchpad/w/sci/dimer_from_released/start.json",
+   "model": "dcmnet_n3_desp_dimer"
+  },
+  "dcmnet_n3_desp_dimer/train_ft.sh": {
+   "sha256": "a6220ec9ec935547309a1b6db02b1395c9a95a5c5e35c72620b9204564b54f88",
+   "size": 490,
+   "source": "/tmp/claude-2073/-mmhome-boittier-home/0c1aac46-c1cb-4a78-aef3-ecad95146935/scratchpad/w/sci/dimer_from_released/train_ft.sh",
+   "model": "dcmnet_n3_desp_dimer"
+  },
   "acetone_lincd_charges/lincd_acetone.npz": {
    "sha256": "360e84032e403a0254138d34d297d82e87abb88281bfc05758c989a3f2ba0f00",
    "size": 10724,
@@ -3908,7 +3969,7 @@
    "model": "acetone_lincd_charges"
   }
  },
- "total_size": 22553697,
+ "total_size": 22659020,
  "third_party_not_included": {
   "PET-OMol-L v1.0.0 (teacher, label source)": {
    "file": "pet-omol-l-v1.0.0.pt",
