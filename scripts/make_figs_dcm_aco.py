@@ -72,11 +72,18 @@ def extra_engine(ax,f,model,color,ls,label,exp,disc=100.0,slot=3,minlen=50.0):
     ax.text(0.98, 0.97-slot*0.075, txt, transform=ax.transAxes, ha='right', va='top', fontsize=5.8, color=color, bbox=box, zorder=6)
     return dict(parts=parts,tmax=tmax,label=label)
 
-# JAX-MD fast-path ML/MM NpT replicas (20 Nov 2026; 3 independent starts per liquid, 5 x 100 ps segments each, records every 0.1 ps).
-# Read live from the run directories: every segment present is used, including a segment still being written, so the panel
-# extends automatically as segments land. A replica with a FLAG_DRIFT file (NpT invariant check failed) is not used.
+# JAX-MD fast-path ML/MM NpT replicas (3 independent starts per liquid; DCM 500/1000/1000 ps, acetone 3 x 500 ps; 100 ps segments).
+# Primary source: the exported snapshot data/figdata/dcm_aco/<kind>_a_density_jaxmd_fast.csv (1 ps records; excluded/FLAG_DRIFT
+# runs already dropped by the exporter). Fallback only if that CSV is absent: read the run directories live (0.1 ps records).
 FX=os.environ.get('FIG_FASTPATH_RUNS',os.path.expanduser('~/6af46c5b96bf2904683cc45b/analysis/fastpath_extensions_2026-11-20/runs/'))
 def load_fastpath(kind):
+    fc=FD+f'{kind}_a_density_jaxmd_fast.csv'
+    if os.path.exists(fc):
+        R=load(os.path.basename(fc)); out=[]
+        for rep in sorted(set(r['replica'] for r in R)):
+            rr=[r for r in R if r['replica']==rep]; t=np.array([float(r['t_ps']) for r in rr]); y=np.array([float(r['rho_g_cm3']) for r in rr])
+            o=np.argsort(t); out.append((rep,t[o],y[o]))
+        return out
     import h5py
     out=[]
     for rd in sorted(glob.glob(FX+kind+'_r[0-9]*')):
@@ -101,15 +108,16 @@ def density_jaxmd(ax,kind,exp,disc):
     repeats_band convention as the CHARMM/MLpot replicas; text = mean of per-replica means (t >= disc) +- SE between replicas."""
     reps=load_fastpath(kind)
     if not reps: ax.text(0.5,0.5,'JAX-MD: no data',transform=ax.transAxes,ha='center',fontsize=FS_BLK); return None
-    tshow=min(t[-1] for _,t,_ in reps)
-    ser=[(t[t<=tshow],smooth_full(y,35)[t<=tshow]) for _,t,y in reps]   # 35 x 0.1 ps = 3.5 ps window (CHARMM: 15 x 0.25 ps)
+    tshow=max(t[-1] for _,t,_ in reps)   # longest replica: shorter replicas end inside the panel; band where >= 2 replicas overlap
+    dt=np.median(np.diff(reps[0][1])); w=max(3,int(round(0.025*tshow/dt))|1)   # centred window = 2.5% of the axis span, as CHARMM (15 x 0.25 ps on 150 ps): DCM 25 ps, acetone 13 ps
+    ser=[(t,smooth_full(y,w)) for _,t,y in reps]
     repeats_band(ax,ser,JX,label=None,smooth=1)
     equil_span(ax,0,min(disc,tshow))
     ax.axhline(exp,color=K,lw=0.8)
     means=[y[t>=disc].mean() for _,t,y in reps if (t>=disc).sum()>=20]
     d=lambda v:100*(v-exp)/exp
     if len(means)>=2:
-        m=np.mean(means); se=np.std(means,ddof=1)/np.sqrt(len(means)); txt=f'JAX-MD ({d(m):+.1f}%' + ('' if len(means)==len(reps) else f', n={len(means)}') + f')\n{m:.4f} $\\pm$ {se:.4f}'
+        m=np.mean(means); se=np.std(means,ddof=1)/np.sqrt(len(means)); txt=f'ML/MM ({d(m):+.1f}%' + ('' if len(means)==len(reps) else f', n={len(means)}') + f')\n{m:.4f} $\\pm$ {se:.4f}'   # engine named in the sub-axis title
     elif means:
         m=means[0]; se=np.nan; txt=f'JAX-MD ({d(m):+.1f}%, n=1)\n{m:.4f}'
     else:
@@ -147,7 +155,7 @@ def density(ax,f,exp,exp_lab,disc,ylim):
     ax.set_xlim(0,tshow); ax.set_xlabel('t (ps)'); ax.set_ylabel(r'$\rho$ (g cm$^{-3}$)'); ax.set_ylim(*ylim); grid(ax)
     # stacked in the empty band under the lowest trace (the old paragraph covered CGenFF)
     box=dict(fc='white', ec='none', alpha=0.92, pad=0.25)
-    block(ax,0.97,0.03,[(f'CHARMM/MLpot ({d(m):+.1f}%)',ML),(f'{m:.4f} $\\pm$ {se:.4f}',ML),
+    block(ax,0.97,0.03,[(f'ML/MM ({d(m):+.1f}%)',ML),(f'{m:.4f} $\\pm$ {se:.4f}',ML),
                         (f'CGenFF ({d(mc):+.1f}%)',MM),(f'{mc:.4f} $\\pm$ {sc:.4f}',MM),(f'expt {exp:.4f}',K)],
           ha='right',va='bottom',coords='axes',box=True,lh=1.2,in_layout=False)
     xe={}
@@ -223,7 +231,7 @@ def draw_ref(b,kind,fn,o,lo,hi,info,key):
 # Atom-pair pictograms (POV-Ray renders of the CGenFF-minimised dimer, pair ringed, other atoms ghosted): data/glyphs/<tag>_<pair>.png
 # DCM: active.  Acetone: prepared, inactive until the reference/RDF panel is final (set FIG_GLYPHS_ACO=1 to draw them).
 GLYPH_ON={'dcm':True,'aco':os.environ.get('FIG_GLYPHS_ACO','1')=='1'}   # acetone pictograms on by default since review round 1
-GLYPH_W_PT={'dcm':24.0,'aco':34.0}     # drawn width of one pictogram (pt, aspect kept); acetone has the free band above each plateau
+GLYPH_W_PT={'dcm':26.0,'aco':26.0}     # drawn width of one pictogram (pt, aspect kept); acetone has the free band above each plateau
 def draw_glyph(ax,tag,pair,x,y):
     from matplotlib.offsetbox import OffsetImage,AnnotationBbox
     fn=DATA+'glyphs/'+tag+'_'+''.join(c for c in pair if c.isalnum())+'.png'
@@ -280,11 +288,11 @@ def fig(kind):
     top=g[0].subgridspec(1,2,width_ratios=[1.3,1]); bot=g[1].subgridspec(1,3,width_ratios=BOT_W)
     have=bool(glob.glob(DATA+'renders/*'+('dcm' if dcm else 'aco')+'*box*.png'))
     d_anchor='W'
-    ta=top[0,0].subgridspec(1,2,wspace=0.08); a=f.add_subplot(ta[0,0]); aj=f.add_subplot(ta[0,1],sharey=a)   # (a): CHARMM/MLpot | JAX-MD
+    ta=top[0,0].subgridspec(1,2,wspace=0.08,width_ratios=[1,1.25]); a=f.add_subplot(ta[0,0]); aj=f.add_subplot(ta[0,1],sharey=a)   # (a): CHARMM/MLpot | JAX-MD
     b=f.add_subplot(top[0,1]); c=f.add_subplot(bot[0,0] if have else bot[0,:2]); d=f.add_subplot(bot[0,1]); lg=f.add_subplot(bot[0,2])
     info={}
     if dcm:
-        info['dens']=density(a,'dcm_a_density.csv',1.316,'experiment',50,(1.10,1.33)); info['dens_jx']=density_jaxmd(aj,'dcm',1.316,50)
+        info['dens']=density(a,'dcm_a_density.csv',1.316,'experiment',50,(1.10,1.345)); info['dens_jx']=density_jaxmd(aj,'dcm',1.316,100)   # JAX-MD: 100 ps discarded (slower initial densification)
         R=load('dcm_b_rdf.csv'); off={'g_CC':0,'g_ClCl':2.4,'g_HCl':4.8}; lab={'g_CC':'C--C','g_ClCl':'Cl--Cl','g_HCl':'H--Cl'}; pk={}
         for k,o in off.items():
             for m,cl,ls,nm in (('mlmm_nvt',ML,'-','ML/MM'),('cgenff_nvt',MM,'--','CGenFF')):
@@ -309,7 +317,7 @@ def fig(kind):
         info['b2']=b2(c,'dcm_c_B2.csv','exp_NagahamaHirata1970_corr','experiment',None)
         rr=render_panel(d,'*dcm*box*.png')
     else:
-        info['dens']=density(a,'aco_a_density.csv',0.7847,'experiment',20,(0.68,0.84)); info['dens_jx']=density_jaxmd(aj,'aco',0.7847,20)
+        info['dens']=density(a,'aco_a_density.csv',0.7847,'experiment',20,(0.68,0.845)); info['dens_jx']=density_jaxmd(aj,'aco',0.7847,20)
         ACO_PAIRS=[('C(O)-C(O)','C(O)--C(O)',0.0,3.0,6.0),('O-H(methyl)','O--H(methyl)',2.4,1.8,3.6),('O-O','O--O',4.8,3.0,6.5)]
         ML_=np.load(DATA+'analysis/figure_uq_audit/data/rdf_blocks_ml.npz'); CG_=np.load(DATA+'analysis/figure_uq_audit/data/rdf_blocks_cg.npz')
         for k,nm,o,lo,hi in ACO_PAIRS:
@@ -323,23 +331,25 @@ def fig(kind):
             pm=info['pk'][(k,'ML/MM')]; pc=info['pk'][(k,'CGenFF')]
             draw_ref(b,'aco',{'C(O)-C(O)':'aco_cc.csv','O-H(methyl)':'aco_oh.csv','O-O':'aco_oo.csv'}[k],o,lo,hi,info,k)
         # pictogram + peak block inside the panel, in the empty band above each trace's long-range plateau (r >= 6 A)
-        for k,_,o,_,_ in ACO_PAIRS: draw_glyph(b,'aco',k,7.3,o+1.85)
+        for k,_,o,_,_ in ACO_PAIRS: draw_glyph(b,'aco',k,10.6,o+1.78)   # as DCM: above the plateau, right end
         print('aco rdf peaks',info['pk'])
         b.set_xlabel('r (Å)'); b.set_ylabel('g(r) + offset'); b.set_xlim(1.5,12); b.set_ylim(-0.1,ACO_PAIRS[-1][2]+3.4); grid(b)
         for k,nm,o,lo,hi in ACO_PAIRS:
             pm=info['pk'][(k,'ML/MM')]; pc=info['pk'][(k,'CGenFF')]
             rp=info.get('ref_pk',{}).get(k); rl=''
             # block centred in the gap between this pair's plateau (o+1) and the next pair's plateau (o+2.4+1)
-            block(b,11.85,o+2.14,[(nm,'0.1'),(f'ML/MM {pm[0]:.2f} Å, {pm[1]:.2f}',ML),(f'CGenFF {pc[0]:.2f} Å, {pc[1]:.2f}',MM)]
-                  +([((f'Ref. {rp[0]:.2f} Å, {rp[1]:.2f}' if rp[0] is not None else f'Ref. no max. < {rp[1]:.1f} Å'),K)] if rp else []),ha='right',va='center',fs=6.8,lh=1.22)
+            block(b,12.2,o+1.0,[(nm,'0.1'),(f'ML/MM {pm[0]:.2f} Å, {pm[1]:.2f}',ML),(f'CGenFF {pc[0]:.2f} Å, {pc[1]:.2f}',MM)]
+                  +([((f'Ref. {rp[0]:.2f} Å, {rp[1]:.2f}' if rp[0] is not None else f'Ref. no max. < {rp[1]:.1f} Å'),K)] if rp else []),va='center',fs=FS_BLK)   # outside the axes, as DCM
         info['b2']=b2(c,'aco_c_B2.csv','exp_LemmonSpan2006_EOS','experiment',None,exp2=('exp_NagahamaHirata1970_corr','Nagahama–Hirata corr.','NH corr.'))
         rr=render_panel(d,'*aco*box*.png')
     for ax,s in zip((a,b,c),'abc'): tag(ax,'('+s+')')
     # (a) right sub-axis: JAX-MD. Shared y; own x-range; engine names as sub-axis titles; mean +- SE block bottom right
     plt.setp(aj.get_yticklabels(),visible=False); aj.set_xlabel('t (ps)'); grid(aj)
     from matplotlib.ticker import FuncFormatter,MaxNLocator
-    aj.xaxis.set_major_locator(MaxNLocator(nbins=4,integer=True)); aj.xaxis.set_major_formatter(FuncFormatter(lambda v,p:'' if abs(v)<1e-9 else f'{v:g}'))   # '0' would touch the left sub-axis' last label
+    from matplotlib.ticker import MultipleLocator
+    st_=250 if dcm else 200; aj.xaxis.set_major_locator(MultipleLocator(st_)); aj.xaxis.set_minor_locator(MultipleLocator(st_/(5 if dcm else 2))); aj.xaxis.set_major_formatter(FuncFormatter(lambda v,p:'' if abs(v)<1e-9 else f'{v:g}'))   # '0' would touch the left sub-axis' last label
     jx=info.get('dens_jx')
+    for ax_,t_,c_ in ((a,'CHARMM/MLpot',ML),(aj,'JAX-MD',JX)): ax_.set_title(t_,fontsize=FS_BLK,color=c_,pad=2.5)   # engine per sub-axis
     if jx:
         block(aj,0.97,0.03,[(l_,JX) for l_ in jx['txt'].split('\n')]+[(f'expt {(1.316 if dcm else 0.7847):.4f}',K)],ha='right',va='bottom',coords='axes',box=True,lh=1.2,in_layout=False)
         aj.plot([],[],color=JX,lw=1.4,label='ML/MM, JAX-MD')

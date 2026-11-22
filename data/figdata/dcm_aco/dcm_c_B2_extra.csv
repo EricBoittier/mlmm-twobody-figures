@@ -1,0 +1,25 @@
+# extra B2 series for panel (c), copied 20 Nov 2026 from $MLMM_ROOT/analysis/virial_B2/results/B2_table.csv (columns B_cl+qm1, B_tot_se); potentials {'hybrid_lr': 'mlmm_untrunc', 'hybrid_ih': 'mlmm_contact_repaired'}
+# mlmm_untrunc = production hybrid with analytic LJ tail (hybrid_lr); mlmm_mp2_lam_eps_untrunc = RI-MP2 transfer model, lambda_eps-scaled, with tail (hybTlr_mp2); mlmm_contact_repaired = contact-repaired DCM model (hybrid_ih). Values match SI Table si:tab:virial at 300 K.
+series,T_K,B2_cm3mol,B2_se
+mlmm_contact_repaired,250.0,-1018.4,4.6
+mlmm_contact_repaired,275.0,-772.6,3.2
+mlmm_contact_repaired,300.0,-611.6,2.3
+mlmm_contact_repaired,325.0,-498.8,1.8
+mlmm_contact_repaired,350.0,-415.7,1.4
+mlmm_contact_repaired,375.0,-352.2,1.2
+mlmm_contact_repaired,400.0,-302.1,1.0
+mlmm_contact_repaired,425.0,-261.7,0.9
+mlmm_contact_repaired,450.0,-228.3,0.8
+mlmm_contact_repaired,475.0,-200.4,0.7
+mlmm_contact_repaired,500.0,-176.7,0.7
+mlmm_untrunc,250.0,-1019.4,4.6
+mlmm_untrunc,275.0,-785.6,3.3
+mlmm_untrunc,300.0,-630.3,2.6
+mlmm_untrunc,325.0,-520.1,2.0
+mlmm_untrunc,350.0,-438.1,1.8
+mlmm_untrunc,375.0,-374.8,1.5
+mlmm_untrunc,400.0,-324.5,1.3
+mlmm_untrunc,425.0,-283.6,1.2
+mlmm_untrunc,450.0,-249.7,1.0
+mlmm_untrunc,475.0,-221.1,1.0
+mlmm_untrunc,500.0,-196.7,0.9

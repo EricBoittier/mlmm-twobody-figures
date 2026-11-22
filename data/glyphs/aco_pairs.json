@@ -1,6 +1,6 @@
 {
  "tag": "aco",
- "description": "acetone dimer; pair = carbonyl C-C; O...H(methyl) nearest inter-molecular",
+ "description": "acetone dimer; pair = carbonyl C-C; O...H(methyl) nearest inter-molecular; O-O carbonyl oxygens",
  "source": "CGenFF-minimised dimer min_aco_cgenff.npz (two molecules, atoms 0..n-1 and n..2n-1)",
  "n_per_molecule": 10,
  "Z": [
@@ -167,6 +167,13 @@
     8
    ],
    "distance_A": 2.877
+  },
+  "O-O": {
+   "atoms": [
+    0,
+    10
+   ],
+   "distance_A": 3.889
   }
  },
  "view": "centroid(A)->centroid(B) along +x, then fixed tilt -35 deg about x and 25 deg about y; orthographic, camera on +z"
