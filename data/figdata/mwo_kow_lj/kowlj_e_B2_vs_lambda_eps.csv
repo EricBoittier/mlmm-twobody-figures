@@ -1,7 +1,7 @@
-# [20 Nov 2026: DCM tuned row now lambda 1.1424, key hybT_pet_n from lambda_eps_refit_2026-11-19/rho1290/b2w/B2_new.json (truncated, as simulated); was 1.1752/-692.3 (rho 1.273) and before that 1.2010/-708.8] columns: molecule (dcm|aco), lambda_eps (blank for non-scan rows), label, B2_300K_cm3_per_mol (classical+1st quantum correction), se, potential_key. ONLY two lambda points exist per molecule (stock=1, tuned). Source: $MLMM_ROOT/analysis/virial_B2/results/B2_table.csv (T=300 K rows; hybrid, hybT_pet, cgenff) and B2_summary.json meta.eps_scale. Experiment NH1970 values are a correlation evaluation, LS2006 is an EOS.
+# [22 Nov 2026: DCM tuned row now lambda 1.1234, key hybT_pet_n from lambda_eps_refit_2026-11-19/rho1300/b2w/B2_new.json (truncated, as simulated); was 1.1424/-671.7 (rho 1.290), 1.1752/-692.3 (rho 1.273) and before that 1.2010/-708.8] columns: molecule (dcm|aco), lambda_eps (blank for non-scan rows), label, B2_300K_cm3_per_mol (classical+1st quantum correction), se, potential_key. ONLY two lambda points exist per molecule (stock=1, tuned). Source: $MLMM_ROOT/analysis/virial_B2/results/B2_table.csv (T=300 K rows; hybrid, hybT_pet, cgenff) and B2_summary.json meta.eps_scale. Experiment NH1970 values are a correlation evaluation, LS2006 is an EOS.
 molecule,lambda_eps,label,B2_300K_cm3mol,se,potential_key
 dcm,1.0000,stock,-587.9,2.1,hybrid
-dcm,1.1424,tuned,-671.7,2.1,hybT_pet_n
+dcm,1.1234,tuned,-660.0,2.1,hybT_pet_n
 dcm,,CGenFF classical,-560.5,1.6,cgenff
 dcm,,experiment NH1970 (correlation),-847.6,,exp
 aco,1.0000,stock,-1599.3,11.0,hybrid

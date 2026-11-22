@@ -8,7 +8,7 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO)); sys.path.insert(0, str(REPO / 'scripts'))
 DATA = str(REPO / 'data') + '/'; OUTD = str(REPO / 'out') + '/'
 os.makedirs(OUTD, exist_ok=True)
-import sys, csv, glob, json, os, collections
+import sys, csv, glob, json, os, collections, re
 import numpy as np, matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -143,10 +143,13 @@ def fig_si_lj():
     # ---- (d) DCM dHvap(T)
     ax = fig.add_subplot(g[0, 0]); letter(ax, 'a', x=-0.12)
     D = load('kowlj_d_dcm_dHvap_T.csv')
+    # fitted lambda_eps and reference density are read from the CSV header written by the lambda_eps refit (update_figdata_1300.py)
+    hdr = open(FD + 'kowlj_d_dcm_dHvap_T.csv').readline()
+    lam_fit = float(re.search(r'paper lambda_eps=([0-9.]+)', hdr).group(1)); rho_ref = float(re.search(r'rho=([0-9.]+) g/cm3', hdr).group(1))
     T = np.array([float(r['T_K']) for r in D]); st = np.array([float(r['dHvap_stock']) for r in D]) * KJ2KCAL
     ft = np.array([float(r['dHvap_fit']) for r in D]) * KJ2KCAL; tg = np.array([float(r['dHvap_target']) for r in D]) * KJ2KCAL
     rm_s = np.sqrt(np.mean((st - tg) ** 2)); rm_f = np.sqrt(np.mean((ft - tg) ** 2))
-    print(f'RMSE vs target (kcal/mol): stock {rm_s:.3f}  fit {rm_f:.4f}  (manuscript 0.39 / 0.011)')
+    print(f'RMSE vs target (kcal/mol): stock {rm_s:.3f}  fit {rm_f:.4f}  (lambda_eps {lam_fit}, rho {rho_ref})')
     o = np.argsort(T)
     ax.plot(T[o], tg[o], '-', color=K, lw=1.0, label='target')
     SE = {round(float(r['T_K']), 1): float(r['se_stock_kcal']) for r in load('kowlj_d_dcm_dHvap_T_se.csv')}
@@ -154,11 +157,11 @@ def fig_si_lj():
     ax.fill_between(T[o], (st - se)[o], (st + se)[o], color=ML, alpha=0.25, lw=0)
     ax.errorbar(T[o], st[o], yerr=se[o], fmt='none', ecolor=ML, elinewidth=0.8, capsize=1.5)
     ax.plot(T[o], st[o], 'o--', color=ML, mfc='w', ms=3.5, lw=0.9, label=r'stock ($\lambda_\epsilon$ = 1) $\pm$ SE')
-    ax.plot(T[o], ft[o], 's-.', color=LAM, ms=3, lw=0.9, label=r'fit ($\lambda_\epsilon$ = 1.142)')
+    ax.plot(T[o], ft[o], 's-.', color=LAM, ms=3, lw=0.9, label=rf'fit ($\lambda_\epsilon$ = {lam_fit:.3f})')
     ax.set_xlim(255, 348); ax.set_xticks([260, 280, 300, 320, 340])
     ax.set_xlabel('T (K)'); ax.set_ylabel(r'$\Delta H_\mathrm{vap}$ (kcal mol$^{-1}$)')
     ax.text(0.03, 0.04, f'RMSE vs target\nstock {rm_s:.2f} kcal mol$^{{-1}}$\nfit {rm_f:.3f} kcal mol$^{{-1}}$\n'
-            'fit at the 1 ns NVT density\n(1.290 g cm$^{-3}$)', transform=ax.transAxes, ha='left', va='bottom', fontsize=6)
+            f'fit at the NpT density\n({rho_ref:.3f} g cm$^{{-3}}$)', transform=ax.transAxes, ha='left', va='bottom', fontsize=6)
     ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.22), ncol=3, columnspacing=1.2)
     # ---- (e) B2 vs lambda
     ax = fig.add_subplot(g[0, 1]); letter(ax, 'b', x=-0.16)
