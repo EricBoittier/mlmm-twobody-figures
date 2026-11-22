@@ -1,0 +1,15 @@
+# columns: v3_index, lambda_elec, v2_equiv_index (5 + 4*(1-lambda_elec); v2 elec states 5-9 are linear in index). Wet-octanol elec segment of the K_ow chains (MMML_ALCH_SCHEDULE=v3elec, ~/mmml-perf/mmml/md/alchemy.py S2_ELEC_V3), lambda_ML = 0, lambda_vdW = 1; v3 state 0 = v2 state 5, state 12 = v2 state 9.
+v3_index,lambda_elec,v2_equiv_index
+0,1,5
+1,0.95,5.2
+2,0.9,5.4
+3,0.85,5.6
+4,0.8,5.8
+5,0.75,6.0
+6,0.7,6.2
+7,0.6,6.6
+8,0.5,7.0
+9,0.375,7.5
+10,0.25,8.0
+11,0.125,8.5
+12,0,9

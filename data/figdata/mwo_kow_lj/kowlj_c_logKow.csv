@@ -1,6 +1,7 @@
-# columns: method, logKow, err_stat (SE/MBAR-propagated), err_hyst (half fwd-rev hysteresis, ML/MM only), notes. Sources: mlmm_chain/ft3sol_100/kow_results_multiframe.json; classical/kow_results.json (both under <home>/training/octanol/freeenergy/).
-method,logKow,err_stat,err_hyst,notes
-"ML/MM/MM (this work, frame 0)",-1.0714544799374428,0.17107571449345377,0.574269623554333,MBAR fwd/rev mean; BAR -0.970; fwd-only -0.813; rev-only -1.329
-CGenFF classical,-0.7315323189308075,0.06628824331067931,,"TIP3P+CGenFF, 3 water + 5 wetoct replicas"
-experiment (292 K),-0.824,,,
-experiment (Hansch-Leo 298 K),-0.77,,,
+# columns: method, logKow, err_stat (ML/MM/MM: SE over frames; classical: SE over replicas), err_hyst (mean over frames of per-frame sqrt(h_w^2 + h_o^2)/(2.303RT), h = half fwd-rev hysteresis of each leg; ML/MM only), notes, err_tot (ML/MM/MM: sqrt(err_stat^2 + err_hyst^2), the uncertainty quoted in the paper). Sources: mlmm_chain/ft3sol_100/kow_results_elecv3_{v3,v2}.json; classical/kow_results.json (both under <home>/training/octanol/freeenergy/). Frame-0-only value of 17 Nov (-1.071 +- 0.171 +- 0.574) in kowlj_c_logKow.csv.bak_22Nov.
+method,logKow,err_stat,err_hyst,notes,err_tot
+"ML/MM/MM elec v3 (5 frames)",-0.9968033344931311,0.18606097000707184,0.5155497521500301,"MBAR fwd/rev mean per frame, mean over frames [0, 1, 2, 3, 4]; per frame -1.23 -0.71 -0.50 -0.99 -1.55; BAR -1.078; fwd-only -0.650; rev-only -1.343",0.5480969179825133
+"ML/MM/MM elec v2 (5 frames)",-1.4239088946429388,0.34502540318431163,0.763094440809429,"MBAR fwd/rev mean per frame, mean over frames [0, 1, 2, 3, 4]; per frame -1.04 -0.80 -1.04 -1.51 -2.72; BAR -1.374; fwd-only -0.808; rev-only -2.039",0.8374697931488346
+CGenFF classical,-0.7315323189308075,0.06628824331067931,,"TIP3P+CGenFF, 3 water + 5 wetoct replicas",
+experiment (292 K),-0.824,,,,
+experiment (Hansch-Leo 298 K),-0.77,,,,

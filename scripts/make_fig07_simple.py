@@ -1,6 +1,6 @@
 """Fig. 7 (log Kow, out/fig07_kow_lj.pdf; manuscript Fig. 8) and Fig. S13 (out/figS13_lj_tuning.pdf) from data/figdata/mwo_kow_lj/.
 Style: mmml 'nature' preset, Okabe-Ito semantic colours. 
-Frames 1-4 of the Kow chains are DUMMY (see MANIFEST.csv) unless real ones are present in the multiframe json.
+K_ow: 5 frames from kowlj_ab_chains_elecv3_v2v3.csv / kowlj_c_logKow.csv (scripts/export_kow_elecv3.py). Run only Fig. 8: python3 scripts/make_fig07_simple.py fig7
 """
 import sys, os
 from pathlib import Path
@@ -53,54 +53,87 @@ def white(path):
 
 
 def fig7():
-    """Fig. 8 (manuscript numbering): (a) solvation free energies of methanol, (b) log Kow. Frame 0 only.
-    The POV-Ray render of the former panel (a) was removed (review round 1); the same render is Fig. 7(d)."""
-    FS = 7.5   # text size; the figure is two bar panels across the full page width
-    fig = plt.figure(figsize=(7, 2.75))
-    g = GridSpec(1, 2, figure=fig, width_ratios=[1.25, 1.0], left=0.085, right=0.985, top=0.93, bottom=0.27, wspace=0.3)
-    CL = load('kowlj_ab_classical_replicas.csv')
-    js = json.load(open(DATA + 'training/octanol/freeenergy/mlmm_chain/ft3sol_100/kow_results_multiframe.json'))
-    fr = sorted(int(k) for k in js['frames_complete']); n = len(fr); PF = js['per_frame']
-    b = fig.add_subplot(g[0]); letter(b, 'a', x=-0.11, y=1.0)
-    for box, xb, key in (('water', 0, 'dG_water'), ('wetoct', 1, 'dG_wetoct')):
-        v = np.array([PF[str(f)][key] for f in fr]); m = v.mean(); se = v.std(ddof=1) / np.sqrt(n) if n > 1 else np.nan
-        b.bar(xb - 0.2, m, 0.36, color=ML)
-        if n > 1: b.errorbar(xb - 0.2, m, se, color='k', lw=0.8, capsize=1.5)
-        else:   # single frame: MBAR statistical error of the chain mean (thick) and half forward/reverse hysteresis (thin), as in (b)
-            es = float(PF[str(fr[0])]['err_' + box]); hy = float(PF[str(fr[0])]['half_hyst_' + box])
-            b.errorbar(xb - 0.2, m, es, color='k', lw=1.8, capsize=0, zorder=4); b.errorbar(xb - 0.2, m, hy, color='k', lw=0.7, capsize=2.5, zorder=4)
-            print(f'  fig07 (a) ML/MM/MM {box}: {m:.3f} stat {es:.3f} half-hyst {hy:.3f}')
-        b.plot([xb - 0.2] * n, v, 'o', color='w', ms=3, mec='k', mew=0.5, zorder=4)
-        b.text(xb - 0.2, 0.12, f'{m:.2f}', ha='center', va='bottom', fontsize=FS - 0.5, color=ML)
+    """Fig. 8 (manuscript numbering): (a) solvation free energies of methanol, (b) log Kow, (c) where the wet-octanol
+    forward/reverse difference sits. ML/MM/MM: 5 frames, wet-octanol electrostatic segment with the 13-state (v3) schedule,
+    the 5-state (v2) schedule alongside (same analysis code, kowlj_ab_chains_elecv3_v2v3.csv; export_kow_elecv3.py)."""
+    FS = 7.0
+    ML2 = ROLE['mlmm_gas']   # v2 elec schedule (old data): light caramel
+    fig = plt.figure(figsize=(7, 2.95))
+    g = GridSpec(1, 3, figure=fig, width_ratios=[1.35, 0.95, 1.05], left=0.075, right=0.99, top=0.93, bottom=0.30, wspace=0.42)
+    CL = load('kowlj_ab_classical_replicas.csv'); CH = load('kowlj_ab_chains_elecv3_v2v3.csv')
+    FR = sorted({int(r['frame']) for r in CH}); n = len(FR)
+
+    def ch(v, box, d, key='dG_MBAR'):
+        return np.array([float(r[key]) for f in FR for r in CH if r['elec'] == v and r['box'] == box and r['direction'] == d and int(r['frame']) == f])
+    # ---- (a) dG_solv: chain mean per frame (bar = mean over frames +- SE), fwd (up) / rev (down) triangles per frame
+    b = fig.add_subplot(g[0]); letter(b, 'a', x=-0.13, y=1.0)
+    W = 0.27; jit = np.linspace(-0.05, 0.115, n); XSE = -0.09   # frames right of centre, SE bar left of centre
+    bars = [(-0.17, 'water', 'v3', ML), (0.83, 'wetoct', 'v2', ML2), (1.13, 'wetoct', 'v3', ML)]
+    for xb, box, v, col in bars:
+        fw, rv = ch(v, box, 'fwd'), ch(v, box, 'rev'); m_f = 0.5 * (fw + rv); m = m_f.mean(); se = m_f.std(ddof=1) / np.sqrt(n)
+        b.bar(xb, m, W, color=col, zorder=1); b.errorbar(xb + XSE, m, se, color='k', lw=1.8, capsize=0, zorder=4)
+        for k in range(n):
+            b.plot([xb + jit[k]] * 2, [fw[k], rv[k]], color='k', lw=0.5, zorder=3)
+        b.plot(xb + jit, fw, '^', ms=2.8, mfc='w', mec='k', mew=0.5, ls='', zorder=4)
+        b.plot(xb + jit, rv, 'v', ms=2.8, mfc='k', mec='k', mew=0.5, ls='', zorder=4)
+        b.text(xb, 0.12, f'{m:.2f}', ha='center', va='bottom', fontsize=FS - 0.8, color=col if col != ML2 else ROLE['dens_edge'], rotation=90)
+        print(f'  fig07 (a) ML/MM/MM {box} elec {v}: {m:.3f} +- {se:.3f} (SE, {n} frames)')
+    for xb, box in ((0.17, 'water'), (1.43, 'wetoct')):
         cv = np.array([float(r['dG_MBAR']) for r in CL if r['leg'] == box]); mu = cv.mean(); sc = cv.std(ddof=1) / np.sqrt(len(cv))
-        b.bar(xb + 0.2, mu, 0.36, color=MM); b.errorbar(xb + 0.2, mu, sc, color='k', lw=0.8, capsize=1.5)
-        b.text(xb + 0.2, 0.12, f'{mu:.2f}', ha='center', va='bottom', fontsize=FS - 0.5, color=MM)
-    b.axhline(0, color='k', lw=0.5); b.set_xticks([0, 1]); b.set_xticklabels(['water', 'wet octanol'], fontsize=FS); b.tick_params(axis='x', length=0)
+        b.bar(xb, mu, W, color=MM); b.errorbar(xb, mu, sc, color='k', lw=1.2, capsize=2, zorder=4)
+        b.text(xb, 0.12, f'{mu:.2f}', ha='center', va='bottom', fontsize=FS - 0.8, color=MM, rotation=90)
+    b.axhline(0, color='k', lw=0.5); b.set_xticks([0, 1.13]); b.set_xticklabels(['water', 'wet octanol'], fontsize=FS); b.tick_params(axis='x', length=0)
     b.tick_params(axis='y', labelsize=FS - 0.5)
-    b.set_ylim(-7.0, 0.8); b.set_xlim(-0.55, 1.55); b.set_ylabel(r'$\Delta G_\mathrm{solv}$ of methanol (kcal mol$^{-1}$)', fontsize=FS)
-    leg = b.legend(handles=[Rectangle((0, 0), 1, 1, fc=ML), Rectangle((0, 0), 1, 1, fc=MM), plt.Line2D([], [], marker='o', mfc='w', mec='k', ls='', ms=3)],
-                   labels=[f'ML/MM/MM ({n} frame' + ('s' if n > 1 else '') + ')', 'TIP3P/CGenFF (mean $\\pm$ SE, replicas)', 'individual frames'],
-                   loc='upper center', bbox_to_anchor=(0.5, -0.12), ncol=2, fontsize=FS - 0.5, handlelength=1.0, columnspacing=1.0,
-                   handletextpad=0.4, labelcolor=[ML, MM, 'k'])
-    c = fig.add_subplot(g[1]); letter(c, 'b', x=-0.15, y=1.0)
-    C = load('kowlj_c_logKow.csv'); lk = np.array([PF[str(f)]['logKow'] for f in fr])
-    ml_v = lk.mean(); ml_se = lk.std(ddof=1) / np.sqrt(n) if n > 1 else float(PF[str(fr[0])]['logKow_err_stat'])
-    ml_h = float(np.mean([PF[str(f)]['logKow_err_hyst'] for f in fr]))
-    for x, (v, se, hy, col_) in enumerate(((ml_v, ml_se, ml_h, ML), (float(C[1]['logKow']), float(C[1]['err_stat']), None, MM))):
-        c.bar(x, v, 0.6, color=col_); c.errorbar(x, v, se, color='k', lw=1.8, capsize=0, zorder=4)
-        if hy is not None: c.errorbar(x, v, hy, color='k', lw=0.7, capsize=2.5, zorder=4)
-        c.text(x, 0.05, f'{v:.2f}', ha='center', va='bottom', fontsize=FS - 0.5, color=col_)
-    if n > 1: c.plot([0] * n, lk, 'o', color='w', ms=3, mec='k', mew=0.5, zorder=5)
+    b.set_ylim(-7.6, 1.3); b.set_xlim(-0.42, 1.68); b.set_ylabel(r'$\Delta G_\mathrm{solv}$ of methanol (kcal mol$^{-1}$)', fontsize=FS)
+    hs = [Rectangle((0, 0), 1, 1, fc=ML), Rectangle((0, 0), 1, 1, fc=ML2), Rectangle((0, 0), 1, 1, fc=MM),
+          plt.Line2D([], [], marker='^', mfc='w', mec='k', ls='', ms=3), plt.Line2D([], [], marker='v', mfc='k', mec='k', ls='', ms=3)]
+    b.legend(handles=hs, labels=['ML/MM/MM', 'ML/MM/MM, wet octanol 5 elec states', 'TIP3P/CGenFF replicas',
+                                 'forward, per frame', 'reverse, per frame'],
+             loc='upper center', bbox_to_anchor=(0.5, -0.1), ncol=2, fontsize=FS - 0.8, handlelength=1.0, columnspacing=0.8,
+             handletextpad=0.4, labelcolor=[ML, ROLE['dens_edge'], MM, 'k', 'k'])
+    # ---- (b) log Kow
+    c = fig.add_subplot(g[1]); letter(c, 'b', x=-0.2, y=1.0)
+    C = {r['method']: r for r in load('kowlj_c_logKow.csv')}
+    items = [('ML/MM/MM elec v2 (5 frames)', ML2, 'v2'), ('ML/MM/MM elec v3 (5 frames)', ML, 'v3'), ('CGenFF classical', MM, None)]
+    for x, (key, col, v) in enumerate(items):
+        r = C[key]; val = float(r['logKow']); se = float(r['err_stat'])
+        xe = x - 0.13 if v else x
+        c.bar(x, val, 0.62, color=col); c.errorbar(xe, val, se, color='k', lw=1.8, capsize=0, zorder=4)
+        if r.get('err_tot'): c.errorbar(xe, val, float(r['err_tot']), color='k', lw=0.7, capsize=2.5, zorder=4)   # SE (+) mean half fwd/rev diff.
+        c.text(x, 0.05, f'{val:.2f}', ha='center', va='bottom', fontsize=FS - 0.5, color=col if col != ML2 else ROLE['dens_edge'])
+        if v:
+            lk = (0.5 * (ch(v, 'water', 'fwd') + ch(v, 'water', 'rev')) - 0.5 * (ch(v, 'wetoct', 'fwd') + ch(v, 'wetoct', 'rev'))) / KT
+            c.plot(x + np.linspace(-0.02, 0.22, n), lk, 'o', color='w', ms=3, mec='k', mew=0.5, zorder=5)
+            print(f'  fig07 (b) elec {v}: logKow {val:.3f} +- {se:.3f} (SE), +- {float(r["err_tot"]):.3f} (total), per frame {np.round(lk, 2)}')
     c.axhline(-0.824, color=K, lw=0.9); c.axhline(0, color='k', lw=0.5)
-    c.set_xticks([0, 1]); c.set_xticklabels(['ML/MM/MM', 'TIP3P/CGenFF'], fontsize=FS); c.tick_params(axis='x', length=0)
-    for t_, col_ in zip(c.get_xticklabels(), (ML, MM)): t_.set_color(col_)
+    c.text(2.0, -0.9, 'experiment\n$-$0.82', ha='center', va='top', fontsize=FS - 0.8, color=K, linespacing=1.0)
+    c.set_xticks([0, 1, 2]); c.set_xticklabels(['5 elec\nstates', '13 elec\nstates', 'TIP3P/\nCGenFF'], fontsize=FS - 0.5, linespacing=1.0)
+    c.tick_params(axis='x', length=0)
+    for t_, col_ in zip(c.get_xticklabels(), (ROLE['dens_edge'], ML, MM)): t_.set_color(col_)
     c.tick_params(axis='y', labelsize=FS - 0.5)
-    c.set_xlim(-0.5, 2.0); c.set_ylim(-1.85, 0.3); c.set_ylabel(r'$\log K_\mathrm{ow}$ (methanol)', labelpad=1, fontsize=FS)
-    c.text(1.97, -0.80, 'experiment\n$-$0.82', ha='right', va='bottom', fontsize=FS - 0.5, color=K, linespacing=1.0)
-    c.legend(handles=[plt.Line2D([], [], color='k', lw=1.8), plt.Line2D([], [], color='k', lw=0.7, marker='_', ms=4)],
-             labels=['SE over frames' if n > 1 else 'statistical error', 'half fwd/rev hysteresis (mean)'], loc='upper center',
-             bbox_to_anchor=(0.5, -0.12), ncol=1, fontsize=FS - 0.5, handlelength=1.4, columnspacing=1.0)
-    print(f'fig07: n frames {n}, logKow {ml_v:.3f} +- {ml_se:.3f} (hyst {ml_h:.2f})')
+    c.set_xlim(-0.5, 2.6); c.set_ylim(-3.0, 0.35); c.set_ylabel(r'$\log K_\mathrm{ow}$ (methanol)', labelpad=1, fontsize=FS)
+    c.legend(handles=[plt.Line2D([], [], color='k', lw=1.8), plt.Line2D([], [], color='k', lw=0.7, marker='_', ms=4),
+                      plt.Line2D([], [], marker='o', mfc='w', mec='k', ls='', ms=3)],
+             labels=['SE over frames or replicas', 'total, incl. fwd/rev difference', 'individual frames'], loc='upper center',
+             bbox_to_anchor=(0.5, -0.2), ncol=1, fontsize=FS - 0.8, handlelength=1.4)
+    # ---- (c) wet octanol forward - reverse dF by segment and frame (BAR sums); dG_fwd - dG_rev = -(sum)
+    d = fig.add_subplot(g[2]); letter(d, 'c', x=-0.2, y=1.0)
+    segs = [('S1', 'dF_S1', 'v3', ROLE['stage_ml'], True), ('elec\n5 st.', 'dF_elec', 'v2', EL, False),
+            ('elec\n13 st.', 'dF_elec', 'v3', EL, True), ('vdW', 'dF_vdW', 'v3', VW, True)]
+    for x, (lab, key, v, col, filled) in enumerate(segs):
+        dd = ch(v, 'wetoct', 'fwd', key) - ch(v, 'wetoct', 'rev', key)
+        d.plot(x + np.linspace(-0.2, 0.2, n), dd, 'o', ms=3.6, mfc=col if filled else 'w', mec=col if not filled else 'k', mew=0.6 if filled else 1.0, ls='', zorder=4)
+        d.plot([x - 0.28, x + 0.28], [dd.mean()] * 2, color='k', lw=1.0, zorder=3)
+        d.text(x, 4.05, f'{np.abs(dd).mean():.2f}', ha='center', va='bottom', fontsize=FS - 0.8, color='k')
+        print(f'  fig07 (c) {lab!r} {v}: fwd-rev {np.round(dd, 2)} mean {dd.mean():+.2f} mean|.| {np.abs(dd).mean():.2f}')
+    d.text(-0.55, 4.55, r'mean $|\cdot|$:', ha='left', va='bottom', fontsize=FS - 0.8)
+    d.axhline(0, color='k', lw=0.5)
+    d.set_xticks(range(len(segs))); d.set_xticklabels([s[0] for s in segs], fontsize=FS - 0.5, linespacing=1.0); d.tick_params(axis='x', length=0)
+    d.tick_params(axis='y', labelsize=FS - 0.5)
+    d.set_xlim(-0.6, len(segs) - 0.4); d.set_ylim(-2.0, 5.2)
+    d.set_ylabel(r'wet octanol $\Delta F_\mathrm{fwd}-\Delta F_\mathrm{rev}$ (kcal mol$^{-1}$)', fontsize=FS, labelpad=1)
+    d.legend(handles=[plt.Line2D([], [], marker='o', mfc='0.5', mec='k', ls='', ms=3.4), plt.Line2D([], [], color='k', lw=1.0)],
+             labels=['frames 0–4', 'mean over frames'], loc='upper center', bbox_to_anchor=(0.5, -0.2), ncol=1, fontsize=FS - 0.8, handlelength=1.4)
     save(fig, 'fig07_kow_lj')
 
 
@@ -159,4 +192,5 @@ def fig_si_lj():
 
 
 if __name__ == '__main__':
-    fig7(); fig_si_lj()
+    if len(sys.argv) > 1 and sys.argv[1] == 'fig7': fig7()
+    else: fig7(); fig_si_lj()

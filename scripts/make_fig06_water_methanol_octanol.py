@@ -1,6 +1,6 @@
 """Fig. 6 (water/methanol/octanol) and Fig. 7 (log Kow + LJ) from data/figdata/mwo_kow_lj/.
 Style: mmml 'nature' preset, Okabe-Ito semantic colours. 
-Frames 1-4 of the Kow chains are DUMMY (see MANIFEST.csv) unless real ones are present in the multiframe json.
+Fig. 6 (e) and (a): 5-frame K_ow numbers and the 13-state wet-octanol elec schedule from kowlj_ab_chains_elecv3_v2v3.csv, kowlj_c_logKow.csv, mwo_a_schedule_elecv3_wetoct.csv (scripts/export_kow_elecv3.py).
 """
 import sys, os
 from pathlib import Path
@@ -76,8 +76,14 @@ def fig6():
         ax.text((x0 + x1) / 2, yb + 0.015, lab, transform=ax.get_xaxis_transform(), ha='center', va='bottom',
                 fontsize=6)
     ax.set_ylim(-0.1, 1.1)
+    # wet-octanol K_ow chains: the elec segment uses 13 states (v3 schedule); drawn on the v2 index axis (5 + 4(1 - lambda_elec))
+    E3 = load('mwo_a_schedule_elecv3_wetoct.csv')
+    ax.plot([float(r['v2_equiv_index']) for r in E3], [float(r['lambda_elec']) for r in E3], 'o', ms=2.4, mfc='w', mec=ROLE['ink'],
+            mew=0.6, ls='', zorder=5)
+    ax.annotate('wet octanol:\n13 states', xy=(7.6, 0.375), xytext=(11.0, 0.33), fontsize=6, color=ROLE['ink'], ha='left', va='center',
+                linespacing=1.0, arrowprops=dict(arrowstyle='-', color=ROLE['ink'], lw=0.5, shrinkA=1, shrinkB=2))
     # direct labels in the colour of their line (no legend keys)
-    for (xx, yy, t, c, ha) in ((0.1, 0.13, r'$\lambda_\mathrm{ML}$', ML, 'left'), (9.3, 0.2, r'$\lambda_\mathrm{elec}$', EL, 'left'),
+    for (xx, yy, t, c, ha) in ((0.1, 0.13, r'$\lambda_\mathrm{ML}$', ML, 'left'), (9.3, 0.16, r'$\lambda_\mathrm{elec}$', EL, 'left'),
                                (22.5, 0.52, r'$\lambda_\mathrm{vdW}$', VW, 'left')):
         ax.text(xx, yy, t, color=c, fontsize=8, ha=ha, va='center')
     # ---- (b) dG_solv bars
@@ -211,12 +217,17 @@ def fig6():
                                      shrinkA=2, shrinkB=2, **kw))
     arr((4.1, 8.0), (2.0, 4.9), ML); arr((5.9, 8.0), (8.0, 4.9), ML)
     arr((3.35, 3.7), (6.65, 3.7), K)
-    ax.text(2.6, 6.6, r'$\Delta G_\mathrm{w}$' + '\n$-$6.00\n32 states', ha='right', va='center', fontsize=6.5, color=ML)
-    ax.text(7.4, 6.6, r'$\Delta G_\mathrm{o}$' + '\n$-$4.57\n32 states', ha='left', va='center', fontsize=6.5, color=ML)
+    CH = [r for r in load('kowlj_ab_chains_elecv3_v2v3.csv') if r['elec'] == 'v3']   # 5 frames, wet-octanol elec segment 13 states
+    nfr = len({r['frame'] for r in CH})
+    dgw = np.mean([float(r['dG_MBAR']) for r in CH if r['box'] == 'water']); dgo = np.mean([float(r['dG_MBAR']) for r in CH if r['box'] == 'wetoct'])
+    lkw = {r['method']: r for r in load('kowlj_c_logKow.csv')}['ML/MM/MM elec v3 (5 frames)']
+    ax.text(2.6, 6.6, r'$\Delta G_\mathrm{w}$' + f'\n{dgw:.2f}\n32 states'.replace('-', '$-$'), ha='right', va='center', fontsize=6.5, color=ML)
+    ax.text(7.4, 6.6, r'$\Delta G_\mathrm{o}$' + f'\n{dgo:.2f}\n40 states'.replace('-', '$-$'), ha='left', va='center', fontsize=6.5, color=ML)
+    print(f'  fig6e: {nfr} frames, dG_w {dgw:.3f}, dG_o {dgo:.3f}, logKow {float(lkw["logKow"]):.3f} +- {float(lkw["err_tot"]):.3f} (SE and half-hysteresis)')
     ax.text(5, 4.05, 'transfer', ha='center', fontsize=6.3)
     ax.text(5, 1.5, r'$\log K_\mathrm{ow}=\dfrac{\Delta G_\mathrm{w}-\Delta G_\mathrm{o}}{2.303\,RT}$',
             ha='center', va='center', fontsize=8)
-    ax.text(5, 0.25, r'$2.303RT$ = 1.337 kcal mol$^{-1}$' + '\n(292.15 K); frame 0: $-$1.07', ha='center', va='center', fontsize=6.3)
+    ax.text(5, 0.25, r'$2.303RT$ = 1.337 kcal mol$^{-1}$' + '\n(292.15 K); ' + f'{nfr} frames: {float(lkw["logKow"]):.2f} $\\pm$ {float(lkw["err_tot"]):.2f}'.replace('-', '$-$'), ha='center', va='center', fontsize=6.3)
     # ---- (f) overlap
     ax = axin(5.45, 0.62, 1.1, 1.65); 
     M = np.full((32, 32), np.nan)
