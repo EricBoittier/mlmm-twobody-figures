@@ -402,27 +402,38 @@ def fig4():
     NQ = load('charges_nuclear_per_conformer.csv')
     assert [int(r['conformer']) for r in NQ] == [int(x) for x in base['conformer']]
     assert np.abs(col(NQ, 'rmse_fixed') - base['rmse_fixed']).max() < 1e-5      # same conformers, same QM grids
+    # 22 Nov 2026: + DCMnet n=1, n=2 (best repeats, same recipe; n=1 initialised from a non-released QM9 n=1 checkpoint) and kMDCM
+    # (kernel MDCM, validation-selected sites per atom), from analysis/dcmnet_rescore/v2 (N12_KMDCM_22Nov.md)
+    N12 = load('charges_n12_kmdcm_per_conformer.csv')
+    assert [int(r['conformer']) for r in N12] == [int(x) for x in base['conformer']]
+    C_FT1, C_FT2, C_KM, C_KM_T = ROLE['q_released'], ROLE['q_ft2'], ROLE['mlmm'], ROLE['mlmm']   # light plum, mid plum (n=1,2); caramel (kMDCM)
+    C_FT1_T = ROLE['q_released_text']
     models = [('CGenFF, fixed', base['rmse_fixed'], MM, MM, 2.74),
               ('global nuclear $q$', col(NQ, 'rmse_global_nuclear'), C_GLOB, C_GLOB_T, 1.47),
               ('conf.-dep. nuclear $q$', col(NQ, 'rmse_condep_nuclear'), C_CD, C_CD, 1.16),
-              ('DCMnet $n$=4', ft['rmse_dcmnet4'], C_FT4, C_FT4, 1.18),
-              ('DCMnet $n$=3', ft['rmse_dcmnet3'], HY, HY, 1.11)]
+              ('kMDCM', col(N12, 'rmse_kmdcm'), C_KM, C_KM_T, 0.99),
+              ('DCMnet $n$=1', col(N12, 'rmse_dcmnet1'), C_FT1, C_FT1_T, 1.25),
+              ('DCMnet $n$=2, released', col(N12, 'rmse_dcmnet2'), C_FT2, C_FT2, 1.52),
+              ('DCMnet $n$=2, earlier QM9', col(N12, 'rmse_dcmnet2_t2'), C_FT2, C_FT2, 1.21),   # dashed outline: older-checkpoint init
+              ('DCMnet $n$=3', ft['rmse_dcmnet3'], HY, HY, 1.11),
+              ('DCMnet $n$=4', ft['rmse_dcmnet4'], C_FT4, C_FT4, 1.18)]
     edges = np.linspace(0.6, 3.45, 58)
     hmax = max(np.histogram(v, edges)[0].max() for _, v, _, _, _ in models)
     nrow = len(models)
     for k, (name, v, c, ct, txt_ms) in enumerate(models):
         y0 = nrow - 1 - k; hh = np.histogram(v, edges)[0] / hmax * 0.92
         xs = np.repeat(edges, 2)[1:-1]; ys = y0 + np.repeat(hh, 2)
-        b.fill_between(xs, y0, ys, color=c, alpha=0.25, lw=0); b.plot(xs, ys, color=c, lw=0.9)
+        b.fill_between(xs, y0, ys, color=c, alpha=0.25, lw=0); b.plot(xs, ys, color=c, lw=0.9, ls='--' if 'earlier' in name else '-')
         b.axhline(y0, color='0.85', lw=0.5, zorder=0)
         m, se = v.mean(), v.std(ddof=1) / np.sqrt(len(v))
         assert abs(m - txt_ms) < 0.0055, (name, m, txt_ms)       # = Table charges (best repeats for DCMnet); NB the table's 1.47 for the global set is 1.4647 (-> 1.46)
         b.plot([m, m], [y0, y0 + 0.95], color=c, lw=1.0, ls=':')
-        s = f'{name}\n${m:.2f}\\pm{se:.2f}$'
+        s = f'{name}\n${m:.2f}\\pm{se:.2f}$'      # 8 rows: 6.5 pt, tight line spacing
         if k == 0:
-            b.text(0.63, y0 + 0.45, s, color=ct, fontsize=7, ha='left', va='center', linespacing=1.0)
+            b.text(0.63, y0 + 0.52, s, color=ct, fontsize=6.4, ha='left', va='center', linespacing=0.9)
         else:
-            b.text(1.85, y0 + 0.45, s, color=ct, fontsize=7, ha='left', va='center', linespacing=1.0)
+            assert np.percentile(v, 99) < 2.0, name      # labels sit right of every non-CGenFF distribution
+            b.text(2.02, y0 + 0.52, s, color=ct, fontsize=6.4, ha='left', va='center', linespacing=0.9)
         print(f'  (b) {name}: {m:.3f} +- {se:.3f}; better than fixed on {100*np.mean(v < models[0][1]):.0f}% of conformers')
     b.set_xlim(edges[0], edges[-1]); b.set_ylim(-0.08, nrow + 0.05)
     b.set_yticks([]); b.spines['left'].set_visible(False)
