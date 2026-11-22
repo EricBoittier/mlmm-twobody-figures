@@ -7,3 +7,4 @@ __pycache__/
 # publisher figure images used for digitisation: kept locally, not versioned
 data/expt_rdf/source/*.png
 data/expt_rdf/source/*.jpg
+weights/hf/
