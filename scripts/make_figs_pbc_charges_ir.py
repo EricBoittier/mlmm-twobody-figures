@@ -232,7 +232,7 @@ def fig2():
 
     # --- a4: ML/MM/MM (Kow): solute ML (caramel), solvent classical (teal glyphs); solute-solvent pairs as in a3; solvent-solvent classical atom pairs
     a = A[3]
-    frame(a, 'ML/MM/MM (Kow)', '0.15', 'solute ML (caramel); solute-solvent\nas ML/MM; solvent-solvent\nclassical (CGenFF/TIP3P, teal)', '0.15')
+    frame(a, 'ML/MM/MM (Kow)', '0.15', 'solute ML (orange);\nsolute-solvent as ML/MM;\nsolvent-solvent classical\n(CGenFF/TIP3P, blue-green)', '0.15')
     shell(a, ci)
     for k, at in enumerate(mols[1:] + imgs):
         isimg = k >= len(mols) - 1
@@ -252,42 +252,110 @@ def fig2():
 
     # ---------------- (b) NVE: top = the 1 ns runs (n = 1 per liquid); bottom = 64-bit replicas of both engines (repeats_band)
     sc = GridSpecFromSubplotSpec(2, 2, subplot_spec=bot[0], height_ratios=[1.0, 0.92], hspace=1.15, wspace=0.10)
-    c = fig.add_subplot(sc[0, :])
+    st_ = GridSpecFromSubplotSpec(1, 2, subplot_spec=sc[0, :], width_ratios=[0.78, 1.22], wspace=0.30)
+    c = fig.add_subplot(st_[0]); c2 = fig.add_subplot(st_[1])
+    # Top row: 1 ns NVE runs, one fitted trace per run (each referenced to its own fit intercept), no pooling across runs/engines.
+    #   c  (left):  the original run per liquid (r0, pbc_c_nve_drift.csv; CHARMM/MLpot), old scale and numbers unchanged (rng3);
+    #   c2 (right): the independent repeats pbc_c_nve_drift_rep_<mol>_<rk>.csv (header '# engine=...; run=...'), own y-range,
+    #               colour = engine (as the 64-bit replica row), line style = liquid; per-run slope +- moving-block bootstrap SE.
+    # Repeat CSVs written at a finer stride than r0 (JAX-MD: 0.25 ps) are taken at r0's 0.75 ps stride, so the 60-sample bootstrap
+    # blocks (45 ps) and 40-sample display bins (30 ps) are the same in time for every run.
+    import glob, re
+    try:   # refresh the CHARMM repeat CSVs from the live run logs (manifest runs only), when the run directory is reachable
+        from nve_repeats_to_csv import sync as _nve_sync
+        _nve_sync(quiet=False)
+    except Exception as e_:
+        print(f'  NVE repeats: sync skipped ({type(e_).__name__}: {e_})')
+    ENGC = {'CHARMM/MLpot': ROLE['charmm'], 'JAX-MD': ROLE['jaxmd']}
     N = load('pbc_c_nve_drift.csv')
-    rng3 = np.random.default_rng(1)
-    txt = []; ylo, yhi = 0, 0
-    for liq, ls, name, nm in (('DCM', '-', 'DCM', 308), ('acetone', '--', 'acetone', 266)):
-        t = col(N, 't_ns', sel=lambda r: r['liquid'] == liq); y = col(N, 'dE_per_mol_kcal', sel=lambda r: r['liquid'] == liq)
+    RUNS = {'DCM': [], 'acetone': []}
+    for liq in RUNS:
+        RUNS[liq].append(dict(rid='r0', engine='CHARMM/MLpot', src='pbc_c_nve_drift.csv', complete=True,
+                              t=col(N, 't_ns', sel=lambda r: r['liquid'] == liq), y=col(N, 'dE_per_mol_kcal', sel=lambda r: r['liquid'] == liq),
+                              T=col(N, 'T_K', sel=lambda r: r['liquid'] == liq)))
+    dt0 = np.median(np.diff(RUNS['DCM'][0]['t']))
+    for f in sorted(glob.glob(FD + 'pbc_c_nve_drift_rep_*.csv')):
+        hdr = open(f).readline(); eng = re.search(r'engine=([^;]+)', hdr); rid = re.search(r'run=([^;]+)', hdr); cpl = re.search(r'complete=(\d)', hdr)
+        R_ = load(os.path.basename(f))
+        if not R_:
+            continue
+        liq = R_[0]['liquid']; t_ = col(R_, 't_ns'); y_ = col(R_, 'dE_per_mol_kcal'); T_ = col(R_, 'T_K')
+        k_ = max(1, int(round(dt0 / np.median(np.diff(t_)))))
+        t_, y_, T_ = t_[::k_], y_[::k_], T_[::k_]
+        if t_[-1] < 0.10:   # too short for the t >= 0.05 ns fit + 60-sample block bootstrap: not shown yet
+            print(f'  NVE {liq} {os.path.basename(f)}: only {t_[-1] * 1e3:.1f} ps so far -- not plotted yet'); continue
+        e_ = eng.group(1).strip() if eng else '?'
+        RUNS[liq].append(dict(rid=rid.group(1).strip() if rid else os.path.basename(f), engine=e_, src=os.path.basename(f), stride=k_,
+                              t=t_, y=y_, T=T_, complete=(t_[-1] >= 0.999) if cpl is None else cpl.group(1) == '1'))
+
+    def _fit(t, y, rng):
         m = t >= 0.05
         tt, yy = t[m], y[m]
         p = np.polyfit(tt, yy, 1)
-        # moving-block bootstrap of (t,y) pairs (block = 60 samples ~ 40 ps) for the slope SE (OLS SE would ignore autocorrelation)
+        # moving-block bootstrap of (t,y) pairs (block = 60 samples = 45 ps) for the slope SE (OLS SE would ignore autocorrelation)
         nb = 60; starts = np.arange(0, len(tt) - nb); sl = []
         for _ in range(1000):
-            idx = np.concatenate([np.arange(s, s + nb) for s in rng3.choice(starts, int(np.ceil(len(tt) / nb)))])[:len(tt)]
+            idx = np.concatenate([np.arange(s, s + nb) for s in rng.choice(starts, int(np.ceil(len(tt) / nb)))])[:len(tt)]
             sl.append(np.polyfit(tt[idx], yy[idx], 1)[0])
         se = np.std(sl, ddof=1)
         nbin = 40; nn = len(tt) // nbin
         tb = tt[:nn * nbin].reshape(nn, nbin).mean(1); yb = ((yy - p[1]) * 1e3)[:nn * nbin].reshape(nn, nbin).mean(1)
-        ylo = min(ylo, yb.min()); yhi = max(yhi, yb.max())
-        c.plot(tb, yb, ls=ls, color=ML, lw=0.8)
-        tf = np.linspace(0.05, 1.0, 50)
-        c.fill_between(tf, (p[0] - se) * (tf - tt.mean()) * 1e3 + (p[0] * tt.mean()) * 1e3, (p[0] + se) * (tf - tt.mean()) * 1e3 + (p[0] * tt.mean()) * 1e3,
-                       color='k', alpha=0.12, lw=0, zorder=4)   # slope +-SE pivoting about the window centre (where the fit is best constrained)
-        c.plot(tt, (np.polyval(p, tt) - p[1]) * 1e3, ls=ls, color='k', lw=0.9, zorder=5)
-        txt.append((ls, name, p[0], se, p[1], y[~m].max()))
-        print(f'  NVE {liq}: slope={p[0]:.3e} +- {se:.1e} kcal/mol/ns/molecule (block bootstrap; OLS SE {np.sqrt(((yy-np.polyval(p,tt))**2).sum()/(len(tt)-2)/((tt-tt.mean())**2).sum()):.1e}); '
-              f'intercept(initial offset)={p[1]:.4f}; residual sd={np.std(yy-np.polyval(p,tt)):.2e}; n_mol={nm}')
-    span = yhi - ylo
-    equil_span(c, 0, 0.05)
-    c.set_xlim(0, 1.0); c.set_ylim(ylo - 0.1 * span, yhi + 1.6 * span)
-    c.set_xlabel('t (ns)', labelpad=1)
-    c.set_title('1 ns, one run per liquid', fontsize=7, pad=2, color='0.2')
-    c.text(0.98, 0.985, r'slope ($10^{-4}$ kcal mol$^{-1}$ ns$^{-1}$)', transform=c.transAxes, fontsize=6.8, ha='right', va='top', color='0.2')
-    for n_, (ls, name, s_, se, b0, _) in enumerate(txt):
-        yy_ = 0.66 - 0.21 * n_
-        c.plot([0.06, 0.14], [yy_, yy_], ls=ls, color=ML, lw=1.0, transform=c.transAxes)
-        c.text(0.16, yy_, rf'{name}: ${s_ * 1e4:+.1f}\pm{se * 1e4:.1f}$', transform=c.transAxes, fontsize=7, va='center', color=ML)
+        return dict(tt=tt, yy=yy, p=p, se=se, tb=tb, yb=yb, m=m)
+
+    rng3 = np.random.default_rng(1); rngr = np.random.default_rng(2)   # rng3: original runs (numbers unchanged); rngr: repeats
+    for liq in RUNS:   # same rng3 draw order as before (DCM, then acetone)
+        RUNS[liq][0].update(_fit(RUNS[liq][0]['t'], RUNS[liq][0]['y'], rng3))
+    for liq in RUNS:
+        for r in RUNS[liq][1:]:
+            r.update(_fit(r['t'], r['y'], rngr))
+    LS = {'DCM': '-', 'acetone': '--'}; NM = {'DCM': 308, 'acetone': 266}
+    for liq, RL in RUNS.items():
+        for r in RL:
+            tt, yy, p, se = r['tt'], r['yy'], r['p'], r['se']
+            print(f'  NVE {liq} {r["rid"]} ({r["engine"]}, {r["src"]}, t_end {r["t"][-1]:.3f} ns, stride {r.get("stride", 1)}): slope={p[0]:.3e} +- {se:.1e} kcal/mol/ns/molecule '
+                  f'(block bootstrap; OLS SE {np.sqrt(((yy-np.polyval(p,tt))**2).sum()/(len(tt)-2)/((tt-tt.mean())**2).sum()):.1e}); '
+                  f'intercept(initial offset)={p[1]:.4f}; residual sd={np.std(yy-np.polyval(p,tt)):.2e}; <T>(t>=0.05 ns)={r["T"][r["m"]].mean():.1f} K; n_mol={NM[liq]}')
+    partial = [f"{liq} {r['rid']} to {r['t'][-1]:.3f} ns" for liq, RL in RUNS.items() for r in RL if not r.get('complete', True)]
+    if partial:   # some runs still in progress: their traces stop short of 1 ns (the final figure must not)
+        print('  NVE 1 ns panel: PARTIAL -- runs in progress: ' + ', '.join(partial))
+    tf = np.linspace(0.05, 1.0, 50)
+
+    def _panel(ax, runs, title, title_kw, ytxt0, dy, fs):
+        lo, hi = 0, 0
+        for liq, r in runs:
+            cc = ENGC.get(r['engine'], '0.3'); tt, p, se = r['tt'], r['p'], r['se']
+            ax.plot(r['tb'], r['yb'], ls=LS[liq], color=cc, lw=0.8)
+            ax.fill_between(tf, (p[0] - se) * (tf - tt.mean()) * 1e3 + (p[0] * tt.mean()) * 1e3, (p[0] + se) * (tf - tt.mean()) * 1e3 + (p[0] * tt.mean()) * 1e3,
+                            color='k', alpha=0.12, lw=0, zorder=4)   # slope +-SE pivoting about the window centre
+            ax.plot(tt, (np.polyval(p, tt) - p[1]) * 1e3, ls=LS[liq], color='k', lw=0.7, zorder=5)
+            lo = min(lo, r['yb'].min()); hi = max(hi, r['yb'].max())
+        span = hi - lo
+        equil_span(ax, 0, 0.05)
+        ax.set_xlim(0, 1.0); ax.set_ylim(lo - 0.1 * span, hi + (len(runs) * 0.5) * span)
+        ax.set_xticks([0, 0.5, 1.0]); ax.set_xticklabels(['0', '0.5', '1'])
+        ax.set_xlabel('t (ns)', labelpad=1)
+        ax.set_title(title, fontsize=6.6, pad=2, color='0.2', **title_kw)
+        from matplotlib.ticker import MaxNLocator
+        ax.set_yticks([v for v in MaxNLocator(3, steps=[1, 2, 5, 10]).tick_values(lo, hi) if max(lo, -0.1 * span) <= v <= hi + 0.1 * span])   # ticks over the data range only
+        for n_, (liq, r) in enumerate(runs):
+            yy_ = ytxt0 - dy * n_; cc = ENGC.get(r['engine'], '0.3')
+            ax.plot([0.05, 0.15], [yy_, yy_], ls=LS[liq], color=cc, lw=1.0, transform=ax.transAxes)
+            ax.text(0.18, yy_, rf'${r["p"][0] * 1e4:+.1f}\pm{r["se"] * 1e4:.1f}$'.replace('-', '−'), transform=ax.transAxes, fontsize=fs, va='center', color=cc)
+
+    _panel(c, [(liq, RUNS[liq][0]) for liq in RUNS], 'first run', dict(loc='right'), 0.86, 0.17, 6.4)
+    rep = [(liq, r) for liq in RUNS for r in RUNS[liq][1:]]
+    if rep:
+        _panel(c2, rep, 'repeats', dict(loc='right'), 0.91, 0.16, 6.2)
+    else:
+        c2.set_visible(False)
+    engs_top = sorted({r['engine'] for _, r in [(l, RUNS[l][0]) for l in RUNS] + rep})
+    print('  NVE 1 ns panel engines: ' + ', '.join(f"{liq} {r['rid']}:{r['engine']}" for liq in RUNS for r in RUNS[liq]))
+    # header across the top row: quantity of the numbers + colour key of the engines (as the 64-bit replica row)
+    rr0 = fig.canvas.get_renderer()
+    xh0, yh0 = c.get_position().x0 - 0.028, c.get_position().y1 + 0.040
+    for s_, c_ in ([(r'1 ns; slope ($10^{-4}$ kcal mol$^{-1}$ ns$^{-1}$):', '0.2')] + [(e_.split('/')[0], ENGC.get(e_, '0.3')) for e_ in engs_top]):
+        t_ = fig.text(xh0, yh0, s_, ha='left', va='bottom', fontsize=6.6, color=c_)
+        xh0 += t_.get_window_extent(rr0).width / fig.bbox.width + 0.007
     lab(c, '(b)')
     # replicas
     ENG = (('CHARMM/MLpot', ROLE['charmm'], 'CHARMM'), ('JAX-MD', ROLE['jaxmd'], 'JAX-MD'))
