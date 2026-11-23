@@ -1,4 +1,4 @@
-# engine=CHARMM/MLpot; run=s1172; start=NVT frame t=1172 ps (dcm_nvt_long) + rigid PBC translation (search_shift.py; contact 1.719 A, post-repair gate pass 0.96 eV/A), 300 K Boltzmann, seed 242 (rerun of crashed 275916; reproducible code mmml-livebox-seedfix b21830abd); status 24 Nov: RUNNING, T-acceptance (<T>2-10ps within 288+-3 K) not yet evaluated/accepted; replaces r1 (RERUN_22Nov.md); t_end_ps=464.25; complete=0; src=/mmhome/boittier/home/metatomic-runs/analysis/nve_1ns_repeats/runs/dcm_nve_1000ps_s1172/run.log; [Etot(t)-Etot(0)]/n_mol (kcal/mol per molecule; n_mol=308); NVE dt=0.5 fs; stride-3 downsample of 1858 samples; instantaneous T (K).
+# engine=CHARMM/MLpot; run=s1172; start=NVT frame t=1172 ps (dcm_nvt_long) + rigid PBC translation (search_shift.py; contact 1.719 A, post-repair gate pass 0.96 eV/A), 300 K Boltzmann, seed 242 (rerun of crashed 275916; reproducible code mmml-livebox-seedfix b21830abd); status 24 Nov: RUNNING, T-acceptance (<T>2-10ps within 288+-3 K) not yet evaluated/accepted; replaces r1 (RERUN_22Nov.md); t_end_ps=470.00; complete=0; src=/mmhome/boittier/home/metatomic-runs/analysis/nve_1ns_repeats/runs/dcm_nve_1000ps_s1172/run.log; [Etot(t)-Etot(0)]/n_mol (kcal/mol per molecule; n_mol=308); NVE dt=0.5 fs; stride-3 downsample of 1881 samples; instantaneous T (K).
 liquid,t_ns,dE_per_mol_kcal,T_K
 DCM,0,0,300.99606
 DCM,0.00075,0.0039288961,292.29483
@@ -620,3 +620,10 @@ DCM,0.462,0.00493701299,283.93321
 DCM,0.46275,0.00354918831,286.16949
 DCM,0.4635,0.00357461039,281.47912
 DCM,0.46425,0.0044612987,278.95368
+DCM,0.465,0.00310077922,287.91724
+DCM,0.46575,0.00287386364,290.40748
+DCM,0.4665,0.0039825974,280.1238
+DCM,0.46725,0.00423659091,288.59818
+DCM,0.468,0.00339522727,287.5944
+DCM,0.46875,0.00430266234,284.14472
+DCM,0.4695,0.00342146104,285.59349

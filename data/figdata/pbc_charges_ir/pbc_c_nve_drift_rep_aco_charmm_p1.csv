@@ -1,4 +1,4 @@
-# engine=CHARMM/MLpot; run=charmm_p1; start=positions of fast-path p1 accepted NVT state (prep handoff, 281.53 K) + rigid PBC shift (starts/aco_p1_best.crd, post-nudge contact 1.135 A), Boltzmann BTEMP 370 K (step-0 369.2 K), seed 231; try 2 (try 1 275804 rejected by trend criterion); T-accepted <T>2-10ps 281.63 K (RERUN_22Nov.md); t_end_ps=430.50; complete=0; src=/mmhome/boittier/home/metatomic-runs/analysis/nve_1ns_repeats/runs/nve_aco_charmm_p1/run.log; [Etot(t)-Etot(0)]/n_mol (kcal/mol per molecule; n_mol=266); NVE dt=0.5 fs; stride-3 downsample of 1723 samples; instantaneous T (K).
+# engine=CHARMM/MLpot; run=charmm_p1; start=positions of fast-path p1 accepted NVT state (prep handoff, 281.53 K) + rigid PBC shift (starts/aco_p1_best.crd, post-nudge contact 1.135 A), Boltzmann BTEMP 370 K (step-0 369.2 K), seed 231; try 2 (try 1 275804 rejected by trend criterion); T-accepted <T>2-10ps 281.63 K (RERUN_22Nov.md); t_end_ps=432.50; complete=0; src=/mmhome/boittier/home/metatomic-runs/analysis/nve_1ns_repeats/runs/nve_aco_charmm_p1/run.log; [Etot(t)-Etot(0)]/n_mol (kcal/mol per molecule; n_mol=266); NVE dt=0.5 fs; stride-3 downsample of 1731 samples; instantaneous T (K).
 liquid,t_ns,dE_per_mol_kcal,T_K
 acetone,0,0,369.18014
 acetone,0.00075,0.0270821053,287.86861
@@ -575,3 +575,5 @@ acetone,0.42825,0.0248156015,276.67759
 acetone,0.429,0.0225113158,281.24816
 acetone,0.42975,0.023207782,281.66619
 acetone,0.4305,0.0246240226,281.79272
+acetone,0.43125,0.0258378195,275.8402
+acetone,0.432,0.0220454135,286.65233
