@@ -80,6 +80,12 @@ def fig6():
     E3 = load('mwo_a_schedule_elecv3_wetoct.csv')
     ax.plot([float(r['v2_equiv_index']) for r in E3], [float(r['lambda_elec']) for r in E3], 'o', ms=2.4, mfc='w', mec=ROLE['ink'],
             mew=0.6, ls='', zorder=5)
+    # windows run for 400 ps instead of 100 ps in the wet-octanol K_ow chains (S1 and lambda_elec 0.9-0.5): filled markers
+    X4 = load('mwo_a_kow_extended_windows.csv')
+    ax.plot([float(r['v2_equiv_index']) for r in X4 if r['segment'] == 'elec'], [float(r['lambda_elec']) for r in X4 if r['segment'] == 'elec'],
+            'o', ms=2.4, mfc=ROLE['ink'], mec=ROLE['ink'], mew=0.6, ls='', zorder=6)
+    ax.plot([float(r['v2_equiv_index']) for r in X4 if r['segment'] == 'S1'], [float(r['lambda_ml']) for r in X4 if r['segment'] == 'S1'],
+            'o', ms=2.4, mfc=ROLE['ink'], mec=ROLE['ink'], mew=0.6, ls='', zorder=6)
     ax.annotate('wet octanol:\n13 states', xy=(7.6, 0.375), xytext=(11.0, 0.33), fontsize=6, color=ROLE['ink'], ha='left', va='center',
                 linespacing=1.0, arrowprops=dict(arrowstyle='-', color=ROLE['ink'], lw=0.5, shrinkA=1, shrinkB=2))
     # direct labels in the colour of their line (no legend keys)
@@ -217,10 +223,10 @@ def fig6():
                                      shrinkA=2, shrinkB=2, **kw))
     arr((4.1, 8.0), (2.0, 4.9), ML); arr((5.9, 8.0), (8.0, 4.9), ML)
     arr((3.35, 3.7), (6.65, 3.7), K)
-    CH = [r for r in load('kowlj_ab_chains_elecv3_v2v3.csv') if r['elec'] == 'v3']   # 5 frames, wet-octanol elec segment 13 states
+    CH = [r for r in load('kowlj_ab_chains_elecv3_v2v3.csv') if r['elec'] == 'v3ext']   # 5 frames, wet-octanol elec segment 13 states, weak windows 400 ps
     nfr = len({r['frame'] for r in CH})
     dgw = np.mean([float(r['dG_MBAR']) for r in CH if r['box'] == 'water']); dgo = np.mean([float(r['dG_MBAR']) for r in CH if r['box'] == 'wetoct'])
-    lkw = {r['method']: r for r in load('kowlj_c_logKow.csv')}['ML/MM/MM elec v3 (5 frames)']
+    lkw = {r['method']: r for r in load('kowlj_c_logKow.csv')}['ML/MM/MM elec v3 + ext (5 frames)']
     ax.text(2.6, 6.6, r'$\Delta G_\mathrm{w}$' + f'\n{dgw:.2f}\n32 states'.replace('-', '$-$'), ha='right', va='center', fontsize=6.5, color=ML)
     ax.text(7.4, 6.6, r'$\Delta G_\mathrm{o}$' + f'\n{dgo:.2f}\n40 states'.replace('-', '$-$'), ha='left', va='center', fontsize=6.5, color=ML)
     print(f'  fig6e: {nfr} frames, dG_w {dgw:.3f}, dG_o {dgo:.3f}, logKow {float(lkw["logKow"]):.3f} +- {float(lkw["err_tot"]):.3f} (SE and half-hysteresis)')
