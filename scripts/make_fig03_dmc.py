@@ -32,7 +32,7 @@ PXA = 110.0                                                      # render px per
 
 # ---- house palette (figstyle.ROLE) -----------------------------------------------------------------
 INK, INK2, GRID = ROLE["ink"], ROLE["ink2"], ROLE["grid"]
-OLD, NEW, PLUM = ROLE["mlmm"], ROLE["cgenff"], ROLE["acetone"]   # old (PET student) = caramel, repaired = teal
+OLD, NEW, PLUM = ROLE["mlmm"], ROLE["mp2"], ROLE["ink2"]   # PET student = ML colour; repaired RI-MP2-transfer model = MP2 indigo
 plt.rcParams.update({
     "font.family": "sans-serif", "font.sans-serif": ["Arial", "Liberation Sans", "DejaVu Sans"],
     "font.size": 7, "axes.labelsize": 7.5, "xtick.labelsize": 7, "ytick.labelsize": 7, "legend.fontsize": 7,

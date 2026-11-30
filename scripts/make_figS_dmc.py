@@ -16,7 +16,7 @@ plt.rcParams.update({'pdf.fonttype': 42, 'font.size': 7, 'axes.labelsize': 7, 'x
                      'legend.fontsize': 6.2, 'legend.frameon': False})
 CM = 349.755
 DE = {'aco': 5.6435, 'dcm': 3.5621}; HARM = {'aco': 4.40, 'dcm': 3.09}
-COL = {'aco': ROLE['acetone'], 'dcm': ROLE['dcm']}; NAME = {'aco': 'acetone', 'dcm': 'DCM'}
+COL = {'aco': ROLE['mp2_light'], 'dcm': ROLE['mp2_dark']}; NAME = {'aco': 'acetone', 'dcm': 'DCM'}
 rows = list(csv.DictReader(open(REPO / 'data/figdata/dmc/conv_table_final.csv')))
 for r in rows:
     for k in ('D0', 'D0_se', 'E0', 'N', 'dt', 'se'):
@@ -35,7 +35,7 @@ for mol in ('aco', 'dcm'):
     a.plot([], [], 'o', color=COL[mol], ms=3.6, label=f'{NAME[mol]} (dotted: harmonic $D_0$; dashed: $D_e$)')
 a.plot([], [], 's', color=ROLE['ink2'], ms=3.6, label='cold start'); a.plot([], [], 'o', color=ROLE['ink2'], ms=3.6, label='warm start')
 a.set_xscale('log'); a.set_xlabel('walkers $N$'); a.set_ylabel(r'$D_0$ (kcal mol$^{-1}$)'); a.set_ylim(2.0, 6.0); a.set_xlim(1.2e4, 1.6e6)
-a.legend(loc='lower right', fontsize=5.6, handletextpad=0.3)
+a.legend(loc='lower right', fontsize=5.6, handletextpad=0.3, frameon=True, facecolor='w', edgecolor='none', framealpha=0.95)
 a.text(-0.17, 1.04, 'a', transform=a.transAxes, fontsize=9, fontweight='bold')
 b = ax[1]
 rs = [r for r in sel('aco') if ('warm' in r['run'] or 'w1M' in r['run']) and r['done']]

@@ -20,19 +20,32 @@ def crop(p):
     return im[..., :3] * im[..., 3:] + (1 - im[..., 3:])
 # (a) renders of the systems: one 20-mer per liquid (same clusters as panel b) and the periodic boxes they were cut from
 letter(0.005, 0.985, '(a)')
-for k, (nm, t, c) in enumerate((('dcm_20mer', 'DCM, 20-mer', ROLE['dcm']), ('aco_20mer', 'acetone, 20-mer', ROLE['acetone']))):
+for k, (nm, t, c) in enumerate((('dcm_20mer', 'DCM, 20-mer', ROLE['ink']), ('aco_20mer', 'acetone, 20-mer', ROLE['ink']))):
     ax = fig.add_axes([0.015, 0.50 - 0.485 * k, 0.17, 0.40]); ax.imshow(crop(REN / f'{nm}.png')); ax.set_xticks([]); ax.set_yticks([]); ax.axis('off'); ax.set_title(t, fontsize=6.8, color=c, pad=2)
-for k, (nm, t, c) in enumerate((('dcm439_36A_box', 'DCM, 439 in 36 Å', ROLE['dcm']), ('aco379_36A_box', 'acetone, 379 in 36 Å', ROLE['acetone']))):
+for k, (nm, t, c) in enumerate((('dcm439_36A_box', 'DCM, 439 in 36 Å', ROLE['ink']), ('aco379_36A_box', 'acetone, 379 in 36 Å', ROLE['ink']))):
     ax = fig.add_axes([0.19, 0.50 - 0.485 * k, 0.17, 0.40]); ax.imshow(crop(REN / f'{nm}.png')); ax.set_xticks([]); ax.set_yticks([]); ax.axis('off'); ax.set_title(t, fontsize=6.8, color=c, pad=2)
 # (b) many-body energy; red line: a pairwise-additive MM energy (CHARMM/CGenFF) has none by construction
 ax = fig.add_axes([0.45, 0.16, 0.20, 0.74]); letter(0.385, 0.985, '(b)')
 M = load(REPO / 'data/analysis/figure_uq_audit/data/manybody_clusters.csv'); rng = np.random.default_rng(0)
-for x, (m, c) in enumerate((('DCM', ROLE['dcm']), ('acetone', ROLE['acetone']))):
-    r = [q for q in M if q['mol'].lower() == m.lower()]; y = np.array([float(q['Emb_per_mol_kcal']) for q in r]); md = np.array([q['source'].startswith('ML/MM') for q in r])
-    j = x + rng.uniform(-0.2, 0.2, len(y)); ax.plot(j[md], y[md], 'o', ms=2.2, color=c, alpha=0.6, mew=0); ax.plot(j[~md], y[~md], '^', ms=2.4, mfc='none', mec=c, mew=0.6, alpha=0.8)
-    ax.errorbar(x, y.mean(), yerr=y.std(ddof=1) / np.sqrt(len(y)), fmt='s', ms=3.5, color=K, zorder=5); print(f'  (b) {m}: n={len(y)} mean {y.mean():+.3f} SE {y.std(ddof=1)/np.sqrt(len(y)):.3f}')
+QF = FD / 'limits/mb20_qm.csv'; Q = load(QF) if QF.exists() else []   # QM pilot (one row per finished cluster and level); columns appear when data exist
+LV = [('PET-OMol-L', ROLE['qm_pet'], 'o', True), ('wB97M-V', ROLE['qm_dft'], 'D', False), ('DLPNO-MP2', ROLE['mp2'], '^', True)]
+LBL = {'wB97M-V': r'$\omega$B97M-V'}
+for x, m in enumerate(('DCM', 'acetone')):
+    S = [('PET-OMol-L', np.array([float(q['Emb_per_mol_kcal']) for q in M if q['mol'].lower() == m.lower()]))]
+    S += [(l, y) for l in ('wB97M-V', 'DLPNO-MP2') if len(y := np.array([float(q['Emb_per_mol_kcal']) for q in Q if q['mol'].lower() == m.lower() and q['level'] == l]))]
+    w = 0.8 / len(S)
+    for k, (l, y) in enumerate(S):
+        _, c, mk, fill = next(t for t in LV if t[0] == l); xc = x + (k - (len(S) - 1) / 2) * w
+        ax.plot(xc + rng.uniform(-0.36, 0.36, len(y)) * w, y, mk, ms=2.2 if l == 'PET-OMol-L' else 4.2, mfc=c if fill else 'w', mec=c, mew=0 if fill else 0.9, alpha=0.35 if l == 'PET-OMol-L' else 1.0, ls='none', zorder=3)
+        if len(y) > 4: ax.errorbar(xc, y.mean(), yerr=y.std(ddof=1) / np.sqrt(len(y)), fmt='s', ms=3.6, color=c, zorder=5, capsize=2)
+        print(f'  (b) {m} {l}: n={len(y)} mean {y.mean():+.3f}' + (f' SE {y.std(ddof=1)/np.sqrt(len(y)):.3f}' if len(y) > 1 else ''))
+used = ['PET-OMol-L'] + [l for l in ('wB97M-V', 'DLPNO-MP2') if any(q['level'] == l for q in Q)]
+for k, l in enumerate(used):
+    _, c, mk, fill = next(t for t in LV if t[0] == l); ax.plot([], [], mk, ms=4, mfc=c if fill else 'w', mec=c, ls='none', label=LBL.get(l, l))
+ax.legend(loc='upper right', fontsize=6, handletextpad=0.2, borderaxespad=0.2, labelspacing=0.25)
 ax.axhline(0, color=ROLE['charmm'], lw=1.3, zorder=1); ax.text(0.5, -0.068, 'red: CHARMM (pairwise), 0', color=ROLE['charmm'], fontsize=6.3, ha='center', va='center')
-ax.set_xticks([0, 1]); ax.set_xticklabels(['DCM', 'acetone']); ax.set_xlim(-0.5, 1.5); ax.set_ylim(-0.085, 0.19); ax.set_ylabel(r'$E_\mathrm{many\text{-}body}$ (kcal mol$^{-1}$ per molecule)', labelpad=1)
+ax.set_xticks([0, 1]); ax.set_xticklabels(['DCM', 'acetone']); ax.set_xlim(-0.5, 1.5); ax.set_ylabel(r'$E_\mathrm{many\text{-}body}$ (kcal mol$^{-1}$ per molecule)', labelpad=1)
+yy = [float(q['Emb_per_mol_kcal']) for q in M] + [float(q['Emb_per_mol_kcal']) for q in Q]; ax.set_ylim(min(-0.085, min(yy) - 0.03), max(0.19, max(yy) + 0.03))
 # (c) throughput
 ax = fig.add_axes([0.735, 0.16, 0.258, 0.74]); letter(0.68, 0.985, '(c)'); P = load(FD / 'limits/throughput.csv'); eng = ['CHARMM/MLpot', 'JAX-MD', 'JAX-MD fast path', 'CGenFF (16 CPU cores)']
 lab = ['CHARMM/\nMLpot', 'JAX-MD', 'JAX-MD\nfast path', 'CGenFF\n16 cores']; col = [ROLE['charmm'], ROLE['jaxmd'], ROLE['jaxmd'], CG]

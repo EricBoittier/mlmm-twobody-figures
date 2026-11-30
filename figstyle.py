@@ -1278,7 +1278,9 @@ ROLE = {
     "mlmm": "#B4581B", "cgenff": "#00908F", "lam": "#D2A21E", "hybrid": "#D2A21E",
     "jaxmd": "#6B7F2A", "charmm": "#811206", "charmm_def": "#D98E86", "jaxmd_f64": "#C4CC8C", "jaxmd_fd64": "#2D3A0C",
     "q_fixed": "#00908F", "q_released": "#D4A3C8", "q_released_text": "#9A5E8E", "q_ft2": "#B56FA5", "q_ft3": "#8E3578", "q_ft4": "#4A1A3E",
-    "dcm": "#6B7F2A", "acetone": "#8E3578",
+    "dcm": "#8A4514", "acetone": "#D98B4A",   # liquids sharing one axes, ML data only: two tints of the ML colour (30 Nov 2026; green = JAX-MD and purple = DCMnet no longer reused)
+    "mp2": "#5A57B5", "mp2_dark": "#3C3A86", "mp2_light": "#8E8BD6",   # MP2 level: repaired RI-MP2-transfer models (Figs 2, S1), DLPNO-MP2 (Fig. 8b); reference data stay black
+    "qm_pet": "#15191D", "qm_dft": "#15191D",   # reference family of the model: PET-OMol-L filled, wB97M-V open
     "ipi": "#7B2D5B",   # i-PI engine lines (aubergine; dotted classical, dash-dot PIGLET); JAX-MD uses ROLE["jaxmd"]
     "stage_ml": "#B4581B", "stage_elec": "#D2A21E", "stage_vdw": "#8E3578",
     "mlmm_gas": "#E3A877", "dens": "#E6C39B", "dens_edge": "#8C5A2B", "flag": "#811206",

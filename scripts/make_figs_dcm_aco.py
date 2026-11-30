@@ -168,10 +168,7 @@ def density(ax,f,exp,exp_lab,disc,ylim):
     print('density',f,'replica means',np.round(means,4),'ML/MM',round(m,4),round(se,4),'CGenFF',round(mc,4),round(sc,4),'n pts',len(y))
     return dict(ml=(m,se,d(m),means,reps),cg=(mc,sc,d(mc)))
 
-PUR=ROLE['acetone']   # purple (#8E3578): RI-MP2 transfer model
-RED=ROLE['charmm']   # red (#811206): contact-repaired DCM model
-B2_EXTRA=[('mlmm_untrunc',ML,':','ML/MM, LJ tail'),('mlmm_lam_eps_untrunc',LAM,':',r'$\lambda_\epsilon$-scaled, LJ tail'),
-          ('mlmm_contact_repaired',RED,(0,(5,1.5,1,1.5,1,1.5)),'contact-repaired ML/MM')]
+B2_EXTRA=[('mlmm_untrunc',ML,':','ML/MM, LJ tail'),('mlmm_lam_eps_untrunc',LAM,':',r'$\lambda_\epsilon$-scaled, LJ tail')]
 def b2(ax,f,exp_series,exp_lab,exp_val_series,exp2=None):
     R=load(f); fx=f.replace('.csv','_extra.csv')
     if os.path.exists(FD+fx): R+= [r for r in load(fx) if r['series'] not in {x['series'] for x in R}]   # extra series (B2_table.csv rows)
