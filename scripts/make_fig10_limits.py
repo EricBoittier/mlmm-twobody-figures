@@ -25,7 +25,7 @@ for liq, mk in (('DCM', 'o'), ('acetone', 's')):
     ax.errorbar(T, g('stock'), yerr=g('se'), fmt=mk, ms=3.2, color=ST, mec=ST, elinewidth=0.6, ls='none', zorder=3)
     ax.plot(T, g('fit'), mk, ms=3.2, mfc='w', mec=LAM, mew=1.0, ls='none', zorder=4)
 ax.text(256, 8.55, 'acetone', fontsize=6.5); ax.text(256, 6.35, 'DCM', fontsize=6.5)
-ax.set(xlabel='T (K)', ylabel=r'$\Delta H_\mathrm{vap}$ (kcal mol$^{-1}$)', ylim=(5.6, 9.1), xlim=(253, 347)); ax.set_xticks([260, 280, 300, 320, 340])
+ax.set(xlabel='T (K)', ylabel=r'isobaric $\Delta H_\mathrm{vap}$ (kcal mol$^{-1}$)', ylim=(5.6, 9.1), xlim=(253, 347)); ax.set_xticks([260, 280, 300, 320, 340])
 ax.text(0.97, 0.97, 'stock', color=ST, transform=ax.transAxes, ha='right', va='top', fontsize=6.5)
 ax.text(0.97, 0.89, r'fitted $\lambda_\epsilon$', color='#8f6c0d', transform=ax.transAxes, ha='right', va='top', fontsize=6.5)
 ax.text(0.97, 0.80, 'target', color=K, transform=ax.transAxes, ha='right', va='top', fontsize=6.5)
