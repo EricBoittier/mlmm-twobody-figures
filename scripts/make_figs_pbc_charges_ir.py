@@ -104,7 +104,7 @@ def fig2():
     # 7.0 x 5.0 in: at \linewidth (6.5 in) and height <= 0.5\textheight (4.5 in) the figure prints at 0.90x, so 7 pt -> 6.3 pt
     fig = plt.figure(figsize=(7.0, 5.1))
     top = GridSpec(1, 1, figure=fig, left=0.005, right=0.995, top=0.805, bottom=0.478)[0]
-    bot = GridSpec(1, 2, figure=fig, width_ratios=[2.75, 2.45], left=0.075, right=0.990, top=0.398, bottom=0.075, wspace=0.22)
+    bot = GridSpec(1, 2, figure=fig, width_ratios=[2.45, 2.75], left=0.060, right=0.990, top=0.398, bottom=0.075, wspace=0.22)
     # ---------------- (a) karml command line (names as in the v0.1.0 command registry): grey terminal strip, plain titles; karml in the ML colour, subcommand in the MM colour
     from matplotlib.patches import Rectangle
     ap = fig.add_axes([0.005, 0.855, 0.990, 0.103]); ap.axis('off'); ap.set_xlim(0, 1); ap.set_ylim(0, 1)
@@ -260,7 +260,7 @@ def fig2():
     # (b) image-invariance strip plot removed (review round 2, 20 Nov): numbers stay in SI Table si:tab:pbc
 
     # ---------------- (b) NVE: top = the 1 ns runs (n = 1 per liquid); bottom = 64-bit replicas of both engines (repeats_band)
-    sc = GridSpecFromSubplotSpec(2, 2, subplot_spec=bot[0], height_ratios=[1.35, 1.0], hspace=0.86, wspace=0.08)
+    sc = GridSpecFromSubplotSpec(2, 2, subplot_spec=bot[1], height_ratios=[1.35, 1.0], hspace=0.86, wspace=0.08)
     st_ = GridSpecFromSubplotSpec(1, 3, subplot_spec=sc[0, :], width_ratios=[0.70, 1.50, 0.90], wspace=0.38)
     c = fig.add_subplot(st_[0]); c2 = fig.add_subplot(st_[1]); c3 = fig.add_subplot(st_[2])
     # Top row: 1 ns NVE runs, one fitted trace per run (each referenced to its own fit intercept), no pooling across runs/engines.
@@ -379,7 +379,7 @@ def fig2():
     for s_, c_ in (('CHARMM/MLpot', ROLE['charmm']), ('JAX-MD float64', ROLE['jaxmd']), ('JAX-MD float32', ROLE['jaxmd'])):
         t_ = fig.text(xh0, yh0, s_, ha='left', va='bottom', fontsize=6.6, color=c_, alpha=1.0 if '32' not in s_ else 0.5)
         xh0 += t_.get_window_extent(rr0).width / fig.bbox.width + 0.007
-    fig.text(x00, yh0, '(c)', ha='left', va='bottom', fontsize=8, fontweight='bold')
+    fig.text(x00, yh0, '(d)', ha='left', va='bottom', fontsize=8, fontweight='bold')
     # replicas
     ENG = (('CHARMM/MLpot', ROLE['charmm'], 'CHARMM'), ('JAX-MD', ROLE['jaxmd'], 'JAX-MD'))
     axr = []
@@ -410,7 +410,7 @@ def fig2():
         xh += t_.get_window_extent(rr).width / fig.bbox.width + 0.008
 
     # ---------------- (c) dimer scan
-    d = fig.add_subplot(bot[1])
+    d = fig.add_subplot(bot[0])
     D = load('pbc_d_dimer_scan_ref_ml.csv'); H = load('pbc_d_dimer_scan_cgenff_hybrid.csv')
     d.axvspan(4.5, 6.0, color='0.90', lw=0, zorder=0)
     d.axhline(0, color='0.8', lw=0.5, zorder=0)
@@ -444,7 +444,7 @@ def fig2():
                    handlelength=1.6, columnspacing=1.0, handletextpad=0.5, borderaxespad=0.2, fontsize=7)
     _colour_legend_text(leg, [REF, ML, MM, HY])
     # molecule identity by line style, labelled directly on the curves
-    lab(d, '(d)')
+    fig.text(0.005, yh0, '(c)', ha='left', va='bottom', fontsize=8, fontweight='bold')
     finish(fig, 'fig01_pbc_validation', None)
 
 
