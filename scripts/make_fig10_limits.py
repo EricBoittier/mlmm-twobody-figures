@@ -43,7 +43,7 @@ used = ['PET-OMol-L'] + [l for l in ('wB97M-V', 'DLPNO-MP2') if any(q['level'] =
 for k, l in enumerate(used):
     _, c, mk, fill = next(t for t in LV if t[0] == l); ax.plot([], [], mk, ms=4, mfc=c if fill else 'w', mec=c, ls='none', label=LBL.get(l, l))
 ax.legend(loc='upper right', fontsize=6, handletextpad=0.2, borderaxespad=0.2, labelspacing=0.25)
-ax.axhline(0, color=ROLE['charmm'], lw=1.3, zorder=1); ax.text(0.5, 0.025, 'red: CHARMM (pairwise), 0', color=ROLE['charmm'], fontsize=6.3, ha='center', va='bottom', transform=ax.transAxes)
+ax.axhline(0, color=ROLE['charmm'], lw=1.3, zorder=1)
 ax.set_xticks([0, 1]); ax.set_xticklabels(['DCM', 'acetone']); ax.set_xlim(-0.5, 1.5); ax.set_ylabel(r'$E_\mathrm{many\text{-}body}$ (kcal mol$^{-1}$ per molecule)', labelpad=1)
 yy = [float(q['Emb_per_mol_kcal']) for q in M] + [float(q['Emb_per_mol_kcal']) for q in Q]; ax.set_ylim(min(-0.085, min(yy) - 0.05), max(0.20, max(yy) + 0.05))
 # (c) throughput
@@ -51,9 +51,9 @@ ax = fig.add_axes([0.735, 0.16, 0.258, 0.74]); letter(0.68, 0.985, '(c)'); P = l
 lab = ['CHARMM/\nMLpot', 'JAX-MD', 'JAX-MD\nfast path', 'CGenFF\n16 cores']; col = [ROLE['charmm'], ROLE['jaxmd'], ROLE['jaxmd'], CG]
 for i, e in enumerate(eng):
     for k, liq in enumerate(('DCM', 'acetone')):
-        v = next(float(q['nsday']) for q in P if q['engine'] == e and q['liquid'] == liq); xx = i + (k - 0.5) * 0.38
-        ax.bar(xx, v, 0.34, color=col[i], alpha=1.0 if k == 0 else 0.5, hatch='//' if e == 'JAX-MD fast path' else None, edgecolor='w', lw=0.4); ax.text(xx, v * 1.12, f'{v:g}' if v < 10 else f'{v:.0f}', ha='center', va='bottom', fontsize=5.6)
-ax.set_yscale('log'); ax.set_ylim(0.3, 130); ax.set_yticks([1, 10, 100]); ax.set_yticklabels(['1', '10', '100']); ax.set_xticks(range(4)); ax.set_xticklabels(lab, fontsize=5.8); ax.set_ylabel(r'NVE speed (ns day$^{-1}$)')
-ax.text(0.03, 0.97, 'DCM dark, acetone light', transform=ax.transAxes, fontsize=6, va='top', color='0.25')
+        v = next(float(q['nsday']) for q in P if q['engine'] == e and q['liquid'] == liq); xx = i + (k - 0.5) * 0.40
+        ax.bar(xx, v, 0.34, fc=col[i] if k == 0 else 'w', ec='w' if (k == 0 and e == 'JAX-MD fast path') else col[i], hatch='///' if e == 'JAX-MD fast path' else None, lw=0.8); ax.text(xx, v * 1.12, f'{v:g}' if v < 10 else f'{v:.0f}', ha='center', va='bottom', fontsize=6.0)
+ax.set_yscale('log'); ax.set_ylim(0.3, 130); ax.set_yticks([1, 10, 100]); ax.set_yticklabels(['1', '10', '100']); ax.set_xticks(range(4)); ax.set_xticklabels(lab, fontsize=6.2); ax.set_ylabel(r'NVE speed (ns day$^{-1}$)')
+ax.text(0.03, 0.97, 'filled: DCM, open: acetone', transform=ax.transAxes, fontsize=6.6, va='top', color='0.25')
 fig.savefig(REPO / 'out/fig10_limits.pdf')
 print('fig10_limits text overlaps:', find_overlapping_text(fig))

@@ -35,7 +35,7 @@ DENS = 'caramel'   # sequential map (white -> caramel -> dark chocolate), regist
 
 
 def L(ax, s, dx=-0.16, dy=1.04):
-    ax.text(dx, dy, s, transform=ax.transAxes, fontsize=9, fontweight='bold', va='bottom', ha='left')
+    ax.text(dx, dy, f'({s})', transform=ax.transAxes, fontsize=8, fontweight='bold', va='bottom', ha='left')
 
 
 def dummy(ax, t='DUMMY DATA'):
@@ -103,7 +103,7 @@ def fig02():
         ax.hist(rt, EDGE, density=True, color=ROLE['dens'], alpha=0.9, lw=0, label=f'train (n = {len(rt):,})')
         ax.hist(rv, EDGE, density=True, histtype='step', color=K, lw=0.8, label=f'validation (n = {len(rv):,})')
         ax.set(xlabel=r'$R_{AB}$ (Å)', ylabel='density (Å$^{-1}$)'); ax.legend(frameon=False, loc='upper right')
-        ax.axvline(6.0, color='0.5', lw=0.5, ls=':'); L(ax, ('b', 'e')[row])
+        L(ax, ('b', 'e')[row])
         ax = fig.add_subplot(gs[row, 2])
         z = student_vs_teacher(mol)
         hb = parity(ax, z['E_ref'], z['E_pred'])
@@ -149,10 +149,9 @@ def figS03():
             ax.set(xlabel=r'$R$ (Å)', ylabel=r'$\theta$ (deg)')
             cb = fig.colorbar(pc, ax=ax, shrink=0.85, pad=0.02, extend='both' if j < 2 else 'both')
             cb.set_label((r'$E_\mathrm{int}$ ' + KC) if j < 2 else r'$\Delta E$ ' + KC, fontsize=6.5)
-            L(ax, 'abcdef'[3 * i + j], dx=-0.2)
+            L(ax, 'abcdef'[3 * i + j], dx=-0.2); ax.set_title(ttl.replace(' - ', ' $-$ ') if i == 0 else '', fontsize=7)
             if j == 2:
-                note(ax, f"MAE ($E_\\mathrm{{ref}}<5$):\n{mae[0]:.2f} (y), {mae[1]:.2f} (z)\nmax |err| {np.abs(my - ry)[sel_y].max():.2f} (y)", 'br', color=K,
-                     bbox=dict(fc='white', ec='none', alpha=0.7, pad=1))
+                print('S03', mol, 'MAE y,z', mae, 'max', np.abs(my - ry)[sel_y].max())
             ax.text(0.04, 0.96 if j < 2 else 0.04, ('DCM' if mol == 'dcm' else 'Acetone') if j == 0 else '', transform=ax.transAxes,
                     fontsize=6.5, va='top' if j < 2 else 'bottom', color='w', weight='bold')
     save(fig, SI + 'figS03_rotation_maps.pdf')
@@ -169,7 +168,6 @@ def figS04():
             ax.plot(eps, y, ls=ls, marker=mk, ms=3.5, color=c, label=f"{'DCM' if mol == 'dcm' else 'Acetone'}, float{prec[1:]}")
     ax.set(xscale='log', yscale='log', xlabel='strain step', ylabel=r'max $|\Delta\sigma|$ (atm)')
     ax.invert_xaxis(); ax.legend(frameon=False, loc='upper left')
-    note(ax, 'analytic stress vs central finite difference\n(36 Å cell, one frame)', 'br')
     save(fig, SI + 'figS04_stress_fd.pdf')
 
 
@@ -206,16 +204,15 @@ def figS06():
         tj = m.traj(nm); sel = tj['t_ps'] >= 100
         x, box = m.unwrap_com(tj, sel); dt = float(np.median(np.diff(tj['t_ps'][sel])))
         msd = m.msd_fft(x); lag = np.arange(msd.size) * dt
-        ax.plot(lag, msd, color=c, label=f"{'DCM' if mol == 'DCM' else 'Acetone'}: $D_\\mathrm{{PBC}}$ = {res[mol]['D_pbc'] * 1e9:.2f}$\\pm${res[mol]['D_pbc_se'] * 1e9:.2f} $\\times10^{{-9}}$ m$^2$ s$^{-1}$")
+        ax.plot(lag, msd, color=c, label=f"{'DCM' if mol == 'DCM' else 'Acetone'}: $D_\\mathrm{{PBC}}$ = {res[mol]['D_pbc'] * 1e9:.2f}$\\pm${res[mol]['D_pbc_se'] * 1e9:.2f} $\\times10^{{-9}}$ m$^2$ s$^{{-1}}$")
         segm = [m.msd_fft(x[sg]) for sg in np.array_split(np.arange(x.shape[0]), 3)]   # 3 consecutive segments (as for the SE of D in analyze.py)
         nn = min(len(q) for q in segm); Q = np.array([q[:nn] for q in segm]); lg = np.arange(nn) * dt
-        ax.fill_between(lg, Q.mean(0) - Q.std(0, ddof=1) / np.sqrt(3), Q.mean(0) + Q.std(0, ddof=1) / np.sqrt(3), color=c, alpha=0.3, lw=0)
+        ax.fill_between(lg, msd[:nn] - Q.std(0, ddof=1) / np.sqrt(3), msd[:nn] + Q.std(0, ddof=1) / np.sqrt(3), color=c, alpha=0.3, lw=0)
         print('  S06', mol, 'segments', len(segm), 'segment length ps', round(nn * dt, 1), 'band half-width / msd at 100 ps:', round(float((Q.std(0, ddof=1) / np.sqrt(3))[int(100 / dt)] / Q.mean(0)[int(100 / dt)]), 3))
         lo, hi = res[mol]['fit_lag_ps']; f = (lag >= lo) & (lag <= hi)
         ax.plot(lag[f], np.polyval(np.polyfit(lag[f], msd[f], 1), lag[f]), color=K, ls='--', lw=0.7)
     ax.axvspan(20, 200, color='0.93', lw=0, zorder=0)
     ax.set(xlabel='lag (ps)', ylabel=r'centre-of-mass MSD (Å$^2$)', xlim=(0, 400), ylim=(0, None)); ax.legend(frameon=False, loc='upper left')
-    note(ax, 'ML/MM NVT, 32 Å, 300 K\nfit 20-200 ps (shaded, dashed)', 'br')
     save(fig, SI + 'figS06_msd.pdf')
 
 
@@ -324,7 +321,7 @@ def figS11():
     p = d['dcm_path']; hh = np.array(p['hh'])
     ax = axs[0]
     ax.plot(hh, p['transfer'], color=ROLE['ink2'], ls='--', label='before (MP2 transfer)')
-    ax.plot(hh, p['hole_transfer_o1c150_lr5e-4'], color=ML, label='after (+ hole labels)')
+    ax.plot(hh, p['hole_transfer_o1c150_lr5e-4'], color=ROLE['mp2'], label='after (+ hole labels)')
     ax.plot(hh, p['mp2'], 'o', mfc='none', mec=K, ms=3, label='RI-MP2/def2-TZVP')
     ax.set(xlabel=r'd(H$-$H) (Å)', ylabel=r'$E-E(1.8\,\mathrm{Å})$ ' + KC); ax.invert_xaxis(); ax.legend(frameon=False, loc='upper left', fontsize=5.8); L(ax, 'a')
     ax.set_title('DCM H$_2$ elimination', loc='right', fontsize=6.5)
@@ -347,7 +344,7 @@ def figS11():
     print('  S11b production min %.1f kcal/mol at %.2f A' % (col('U_production_kcal').min(), dm[col('U_production_kcal').argmin()]))
     a = d['aco_paths']['ch_pet']; t = np.array(a['target'])
     ax = axs[2]
-    ax.plot(t, a['transfer'], color=ROLE['ink2'], ls='--'); ax.plot(t, a['hole_transfer_o1c300_lr5e-4'], color=ML); ax.plot(t, a['mp2'], 'o', mfc='none', mec=K, ms=3)
+    ax.plot(t, a['transfer'], color=ROLE['ink2'], ls='--'); ax.plot(t, a['hole_transfer_o1c300_lr5e-4'], color=ROLE['mp2']); ax.plot(t, a['mp2'], 'o', mfc='none', mec=K, ms=3)
     ax.set(xlabel=r'd(C$-$H) (Å)', ylabel=r'$E-E_\mathrm{min}$ ' + KC); ax.set_title('acetone C$-$H stretch', loc='right', fontsize=6.5); L(ax, 'c')
     save(fig, SI + 'figS11_defects.pdf')
 
@@ -434,7 +431,7 @@ def fig03():
         d64 = np.abs(a64['F_charmm'] - b64['F_jaxmd']).max() * ev
         if mol == 'dcm': m64 = d64
         else: a64m = d64
-    lim = (-150, 150); ax.plot(lim, lim, color=K, lw=0.4); ax.set(xlim=lim, ylim=lim, aspect='equal', xlabel=r'$F_\mathrm{PyCHARMM}$ ' + KCA, ylabel=r'$F_\mathrm{JAX\text{-}MD}$ ' + KCA)
+    lim = (-150, 150); ax.plot(lim, lim, color=K, lw=0.4); ax.set(xlim=lim, ylim=lim, aspect='equal', xlabel=r'$F_\mathrm{CHARMM}$ ' + KCA, ylabel=r'$F_\mathrm{JAX\text{-}MD}$ ' + KCA)
     e1 = lambda v: f'{v:.1e}'.replace('e-0', 'e-')
     ax.text(0.98, 0.03, f'DCM, acetone\nfloat32 MAE: {mm[0]:.3f}, {ma[0]:.3f}\nfloat32 max: {mm[2]:.2f}, {ma[2]:.2f}\nfloat64 max: {e1(m64)}, {e1(a64m)}',
             transform=ax.transAxes, ha='right', va='bottom', fontsize=5.6, multialignment='left')
@@ -445,16 +442,16 @@ def fig03():
     rms = {'float64': [2, 1, 3], 'float32, fd': [1354, 824, 205], 'float32, fd64': [2, 2, 2]}
     mx = {'float64': [4, 2, 5], 'float32, fd': [2096, 1255, 356], 'float32, fd64': [3, 3, 5]}
     x = np.arange(3)
-    for j, (k, c) in enumerate((('float64', ROLE['jaxmd_f64']), ('float32, fd', ROLE['jaxmd']), ('float32, fd64', ROLE['jaxmd_fd64']))):
+    for j, (k, c) in enumerate((('float64', ROLE['jaxmd']), ('float32, fd', ROLE['jaxmd_f64']), ('float32, fd64', ROLE['jaxmd_fd64']))):
         ax.bar(x + (j - 1) * 0.26, rms[k], 0.24, color=c, label=k); ax.plot(x + (j - 1) * 0.26, mx[k], 'v', color=K, ms=3, ls='none', label='maximum' if j == 0 else None)
     ax.set(yscale='log', ylabel='JAX-MD $-$ CHARMM\n' + r'$|\Delta P_\mathrm{conf}|$ RMS (atm)'); ax.set_xticks(x, sysn, fontsize=6)
-    ax.set_ylim(0.5, 3e4); ax.legend(frameon=False, fontsize=5.8, loc='upper center', ncol=2); L(ax, 'b'); ax.set_title('20 identical frames', fontsize=6.5, loc='left')
+    ax.set_ylim(0.5, 3e4); ax.legend(frameon=False, fontsize=5.8, loc='upper center', ncol=2); L(ax, 'b')
     # (c) NVE
     ax = axs[1, 0]
     th = np.load(AN + 'acodcm_store/thermo/dcm_nve_long.npz'); t = th['t_ps']; E = th['Etot']; N = 308
     m = t > 10; y = (E[m] - E[m][0]) / N; tt = t[m]; C = ROLE['charmm']
     import figstyle as _fs
-    ax.plot(tt, y, color=C, lw=_fs.REP_LW, alpha=_fs.REP_ALPHA, label='PyCHARMM, 1 ns production NVE (one run)')
+    ax.plot(tt, y, color=C, lw=_fs.REP_LW, alpha=_fs.REP_ALPHA, label='CHARMM/MLpot, 1 ns')
     # one run, no repeats: bold mean and light +-1 SD of the fluctuation within log-spaced bins (not a between-run spread)
     be = np.geomspace(tt[0], tt[-1], 41); ib = np.digitize(tt, be) - 1
     bm = np.array([[tt[ib == k].mean(), y[ib == k].mean(), y[ib == k].std()] for k in range(40) if np.sum(ib == k) > 3])
@@ -468,9 +465,9 @@ def fig03():
     ES = {(r['mol'], r['row']): float(r['ns_day']) for r in csv.DictReader(open(DATA + 'figdata/si_cost_defects/engine_speed.csv'))}
     ax = axs[1, 1]
     bars = [('CHARMM+MLpot, NVE, float32 network + float64 state', 'CHARMM/MLpot NVE', ROLE['charmm'], None),
-            ('JAX-MD, NVE, float32 network + float64 state', 'JAX-MD NVE (float32 + x64 state)', ROLE['jaxmd'], None),
-            ('JAX-MD, NVE, float64', 'JAX-MD NVE float64', ROLE['jaxmd_f64'], None),
-            ('JAX-MD, NVT, float32', 'JAX-MD NVT float32', ROLE['jaxmd'], '////')]
+            ('JAX-MD, NVE, float32 network + float64 state', 'JAX-MD NVE float32 network', ROLE['jaxmd_f64'], None),
+            ('JAX-MD, NVE, float64', 'JAX-MD NVE float64', ROLE['jaxmd'], None),
+            ('JAX-MD, NVT, float32', 'JAX-MD NVT float32', ROLE['jaxmd_f64'], '////')]
     for i, (mol, nm) in enumerate((('dcm', 'DCM'), ('aco', 'Acetone'))):
         for j, (row, lab, c, ht) in enumerate(bars):
             val = ES[(mol, row)]

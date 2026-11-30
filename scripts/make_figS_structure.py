@@ -20,7 +20,7 @@ def letter(a, k): a.set_title(f'({"abcdefghijkl"[k]})', loc='left', fontsize=8, 
 def rdf(a, mol, key, ls=('-', '--')):
     for t, c, l in (('ml', ML, ls[0]), ('cg', MM, ls[1])):
         r, g, e = (BL[t][f'{t}_{mol}_{q}'] for q in ('r', f'{key}_g', f'{key}_se')); a.plot(r, g, color=c, ls=l, lw=1.0); a.fill_between(r, g - e, g + e, color=c, alpha=0.3, lw=0)
-P = [(0, 'DCM', [('com', '-', '--', None)], 'DCM, centre of mass', (2, 16)), (1, 'DCM', [('C-C', '-', '--', ('C$\\cdots$C', 6.0, 1.52, 'left')), ('Cl-Cl', '-', '--', ('Cl$\\cdots$Cl', 2.15, 0.62, 'left'))], 'DCM', (2, 12)),
+P = [(0, 'DCM', [('com', '-', '--', None)], 'DCM, centre of mass', (2, 16)), (1, 'DCM', [('C-C', '-', '--', ('C$\\cdots$C', 6.0, 1.52, 'left')), ('Cl-Cl', '-', '--', ('Cl$\\cdots$Cl', 2.15, 1.55, 'left'))], 'DCM', (2, 12)),
      (2, 'DCM', [('H-Cl', '-', '--', ('H$\\cdots$Cl', 6.5, 1.13, 'left'))], 'DCM', (2, 12)), (3, 'ACO', [('com', '-', '--', None)], 'acetone, centre of mass', (2, 16)),
      (4, 'ACO', [('C(O)-C(O)', '-', '--', ('C(O)$\\cdots$C(O)', 6.4, 1.8, 'left')), ('O-O', '-.', (0, (4, 1.5, 1, 1.5)), ('O$\\cdots$O (dash-dot)', 6.4, 1.45, 'left'))], 'acetone', (2, 12)), (5, 'ACO', [('O-H(methyl)', '-', '--', ('O$\\cdots$H(methyl)', 11.8, 0.55, 'right'))], 'acetone', (2, 12))]
 for k, mol, keys, tit, xl in P:

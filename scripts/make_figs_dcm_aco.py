@@ -5,7 +5,7 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO)); sys.path.insert(0, str(REPO / 'scripts'))
 DATA = str(REPO / 'data') + '/'; OUTD = str(REPO / 'out') + '/'
 os.makedirs(OUTD, exist_ok=True)
-import sys,csv,os,glob
+import sys,csv,os,glob,re
 import numpy as np, matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt, matplotlib.image as mpimg
 from matplotlib.gridspec import GridSpec
@@ -15,6 +15,7 @@ apply_palette()
 # sizes chosen for the final print width (7 in canvas -> 6.5 in text width, x0.93): >= 6 pt after scaling
 plt.rcParams.update({'font.size':7,'axes.labelsize':7.5,'xtick.labelsize':6.6,'ytick.labelsize':6.6,'legend.fontsize':6.8,'lines.linewidth':0.8,'axes.linewidth':0.6,'pdf.fonttype':42})
 ML,MM,LAM,K=ROLE['mlmm'],ROLE['cgenff'],ROLE['lam'],ROLE['ref']
+CH=ROLE['charmm']
 JX,IP=ROLE['jaxmd'],ROLE.get('ipi','#7B2D5B')   # moss (JAX-MD engine) / aubergine (i-PI); i-PI classical dotted
 FD=DATA+'figdata/dcm_aco/'; OUT=OUTD
 def load(f): return list(csv.DictReader(l for l in open(FD+f) if not l.startswith('#')))
@@ -37,7 +38,7 @@ def block(ax,x,y,lines,ha='left',va='top',coords='data',fs=FS_BLK,lh=1.25,box=Fa
     y0={'top':0.0,'center':(n-1)*step/2,'bottom':(n-1)*step}[va]
     bb=dict(fc='white',ec='none',alpha=0.92,pad=0.2) if box else None
     xyc=ax.transAxes if coords=='axes' else 'data'
-    return [ax.annotate(t,(x,y),xycoords=xyc,xytext=(0,y0-i*step),textcoords='offset points',ha=ha,va='center',fontsize=fs,color=c,
+    return [ax.annotate(re.sub(r'(?<![0-9A-Za-z])-(?=[0-9])','−',t),(x,y),xycoords=xyc,xytext=(0,y0-i*step),textcoords='offset points',ha=ha,va='center',fontsize=fs,color=c,
                         bbox=bb,zorder=6,annotation_clip=False,clip_on=clip_on,in_layout=in_layout) for i,(t,c) in enumerate(lines)]
 
 def iat_se(y,nblk=10):
@@ -142,7 +143,7 @@ def density(ax,f,exp,exp_lab,disc,ylim):
     # repeats convention (figstyle.repeats_band): thin replicas (15-point centred running mean, window shrinking at the ends so the
     # lines reach both axis ends), bold mean (all replicas run over the shown range), +-1 SD and +-SE bands
     ser_show=[(t[t<=tshow],smooth_full(y)[t<=tshow]) for t,y in ser]
-    rb=repeats_band(ax,ser_show,ML,label=None,smooth=1)
+    rb=repeats_band(ax,ser_show,CH,label=None,smooth=1)   # engine colour (as Figs 1, 8)
     equil_span(ax,0,disc)
     sel=lambda r:r['model']=='cgenff'; t=col(R,'t_ps',sel); y=col(R,'rho_g_cm3',sel); s=smooth_full(y)
     w=t<=tshow+np.median(np.diff(t))   # CGenFF drawn over the same range (one point past the end; clipped by xlim)
@@ -155,7 +156,7 @@ def density(ax,f,exp,exp_lab,disc,ylim):
     ax.set_xlim(0,tshow); ax.set_xlabel('t (ps)'); ax.set_ylabel(r'$\rho$ (g cm$^{-3}$)'); ax.set_ylim(*ylim); grid(ax)
     # stacked in the empty band under the lowest trace (the old paragraph covered CGenFF)
     box=dict(fc='white', ec='none', alpha=0.92, pad=0.25)
-    block(ax,0.97,0.03,[(f'ML/MM ({d(m):+.1f}%)',ML),(f'{m:.4f} $\\pm$ {se:.4f}',ML),
+    block(ax,0.97,0.03,[(f'ML/MM ({d(m):+.1f}%)',CH),(f'{m:.4f} $\\pm$ {se:.4f}',CH),
                         (f'CGenFF ({d(mc):+.1f}%)',MM),(f'{mc:.4f} $\\pm$ {sc:.4f}',MM),(f'expt {exp:.4f}',K)],
           ha='right',va='bottom',coords='axes',box=True,lh=1.2,in_layout=False)
     xe={}
@@ -195,7 +196,7 @@ def b2(ax,f,exp_series,exp_lab,exp_val_series,exp2=None):
     span=yhi-ylo
     ax.set_xlim(250,500); ax.set_ylim(ylo-0.03*span, yhi+0.05*span)
     # high T is near zero, so the lower right is empty; the block stays under the curves
-    block(ax,0.98,0.03,blk,ha='right',va='bottom',coords='axes',box=True)   # each line in its series colour
+    print('B2 block',blk)
     ax.set_xlabel('T (K)'); ax.set_ylabel(r'$B_2$ (cm$^3$ mol$^{-1}$)'); grid(ax)
     return vals,ex
 
@@ -290,7 +291,7 @@ def fig(kind):
     info={}
     if dcm:
         info['dens']=density(a,'dcm_a_density.csv',1.316,'experiment',50,(1.10,1.345)); info['dens_jx']=density_jaxmd(aj,'dcm',1.316,100)   # JAX-MD: 100 ps discarded (slower initial densification)
-        R=load('dcm_b_rdf.csv'); off={'g_CC':0,'g_ClCl':2.4,'g_HCl':4.8}; lab={'g_CC':'C--C','g_ClCl':'Cl--Cl','g_HCl':'H--Cl'}; pk={}
+        R=load('dcm_b_rdf.csv'); off={'g_CC':0,'g_ClCl':2.4,'g_HCl':4.8}; lab={'g_CC':'C–C','g_ClCl':'Cl–Cl','g_HCl':'H–Cl'}; pk={}
         for k,o in off.items():
             for m,cl,ls,nm in (('mlmm_nvt',ML,'-','ML/MM'),('cgenff_nvt',MM,'--','CGenFF')):
                 sel=lambda x:x['model']==m; r=col(R,'r_A',sel); y=col(R,k,sel); e=col(R,'se_'+k[2:],sel)
@@ -315,7 +316,7 @@ def fig(kind):
         rr=render_panel(d,'*dcm*box*.png')
     else:
         info['dens']=density(a,'aco_a_density.csv',0.7847,'experiment',20,(0.68,0.845)); info['dens_jx']=density_jaxmd(aj,'aco',0.7847,20)
-        ACO_PAIRS=[('C(O)-C(O)','C(O)--C(O)',0.0,3.0,6.0),('O-H(methyl)','O--H(methyl)',2.4,1.8,3.6),('O-O','O--O',4.8,3.0,6.5)]
+        ACO_PAIRS=[('C(O)-C(O)','C(O)–C(O)',0.0,3.0,6.0),('O-H(methyl)','O–H(methyl)',2.4,1.8,3.6),('O-O','O–O',4.8,3.0,6.5)]
         ML_=np.load(DATA+'analysis/figure_uq_audit/data/rdf_blocks_ml.npz'); CG_=np.load(DATA+'analysis/figure_uq_audit/data/rdf_blocks_cg.npz')
         for k,nm,o,lo,hi in ACO_PAIRS:
             if f'ml_ACO_{k}_g' not in ML_.files or f'cg_ACO_{k}_g' not in CG_.files: continue
@@ -346,7 +347,8 @@ def fig(kind):
     from matplotlib.ticker import MultipleLocator
     st_=250 if dcm else 200; aj.xaxis.set_major_locator(MultipleLocator(st_)); aj.xaxis.set_minor_locator(MultipleLocator(st_/(5 if dcm else 2))); aj.xaxis.set_major_formatter(FuncFormatter(lambda v,p:'' if abs(v)<1e-9 else f'{v:g}'))   # '0' would touch the left sub-axis' last label
     jx=info.get('dens_jx')
-    for ax_,t_,c_ in ((a,'CHARMM/MLpot',ML),(aj,'JAX-MD',JX)): ax_.set_title(t_,fontsize=FS_BLK,color=c_,pad=2.5)   # engine per sub-axis
+    for ax_,t_,c_ in ((a,'CHARMM/MLpot',CH),(aj,'JAX-MD',JX)): ax_.set_title(t_,fontsize=FS_BLK,color=c_,pad=2.5)   # engine per sub-axis
+    a.plot([],[],color=CH,lw=1.4,label='ML/MM, CHARMM/MLpot')
     if jx:
         block(aj,0.97,0.03,[(l_,JX) for l_ in jx['txt'].split('\n')]+[(f'expt {(1.316 if dcm else 0.7847):.4f}',K)],ha='right',va='bottom',coords='axes',box=True,lh=1.2,in_layout=False)
         aj.plot([],[],color=JX,lw=1.4,label='ML/MM, JAX-MD')
@@ -360,8 +362,8 @@ def fig(kind):
     for x,y in list(zip(h,l))+list(zip(h2,l2))+list(zip(*b.get_legend_handles_labels())):
         y='ML/MM' if y=='ML/MM pyCHARMM' else y   # legend keeps the short engine name (text blocks say pyCHARMM)
         if y not in ll: hh.append(x); ll.append(y)
-    rh,rl=repeats_legend_handles(ML)   # explains the bands of panel (a)
-    hh+=rh; ll+=['(a) replicas','(a) replica mean',r'(a) $\pm$1 SD',r'(a) $\pm$SE of mean','(a) equilibration']
+    rh,rl=repeats_legend_handles(ROLE['ink2'])   # explains the bands of panel (a)
+    hh+=rh; ll+=['replica','replica mean',r'$\pm$1 SD',r'$\pm$SE of mean','equilibration']
     ll=[{'RMC (neutron+X-ray), Ref.':'RMC fit\n(neutron+X-ray)','RMC fit to neutron+X-ray F(Q), Pothoczki 2010':'RMC fit to\nneutron+X-ray F(Q)\n(Pothoczki 2010)','Ref. (neutron diffraction + model), Ref.':'Ref. (diffr.\n+ model)','EPSR fit to neutron data (McLain 2006)':'EPSR fit to\nneutron data\n(McLain 2006)'}.get(x,x) for x in ll]
     # column 1 = series, column 2 = the (a) conventions (legend fills column-wise); pad column 1 with blank entries if shorter
     from matplotlib.patches import Patch

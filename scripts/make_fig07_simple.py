@@ -34,7 +34,7 @@ def load(f):
 
 
 def letter(ax, s, x=-0.2, y=1.06):
-    ax.text(x, y, s, transform=ax.transAxes, fontsize=9, fontweight='bold', va='bottom', ha='right')
+    ax.text(x, y, f'({s})', transform=ax.transAxes, fontsize=8, fontweight='bold', va='bottom', ha='right')
 
 
 def save(fig, n):
@@ -173,8 +173,6 @@ def fig_si_lj():
     ax.plot(T[o], ft[o], 's-.', color=LAM, ms=3, lw=0.9, label=rf'fit ($\lambda_\epsilon$ = {lam_fit:.3f})')
     ax.set_xlim(255, 348); ax.set_xticks([260, 280, 300, 320, 340])
     ax.set_xlabel('T (K)'); ax.set_ylabel(r'$\Delta H_\mathrm{vap}$ (kcal mol$^{-1}$)')
-    ax.text(0.03, 0.04, f'RMSE vs target\nstock {rm_s:.2f} kcal mol$^{{-1}}$\nfit {rm_f:.3f} kcal mol$^{{-1}}$\n'
-            f'fit at the NpT density\n({rho_ref:.3f} g cm$^{{-3}}$)', transform=ax.transAxes, ha='left', va='bottom', fontsize=6)
     ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.22), ncol=3, columnspacing=1.2)
     # ---- (e) B2 vs lambda
     ax = fig.add_subplot(g[0, 1]); letter(ax, 'b', x=-0.16)
@@ -188,7 +186,7 @@ def fig_si_lj():
         ax.annotate('', xy=(lam[1], b2[1]), xytext=(lam[0], b2[0]), arrowprops=dict(arrowstyle='-|>', color=ROLE['ink2'], lw=0.9,
                     shrinkA=3, shrinkB=3))
         d = b2[1] - b2[0]
-        ax.text((lam[0] + lam[1]) / 2, (b2[0] + b2[1]) / 2 + (30 if mol == 'dcm' else 90), f'{lab}: {b2[0]:.0f} $\\to$ {b2[1]:.0f}\n({d:+.0f} cm$^3$ mol$^{{-1}}$)',
+        ax.text((lam[0] + lam[1]) / 2, (b2[0] + b2[1]) / 2 + (30 if mol == 'dcm' else 90), lab,
                 ha='center', va='bottom', fontsize=6, color=ROLE['ink'])
         for r in E:
             if r['molecule'] == mol and r['label'].startswith('experiment'):

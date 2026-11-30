@@ -186,7 +186,7 @@ def _gradient_fill(ax, x, y, base, color, amax, dmax, zorder=0):
 def main_fig():
     fig = plt.figure(figsize=(7.1, 5.1))
     top = GridSpec(1, 2, figure=fig, width_ratios=[1.5, 1.0], left=0.075, right=0.985, top=0.955, bottom=0.56, wspace=0.20)
-    bot = GridSpec(1, 3, figure=fig, width_ratios=[1.75, 0.80, 1.20], left=0.075, right=0.985, top=0.40, bottom=0.095, wspace=0.36)
+    bot = GridSpec(1, 3, figure=fig, width_ratios=[1.75, 0.80, 1.20], left=0.085, right=0.985, top=0.40, bottom=0.095, wspace=0.36)
     a = fig.add_subplot(top[0]); ia = fig.add_subplot(top[1])
     OFF = 3.45
     for key, model, off, col, ls in (('mlmm_liquid', 'mlmm', OFF, ML, '-'), ('mlmm_gas', 'mlmm', OFF, ML, '--'), ('cgenff_liquid', 'cgenff', 0, MM, '-'), ('cgenff_gas', 'cgenff', 0, MM, '--')):
@@ -255,7 +255,7 @@ def main_fig():
     cp = coupling_stats(); st = cp
     b = fig.add_subplot(bot[0])
     from matplotlib.colors import LinearSegmentedColormap
-    cm_r = LinearSegmentedColormap.from_list('rco', ['#00908F', '#E9E2D0', '#B4581B'])
+    cm_r = LinearSegmentedColormap.from_list('rco', ['#F1DDC0', '#DDA463', '#B4581B', '#3A1C0C'])   # tints of the ML colour
     sc = b.scatter(cp['h'], cp['dnu'], s=4.5, c=cp['rco_i'], cmap=cm_r, alpha=0.85, lw=0, zorder=2, rasterized=True, vmin=np.percentile(cp['rco_i'], 2), vmax=np.percentile(cp['rco_i'], 98))
     cax = b.inset_axes([0.36, 1.10, 0.54, 0.045]); cb = fig.colorbar(sc, cax=cax, orientation='horizontal'); cb.ax.tick_params(labelsize=6.6, length=2, pad=1)
     cax.set_title(r'instantaneous $r_{\rm CO}$ of the molecule (Å)', fontsize=6.8, pad=2); cb.outline.set_linewidth(0.4)
@@ -273,7 +273,7 @@ def main_fig():
                        (52, 'expt. ' + f'{7.462 - RT:.2f}\n' + r'$+RT$: 7.46', INK),
                        (-95, f'slope {sg(sl)}\n[{sg(ci[0])}, {sg(ci[1])}]', INK)):
         b.text(XT, yv, s, fontsize=FS, color=col, ha='left', va='top', linespacing=1.25)
-    b.set_xlabel(r'CGenFF-form cohesive energy, $h=-E_i/2$ (kcal mol$^{-1}$)'); b.set_ylabel(r'local C=O shift $\Delta\tilde\nu_i$ (cm$^{-1}$)')
+    b.set_xlabel(r'cohesive energy $h=-E_i/2$ (kcal mol$^{-1}$)'); b.set_ylabel(r'C=O shift $\Delta\tilde\nu_i$ (cm$^{-1}$)', labelpad=2)
     lab(b, '(b)', dx=-0.15)
     print(f'  (b) <E_i> {cp["E_mean"]:.2f}+-{cp["E_se"]:.2f}; -<E>/2+RT {dh_eq:.3f}; slope dnu/dh {sl:.2f} CI {ci}; r(h,dnu) {st["r_sample"]:.3f}; r(dnu,rCO_i) {np.corrcoef(cp["dnu"], cp["rco_i"])[0, 1]:.3f}; r(E,rCO) all {st["r_E_rco"]:.3f} CI {st["r_ci"]}; CGenFF r {st["r_cg"]:.3f} CI {st["r_cg_ci"]}; CGenFF <E> {st["E_cg"]:.2f} -> {-st["E_cg"]/2+st["RT_cg"]:.3f}')
 
@@ -305,7 +305,7 @@ def main_fig():
     d.text(8.5, 2.2, 'CGenFF', fontsize=7, color=MM, ha='left', va='top', fontweight='bold'); d.text(5.9, 1.95, 'ML/MM', fontsize=7, color=ML, ha='left', va='top', fontweight='bold')
     d.text(0.3, 1.85, '↑↑ parallel', fontsize=6.8, color=INK2, ha='left', va='bottom')
     d.text(0.3, 0.80, '↑↓ antiparallel', fontsize=6.8, color=INK2, ha='left', va='top')
-    d.plot([10.5, 10.5], [-1.2, -1.05], color=INK2, lw=0.6); d.text(10.7, -1.17, 'taper end', fontsize=6.6, color=INK2, ha='left', va='bottom')
+    d.plot([10.5, 10.5], [-1.2, -1.05], color=INK2, lw=0.6)
     lab(d, '(d)', dx=-0.22)
     for tag in ('mlmm', 'cgenff'):
         rc = o[tag]['rc']; cu = o[tag]['c']; m, e = mse(cu['GK']); j5 = np.argmin(abs(rc - 5.125)); j11 = np.argmin(abs(rc - 11.125))
@@ -365,7 +365,6 @@ def si_budget():
     b.plot(T[ok], P[ok], 'o', color=ML, ms=3.6, label='9 f32 runs'); b.plot(T[f64], P[f64], 's', mfc='none', mec=ML, ms=4, label='f64 run')
     xx = np.array([T[ok].min() - 3, T[ok].max() + 3]); b.plot(xx, B['gas_peak_at_Tliq'] + B['gas_T_slope'] * (xx - B['T_liq'] if 'T_liq' in B else xx - 302.45), color=INK, lw=0.7)
     b.set_xlabel(r'gas $T_{\rm vib}$ (K)'); b.set_ylabel(r'C=O bond-coordinate peak (cm$^{-1}$)'); lab(b, '(b)', dx=-0.22); ticks_inside(b)
-    b.text(0.04, 0.04, f'slope {sg(B["gas_T_slope"], 3)} $\\pm$ {B["gas_T_slope_se"]:.3f} cm$^{{-1}}$/K', transform=b.transAxes, fontsize=5.8, color=INK)
     b.legend(frameon=False, loc='upper right', handletextpad=0.3, borderaxespad=0.1, fontsize=6)
     c = fig.add_subplot(gs[2])
     items = [('gas sampling', 0.26), ('liquid sampling', 0.22), ('estimator', B['numerical_sd_all_variants']), ('students ($\\geq$)', B['epistemic_family_calibrated']), ('gas $T$ offset', abs(B['shift_pooled_raw'] - B['shift_Tmatched'])), ('teacher $-$ student', B['teacher_cluster']['teacher_minus_student'])]

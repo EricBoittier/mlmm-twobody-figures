@@ -39,7 +39,7 @@ def load(f):
 
 
 def letter(ax, s, x=-0.2, y=1.06):
-    ax.text(x, y, s, transform=ax.transAxes, fontsize=9, fontweight='bold', va='bottom', ha='right')
+    ax.text(x, y, f'({s})', transform=ax.transAxes, fontsize=8, fontweight='bold', va='bottom', ha='right')
 
 
 def save(fig, n):
@@ -57,7 +57,7 @@ def fig6():
     def axin(x, y, w, h):   # axes placed in inches (bottom row)
         return fig.add_axes([x / FW, y / FH, w / FW, h / FH])
     # ---- (a) dG_solv bars
-    ax = fig.add_subplot(gt[0, 0]); letter(ax, 'a')
+    ax = fig.add_subplot(gt[0, 0]); letter(ax, 'a', x=-0.13)
     B = [r for r in load('mwo_b_dGsolv_dHvap.csv') if r['quantity'] == 'dG_solv']
     meths = [('ML/MM', ML), ('TIP3P/CGenFF', MM), ('experiment', K)]
     w = 0.25
@@ -68,7 +68,7 @@ def fig6():
             ax.bar(x, v, w * 0.9, color=c, label=m if si == 0 else None)
             if r['sem_kcal_mol'] != '': ax.errorbar(x, v, yerr=float(r['sem_kcal_mol']), color='k', lw=0.8, capsize=1.8, capthick=0.8)
             dag = 'source not traced' in r['verification']
-            ax.text(x, 0.25, f'{v:.2f}' + (r'$^\dagger$' if dag else ''), ha='center', va='bottom', fontsize=6.3,
+            ax.text(x, 0.25, f'{v:.2f}'.replace('-', '−') + (r'$^\dagger$' if dag else ''), ha='center', va='bottom', fontsize=6.3,
                     rotation=90, color=c)
     ax.axhline(0, color='k', lw=0.6)
     ax.set_xticks([0, 1]); ax.set_xticklabels(['water', 'methanol']); ax.set_xlim(-0.55, 1.55)
@@ -83,7 +83,7 @@ def fig6():
     for r in A:
         runs.setdefault((r['run'], r['model_label']), []).append((float(r['t_ps']), float(r['A'])))
     # every run is drawn to its end (25 ps bins); mean and bands only where all runs of the model are present
-    models = [('classical TIP4P/2005+OPLS', 'TIP4P/2005+OPLS', MM, '-', True),
+    models = [('classical TIP4P/2005+OPLS', 'TIP4P/2005+OPLS', '#5FB5AC', '-', True),   # tint: a different classical model from TIP3P/CGenFF
               ('ML/MM Kow student', r'ML/MM, $K_\mathrm{ow}$ model', ML, '-', True),
               ('ML/MM original student', 'ML/MM, original', ML, (0, (1, 1)), False),
               ('ML/MM guard fine-tune', 'ML/MM, fine-tuned', ML, (0, (3, 1.2)), False)]
@@ -112,11 +112,11 @@ def fig6():
     ax.set_xlabel('t (ps)'); ax.set_ylabel('mixing order parameter $A$'); ax.set_xlim(0, T_SHOW); ax.set_ylim(0, 0.66)
     ax.set_xticks([0, 500, 1000, 1500])
     leg = ax.legend(handles=handles, loc='upper right', ncol=1, handlelength=1.6, fontsize=6.2, borderaxespad=0.4, labelspacing=0.25)
-    for t_, m_ in zip(leg.get_texts(), models): t_.set_color(m_[2])
+    for t_, m_ in zip(leg.get_texts(), models): t_.set_color('#2F857C' if m_[2] == '#5FB5AC' else m_[2])
     # ---- (c) ML/MM/MM partitioning: render + pair-treatment key (scheme: karml KARML_ML_SOLUTE solute mode, Sec. octanol)
-    ax = axin(0.03, 0.22, 1.68, 1.68 * 1133 / 1100)
-    for t_, xin in (('c', 0.14),):   # bottom-row letters on one baseline
-        fig.text(xin / FW, 2.42 / FH, t_, fontsize=9, fontweight='bold', va='bottom', ha='right')
+    ax = axin(0.16, 0.05, 2.08, 2.08 * 1133 / 1100)
+    for t_, xin in (('c', 0.26),):   # bottom-row letters on one baseline
+        fig.text(xin / FW, 2.42 / FH, f'({t_})', fontsize=8, fontweight='bold', va='bottom', ha='right')
     rend = sorted(glob.glob(DATA + 'renders/*octanol*inset*.png'))
     raw = plt.imread(rend[-1]); alpha = raw[..., 3]
     img = raw[..., :3] * alpha[..., None] + (1 - alpha[..., None])      # composite the transparent background on white
@@ -145,25 +145,8 @@ def fig6():
     ax.plot([x0, x0 + L], [y0, y0], color='k', lw=2, solid_capstyle='butt')
     ax.text(x0 + L / 2, y0 - h * 0.015, '5 Å', ha='center', va='bottom', fontsize=6.5)
     ax.set_xlim(0, wd); ax.set_ylim(h, 0)
-    # pair-treatment key, text in the colour of its region (ML caramel, switching shell grey, classical teal; as Fig. 2a)
-    kx = axin(1.74, 0.02, 1.5, 2.45); kx.axis('off'); kx.set_xlim(0, 1); kx.set_ylim(0, 1)
-    SH = ROLE['ink2']
-    key = [('pair terms by distance $R$', 'k', 'bold'),
-           ('methanol–solvent, $R$ < 4.5 Å:\nML pair term', ML, 'normal'),
-           ('methanol–solvent, 4.5–6 Å:\nML switched to\nCGenFF/TIP3P LJ + Coulomb', SH, 'normal'),
-           ('methanol–solvent, $R$ > 6 Å:\nCGenFF/TIP3P LJ + Coulomb', MM, 'normal'),
-           ('solvent–solvent, all $R$\n(also between ML neighbours):\nCGenFF/TIP3P LJ + Coulomb', MM, 'normal'),
-           ('intramolecular terms', 'k', 'bold'),
-           ('methanol: ML', ML, 'normal'),
-           ('solvent: CGenFF, flexible TIP3P', MM, 'normal')]
-    KF = 6.8; LH = KF * 1.18 / 72 / 2.45   # one text line in axes fraction (2.45 in tall)
-    y_ = 1.0
-    for k_, (t_, c_, fw) in enumerate(key):
-        if k_ in (1, 2, 3, 4, 5): y_ -= 0.55 * LH
-        kx.text(0.0, y_, t_, color=c_, fontsize=KF, fontweight=fw, ha='left', va='top', linespacing=1.1)
-        y_ -= LH * (t_.count('\n') + 1)
     # ---- (d) methanol in water and wet octanol: ML/MM/MM final protocol (wet octanol 13 electrostatic states, weak windows 400 ps), chains per frame
-    ax = axin(3.72, 0.42, 1.75, 1.95); fig.text(3.45 / FW, 2.42 / FH, 'd', fontsize=9, fontweight='bold', va='bottom', ha='right')
+    ax = axin(3.02, 0.42, 2.1, 1.95); fig.text(2.75 / FW, 2.42 / FH, '(d)', fontsize=8, fontweight='bold', va='bottom', ha='right')
     CL = load('kowlj_ab_classical_replicas.csv'); CH = load('kowlj_ab_chains_elecv3_v2v3.csv'); FR = sorted({int(r['frame']) for r in CH}); n = len(FR)
     def ch(v, box, d):
         return np.array([float(r['dG_MBAR']) for f in FR for r in CH if r['elec'] == v and r['box'] == box and r['direction'] == d and int(r['frame']) == f])
@@ -173,22 +156,22 @@ def fig6():
         ax.bar(xb, m, 0.34, color=ML, zorder=1); ax.errorbar(xb - 0.12, m, se, color='k', lw=1.6, zorder=4)
         for k in range(n): ax.plot([xb + jit[k]] * 2, [fw[k], rv[k]], color='k', lw=0.5, zorder=3)
         ax.plot(xb + jit, fw, '^', ms=2.8, mfc='w', mec='k', mew=0.5, ls='', zorder=4); ax.plot(xb + jit, rv, 'v', ms=2.8, mfc='k', mec='k', mew=0.5, ls='', zorder=4)
-        ax.text(xb, 0.12, f'{m:.2f}', ha='center', va='bottom', fontsize=6.3, color=ML)
+        ax.text(xb, 0.12, f'{m:.2f}'.replace('-', '−'), ha='center', va='bottom', fontsize=6.3, color=ML)
         cv = np.array([float(r['dG_MBAR']) for r in CL if r['leg'] == box]); mu = cv.mean(); sc = cv.std(ddof=1) / np.sqrt(len(cv)); xc = x + 0.19
-        ax.bar(xc, mu, 0.34, color=MM); ax.errorbar(xc, mu, sc, color='k', lw=1.0, capsize=2, zorder=4); ax.text(xc, 0.12, f'{mu:.2f}', ha='center', va='bottom', fontsize=6.3, color=MM)
+        ax.bar(xc, mu, 0.34, color=MM); ax.errorbar(xc, mu, sc, color='k', lw=1.0, capsize=2, zorder=4); ax.text(xc, 0.12, f'{mu:.2f}'.replace('-', '−'), ha='center', va='bottom', fontsize=6.3, color=MM)
         print(f'  fig6d {box}: ML/MM/MM {m:.3f} +- {se:.3f} ({n} frames); classical {mu:.3f} +- {sc:.3f}')
     ax.axhline(0, color='k', lw=0.5); ax.set_xticks([0, 1]); ax.set_xticklabels(['water', 'wet octanol']); ax.tick_params(axis='x', length=0)
     ax.set_ylim(-7.4, 0.9); ax.set_xlim(-0.5, 1.5); ax.set_ylabel(r'$\Delta G_\mathrm{solv}$ of methanol (kcal mol$^{-1}$)', labelpad=1)
     ax.text(0.97, 0.10, '$\\triangle$ forward', transform=ax.transAxes, fontsize=6, ha='right'); ax.text(0.97, 0.03, '$\\blacktriangledown$ reverse', transform=ax.transAxes, fontsize=6, ha='right')
     # ---- (e) log Kow
-    ax = axin(6.0, 0.42, 0.95, 1.95); fig.text(5.72 / FW, 2.42 / FH, 'e', fontsize=9, fontweight='bold', va='bottom', ha='right')
+    ax = axin(5.82, 0.42, 1.12, 1.95); fig.text(5.55 / FW, 2.42 / FH, '(e)', fontsize=8, fontweight='bold', va='bottom', ha='right')
     C = {r['method']: r for r in load('kowlj_c_logKow.csv')}
     lk = (0.5 * (ch('v3', 'water', 'fwd') + ch('v3', 'water', 'rev')) - 0.5 * (ch('v3ext', 'wetoct', 'fwd') + ch('v3ext', 'wetoct', 'rev'))) / KT
     for x, (key, col) in enumerate((('ML/MM/MM elec v3 + ext (5 frames)', ML), ('CGenFF classical', MM))):
         r = C[key]; val = float(r['logKow']); xe = x - 0.15 if x == 0 else x
         ax.bar(x, val, 0.7, color=col); ax.errorbar(xe, val, float(r['err_stat']), color='k', lw=1.8, zorder=4)
         if r.get('err_tot'): ax.errorbar(xe, val, float(r['err_tot']), color='k', lw=0.7, capsize=2.5, zorder=4)
-        ax.text(x, 0.04, f'{val:.2f}', ha='center', va='bottom', fontsize=6.3, color=col)
+        ax.text(x, 0.04, f'{val:.2f}'.replace('-', '−'), ha='center', va='bottom', fontsize=6.3, color=col)
         print(f'  fig6e {key}: {val:.3f} +- {float(r["err_stat"]):.3f} (total {r.get("err_tot")})')
     ax.plot(np.linspace(0.02, 0.26, n), lk, 'o', color='w', ms=2.8, mec='k', mew=0.5, zorder=5)
     ax.axhline(-0.824, color=K, lw=0.9); ax.axhline(0, color='k', lw=0.5); ax.text(1.45, -0.88, 'exp. $-$0.82', ha='right', va='top', fontsize=6, color=K)

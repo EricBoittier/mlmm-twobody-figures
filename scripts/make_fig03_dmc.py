@@ -34,7 +34,7 @@ PXA = 110.0                                                      # render px per
 INK, INK2, GRID = ROLE["ink"], ROLE["ink2"], ROLE["grid"]
 OLD, NEW, PLUM = ROLE["mlmm"], ROLE["mp2"], ROLE["ink2"]   # PET student = ML colour; repaired RI-MP2-transfer model = MP2 indigo
 plt.rcParams.update({
-    "font.family": "sans-serif", "font.sans-serif": ["Arial", "Liberation Sans", "DejaVu Sans"],
+    "font.family": "sans-serif", "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans"],
     "font.size": 7, "axes.labelsize": 7.5, "xtick.labelsize": 7, "ytick.labelsize": 7, "legend.fontsize": 7,
     "axes.linewidth": 0.6, "xtick.major.width": 0.6, "ytick.major.width": 0.6, "xtick.major.size": 2.5, "ytick.major.size": 2.5,
     "lines.linewidth": 1.2, "axes.edgecolor": INK, "axes.labelcolor": INK, "xtick.color": INK, "ytick.color": INK, "text.color": INK,
@@ -44,7 +44,7 @@ KC = 349.755                                                       # cm-1 per kc
 
 
 def letter(ax, s, x=-0.02, y=1.0):
-    ax.text(x, y, s, transform=ax.transAxes, fontsize=10, fontweight="bold", ha="left", va="bottom")
+    ax.text(x, y, f"({s})", transform=ax.transAxes, fontsize=9, fontweight="bold", ha="left", va="bottom")
 
 
 def load_rgba(name):
@@ -74,10 +74,10 @@ ga = fig.add_subplot(gs[0, 0]); ga.axis("off")
 posA = ga.get_position(); Wa, Ha = posA.width * 7.1, posA.height * 6.8          # inches
 ga.set_xlim(0, Wa); ga.set_ylim(0, Ha); ga.set_position(posA)
 ga.set_axis_on(); [s.set_visible(False) for s in ga.spines.values()]; ga.set_xticks([]); ga.set_yticks([])
-letter(ga, "a", x=-0.02, y=1.0)
+letter(ga, "a", x=-0.16, y=1.0)
 cells = [  # name, title, pet, rep, mp2, idx
     ("ordinary", "ordinary walker", 25), ("monohole", "monomer hole walker", 21),
-    ("dimerhole", "dimer hole walker", 0), ("repaired_walker", "repaired-model walker", None)]
+    ("dimerhole", "dimer hole walker", 0), ("repaired_walker", "repaired walker", None)]
 TOP = 0.0
 cw, ch = Wa / 2, (Ha - 0.32) / 2
 IPA_MONO, IPA_DIM = 0.20, 0.085                                 # inches / Angstrom (monomers share one scale, the dimer another)
@@ -85,24 +85,24 @@ for k, (key, title, idx) in enumerate(cells):
     col, row = k % 2, k // 2
     x0, ytop = col * cw + (0.06 if col else 0.0), Ha - TOP - row * ch
     xr = x0 + cw - 0.14
-    ga.text(x0 + 0.02, ytop, title, fontsize=8, fontweight="bold", va="top", ha="left")
+    ga.text(x0 + 0.02, ytop, title, fontsize=7.5, fontweight="bold", va="top", ha="left")
     ipa = IPA_DIM if key == "dimerhole" else IPA_MONO
     put_image(ga, key, x0 + cw * 0.5 + 0.12, ytop - 0.47, ipa)
     hh_ = RINFO[key]["hh"]
     ty = ytop - 0.78
     rows_ = [("H···H", f"{hh_:.2f} Å", PLUM)]
     if idx is not None:
-        rows_ += [("PET student", f"{po['E'][idx]:.1f}", OLD), ("repaired", f"{pn['E'][idx]:.1f}", NEW), ("RI-MP2", f"{po['E_ref'][idx]:.1f}", INK)]
+        rows_ += [("PET student", f"{po['E'][idx]:.1f}".replace("-", "−"), OLD), ("repaired", f"{pn['E'][idx]:.1f}", NEW), ("RI-MP2", f"{po['E_ref'][idx]:.1f}", INK)]
     else:
-        rows_ += [("repaired", f"{RINFO['repaired_walker']['V_kcal']:.1f}", NEW), ("RI-MP2", "n/a", INK2)]
+        rows_ += [("repaired", f"{RINFO['repaired_walker']['V_kcal']:.1f}", NEW)]
     for j, (l_, v_, c_) in enumerate(rows_):
         ga.text(x0 + 0.05, ty - j * 0.125, l_, fontsize=7.5, color=c_, ha="left", va="top")
         ga.text(xr, ty - j * 0.125, v_, fontsize=7.5, color=c_, ha="right", va="top")
 ga.plot([0.04, 0.04 + 1.0 * IPA_MONO], [Ha - 0.40] * 2, color=INK, lw=0.8, solid_capstyle="butt")
 ga.text(0.04 + IPA_MONO + 0.03, Ha - 0.40, "1 Å", fontsize=7, ha="left", va="center")
-ga.plot([cw + 0.10, cw + 0.10 + 2 * IPA_DIM], [Ha - 0.40 - ch] * 2, color=INK, lw=0.8, solid_capstyle="butt")
-ga.text(cw + 0.10 + 2 * IPA_DIM + 0.03, Ha - 0.40 - ch, "2 Å", fontsize=7, ha="left", va="center")
-ga.text(0.0, 0.0, "kcal mol$^{-1}$ above the model minimum\nn/a: no RI-MP2 label on disk", fontsize=7, color=INK2, ha="left", va="bottom")
+ga.plot([0.04, 0.04 + 2 * IPA_DIM], [Ha - 0.40 - ch] * 2, color=INK, lw=0.8, solid_capstyle="butt")
+ga.text(0.04 + 2 * IPA_DIM + 0.03, Ha - 0.40 - ch, "2 Å", fontsize=7, ha="left", va="center")
+ga.text(0.0, 0.0, "kcal mol$^{-1}$ above the model minimum", fontsize=7, color=INK2, ha="left", va="bottom")
 
 # ============================================ (b) scan =============================================
 sb = GridSpecFromSubplotSpec(2, 1, subplot_spec=gs[0, 1], height_ratios=[0.27, 1.0], hspace=0.03)
@@ -163,14 +163,12 @@ gc.grid(True, color=GRID, lw=0.5); gc.set_axisbelow(True)
 mae = lambda e, sel: np.abs(e[sel] - Er[sel]).mean()
 st = {k: (mae(Eo, s_), mae(En, s_)) for k, s_ in (("all", w), ("mono", w & mono), ("dimer", w & ~mono))}
 gc.text(392, 330, "y = x", color=INK, fontsize=7, ha="right", va="top")
-gc.text(398, 2, f"MAE, {int(w.sum())} held-out walkers (kcal mol$^{{-1}}$)\nmonomers {st['mono'][0]:.0f} → {st['mono'][1]:.0f}\ndimers {st['dimer'][0]:.0f} → {st['dimer'][1]:.0f}",
-        fontsize=7, ha="right", va="bottom", linespacing=1.3, color=INK)
+print("MAE", int(w.sum()), st)
 # key as coloured text (series identity by colour; marker shape = monomer / dimer)
 for j, (t_, c_) in enumerate((("PET student (open)", OLD), ("repaired (filled)", NEW))):
     gc.text(392, 518 - j * 24, t_, color=c_, fontsize=7.5, ha="right", va="top", fontweight="bold")
 gc.text(392, 470, "○ monomer   □ dimer", color=INK, fontsize=7.5, ha="right", va="top")
 letter(gc, "c", x=-0.2, y=1.0)
-gc.set_title("held-out DMC walkers from the old-model runs (DCM)", fontsize=7.5, loc="left", pad=3, color=INK)
 
 # ============================================ (d) ZPE and D0, repaired RI-MP2-transfer models =========
 # DCM and acetone; monomer ZPE (left) and dimer D0 (right); faint POV-Ray renders of the monomer / dimer minimum behind each column.
@@ -240,9 +238,9 @@ for x, (key, lab, _, _) in enumerate(MOL):
 lo = np.mean([v for v, _ in dim20["acetone"]]); hi = np.mean([v for v, _ in dim1m["acetone"]])
 gd.text(1.0, hi + 0.22, f"{hi:.2f} (10$^6$ walkers)", color=NEW, fontsize=7.5, ha="center", va="bottom")
 gd.text(1.0, lo - 0.25, f"{lo:.1f} (2×10$^4$)", color=NEW, fontsize=7.5, ha="center", va="top")
-gd.text(0.25, 2.80, f"{dim1m['dcm'][0][0]:.2f} (10$^6$)", color=NEW, fontsize=7.5, ha="center", va="top")
+gd.text(0.14, 2.72, f"{dim1m['dcm'][0][0]:.2f} (10$^6$)", color=NEW, fontsize=7.5, ha="center", va="top")
 gd.text(1 + HW + 0.05, REF["acetone"]["De_kcal"], "$D_e$", fontsize=7.5, ha="left", va="center")
-gd.text(1 + HW + 0.05, REF["acetone"]["D0_harm_kcal"], "harm.\n$D_0$", fontsize=7.5, ha="left", va="center", linespacing=1.0)
+gd.text(1 + HW + 0.05, REF["acetone"]["D0_harm_kcal"], "$D_0^\\mathrm{harm}$", fontsize=7, ha="left", va="center")
 gd.set_xticks([0, 1]); gd.set_xticklabels([m[1] for m in MOL], fontsize=7.5)
 gd.set_ylabel("$D_0$ (kcal mol$^{-1}$)")
 gd.grid(True, axis="y", color=GRID, lw=0.5); gd.set_axisbelow(True)

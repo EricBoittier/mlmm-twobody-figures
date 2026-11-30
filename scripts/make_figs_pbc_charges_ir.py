@@ -172,7 +172,7 @@ def fig2():
 
     # --- a1: MLIP
     a = A[0]
-    frame(a, 'ML (PET, MACE)', ML, 'atom pairs within $r_c$ (~6 Å),\nghost atoms included;\nopen: atoms of cut molecules', ML)
+    frame(a, 'ML (PET, MACE)', ML, 'atom pairs within $r_c$', ML)
     a.add_patch(Circle(foc, R_C, fc=ML, alpha=0.10, ec=ML, lw=0.8, ls='--', zorder=1))
     n_in = n_ghost = 0; cut = []
     for k, at in enumerate(mols + imgs):
@@ -194,7 +194,7 @@ def fig2():
 
     # --- a2: full CGenFF (CHARMM): atom pairs, LJ switched 10-12 A, PME real space (+ reciprocal sum over all images), intramolecular 1-2/1-3 excluded
     a = A[1]
-    frame(a, 'MM (CGenFF, CHARMM)', MM, 'atom pairs, LJ switched 10-12 Å,\nPME electrostatics;\n1-2/1-3 pairs excluded (dashed)', MM)
+    frame(a, 'MM (CGenFF, CHARMM)', MM, 'atom pairs, LJ 10–12 Å, PME', MM)
     a.add_patch(Circle(foc, LJ_ON, fill=False, ec=MM, lw=0.8, ls=':', zorder=1)); a.add_patch(Circle(foc, LJ_OFF, fill=False, ec=MM, lw=0.8, zorder=1))
     n_e = 0
     for k, at in enumerate(mols + imgs):
@@ -214,7 +214,7 @@ def fig2():
 
     # --- a3: ML/MM liquids (this work)
     a = A[2]
-    frame(a, 'ML/MM (DCM, acetone)', '0.15', 'whole-molecule pairs (centroid\nminimum image): ML < 4.5 Å,\nswitch to 6 Å, CGenFF to 10.5/11 Å', '0.15')
+    frame(a, 'ML/MM (DCM, acetone)', '0.15', 'whole-molecule pairs', '0.15')
     shell(a, ci)
     a.add_patch(Circle(ci, R_ACO, fill=False, ec=MM, lw=0.8, ls=':', zorder=1)); a.add_patch(Circle(ci, R_DCM, fill=False, ec=MM, lw=0.8, zorder=1))
     kinds = []
@@ -226,13 +226,13 @@ def fig2():
         kinds.append(kind); pair_line(a, ci, cj, kind)
         glyph(a, at, ec='0.55' if isimg else 'k', fc='none' if isimg else 'k')
     glyph(a, mols[0]); a.plot(*ci, 'o', ms=7, mfc='none', mec='k', mew=0.6, zorder=5)
-    ringlab(a, ci, ((R_ML, ML, '4.5', 205), (R_SW, '0.35', '6.0', 152), (R_ACO, MM, '10.5', 238), (R_DCM, MM, '11', 128)))
+    ringlab(a, ci, ((R_ML, ML, '4.5', 262), (R_SW, '0.35', '6.0', 100), (R_ACO, MM, '10.5', 238), (R_DCM, MM, '11', 128)))
     print(f'  pictogram ML/MM: pair kinds {kinds}')
     assert {'ML', 'switch', 'MM'} <= set(kinds) and kinds[len(mols) - 1] == 'ML'   # the whole-molecule image straddling the face is an ML pair
 
     # --- a4: ML/MM/MM (Kow): solute ML (caramel), solvent classical (teal glyphs); solute-solvent pairs as in a3; solvent-solvent classical atom pairs
     a = A[3]
-    frame(a, 'ML/MM/MM (Kow)', '0.15', 'solute ML (orange);\nsolute-solvent as ML/MM;\nsolvent-solvent classical\n(CGenFF/TIP3P, blue-green)', '0.15')
+    frame(a, 'ML/MM/MM (Kow)', '0.15', 'ML solute, classical solvent', '0.15')
     shell(a, ci)
     for k, at in enumerate(mols[1:] + imgs):
         isimg = k >= len(mols) - 1
@@ -246,7 +246,7 @@ def fig2():
                 for r_ in mols[j_][:2]:
                     a.plot(*zip(q, r_), '-', color=MM, lw=0.4, alpha=0.6, zorder=2)
     glyph(a, mols[0], ec=ML, fc=ML); a.plot(*ci, 'o', ms=7, mfc='none', mec=ML, mew=0.7, zorder=5)
-    ringlab(a, ci, ((R_ML, ML, '4.5', 205), (R_SW, '0.35', '6.0', 152)))
+    ringlab(a, ci, ((R_ML, ML, '4.5', 262), (R_SW, '0.35', '6.0', 100)))
 
     # (b) image-invariance strip plot removed (review round 2, 20 Nov): numbers stay in SI Table si:tab:pbc
 
@@ -360,8 +360,10 @@ def fig2():
     f32 = [(liq, r) for liq, r in rest if r.get('prec') == 'f32']     # float32 fast-path JAX-MD
     mid.sort(key=lambda lr: (lr[0] != 'DCM', lr[1]['engine'] != 'CHARMM/MLpot'))   # DCM column first, then acetone
     _panel(c, first, '', 1, 0.90, 0.12, 5.2)
-    _panel(c2, mid, '', 2, 0.90, 0.105, 5.0)
+    _panel(c2, mid, '', 2, 0.90, 0.105, 5.2)
     _panel(c3, f32, '', 1, 0.90, 0.12, 5.0)
+    for ax_, t__ in ((c, 'first runs'), (c2, 'repeats'), (c3, 'float32')):
+        ax_.set_title(t__, fontsize=6.5, pad=2, color='0.25')
     print('  NVE 1 ns panel engines: ' + ', '.join(f"{liq} {r['rid']}:{r['engine']}:{r.get('prec', 'ml')}" for liq in RUNS for r in RUNS[liq]))
     # header across the top row: quantity of the numbers + colour key of the engines/precisions (as the 64-bit replica row)
     rr0 = fig.canvas.get_renderer()
@@ -430,8 +432,8 @@ def fig2():
     d.text(5.25, 0.25, 'switch', fontsize=7, ha='center', va='bottom', color='0.35')
     # holes: DCM ML (and hybrid = ML below 4.5 A) fall back to ~0 at R = 3.0-3.2 A while the reference rises to 39-75 kcal/mol
     ro, emo, k_ = holes['DCM']
-    d.annotate('hole (Fig. 2)', xy=(3.06, 1.0), xytext=(4.1, 1.45), color=ML, fontsize=6.5, ha='left', va='center',
-               arrowprops=dict(arrowstyle='->', lw=0.6, color=ML, shrinkA=1, shrinkB=1), zorder=7)
+    d.plot([3.05], [0.9], 'o', ms=5, mfc='none', mec=ML, mew=1.0, zorder=7); d.plot([4.25], [2.45], 'o', ms=5, mfc='none', mec=ML, mew=1.0, zorder=7)
+    d.text(4.4, 2.45, 'hole (Fig. 2)', color=ML, fontsize=6.5, ha='left', va='center')
     h = [Line2D([], [], color=REF, lw=1.2), Line2D([], [], color=ML, lw=1.0), Line2D([], [], color=MM, lw=1.0), Line2D([], [], color=HY, lw=1.0)]
     leg = d.legend(h, ['PET-OMol-L', 'ML', 'CGenFF', 'hybrid'], ncol=2, loc='lower right', frameon=False,
                    handlelength=1.6, columnspacing=1.0, handletextpad=0.5, borderaxespad=0.2, fontsize=7)
@@ -454,8 +456,8 @@ def fig4():
     apply_palette()
     plt.rcParams.update({'font.size': 7.5, 'axes.labelsize': 7.5, 'xtick.labelsize': 7, 'ytick.labelsize': 7, 'legend.fontsize': 7})
     MM, HY, C_FT4 = ROLE['q_fixed'], ROLE['q_ft3'], ROLE['q_ft4']
-    C_GLOB, C_GLOB_T, C_CD = ROLE['lam'], '#8C6A0E', ROLE['jaxmd']
-    C_DF = ROLE['charmm']     # DCMnet fitted to dimer dESP (a different model from the monomer-fitted n=3 in (b), (d)-(f))     # amber line / darker amber for text (contrast on white) / moss
+    C_GLOB, C_CD = '#9AA0A5', ROLE['ink2']     # nuclear-charge controls: greys (DCMnet purple, CGenFF blue-green)
+    C_DF = ROLE['q_released_text']     # DCMnet fitted to dimer dESP (a different model from the monomer-fitted n=3 in (b), (d)-(f))     # amber line / darker amber for text (contrast on white) / moss
     # 7.0 x 4.6 in: at \linewidth (6.5 in) and height <= 0.46\textheight (4.14 in) the figure prints at 0.90x, so 7 pt -> 6.3 pt
     fig = plt.figure(figsize=(7.0, 4.6))
     gs = GridSpec(1, 3, figure=fig, width_ratios=[0.62, 1.55, 2.35], left=0.005, right=0.945, top=0.955, bottom=0.565, wspace=0.12)
@@ -487,24 +489,25 @@ def fig4():
     # (kernel MDCM, validation-selected sites per atom), from analysis/dcmnet_rescore/v2 (N12_KMDCM_22Nov.md)
     N12 = load('charges_n12_kmdcm_per_conformer.csv')
     assert [int(r['conformer']) for r in N12] == [int(x) for x in base['conformer']]
-    C_FT1, C_FT2, C_KM, C_KM_T = ROLE['q_released'], ROLE['q_ft2'], ROLE['mlmm'], ROLE['mlmm']   # light plum, mid plum (n=1,2); caramel (kMDCM)
+    C_FT1, C_FT2, C_KM = ROLE['q_released'], ROLE['q_ft2'], '#3A4046'   # light plum, mid plum (n=1,2); dark grey, hatched (kMDCM)
     C_FT1_T = ROLE['q_released_text']
     models = [('CGenFF, fixed', base['rmse_fixed'], MM, MM, 2.74),
-              ('global nuclear $q$', col(NQ, 'rmse_global_nuclear'), C_GLOB, C_GLOB_T, 1.47),
+              ('global nuclear $q$', col(NQ, 'rmse_global_nuclear'), C_GLOB, '#6F757A', 1.47),
               ('conf.-dep. nuclear $q$', col(NQ, 'rmse_condep_nuclear'), C_CD, C_CD, 1.16),
-              ('kMDCM', col(N12, 'rmse_kmdcm'), C_KM, C_KM_T, 0.99),
+              ('kMDCM', col(N12, 'rmse_kmdcm'), C_KM, C_KM, 0.99),
               ('DCMnet $n$=1', col(N12, 'rmse_dcmnet1'), C_FT1, C_FT1_T, 1.17),
               ('DCMnet $n$=2', col(N12, 'rmse_dcmnet2'), C_FT2, C_FT2, 1.05),
               ('DCMnet $n$=2, old QM9', col(N12, 'rmse_dcmnet2_t2'), C_FT2, C_FT2, 1.13),   # dashed outline: older-checkpoint init
               ('DCMnet $n$=3', ft['rmse_dcmnet3'], HY, HY, 0.957),
               ('DCMnet $n$=4', ft['rmse_dcmnet4'], C_FT4, C_FT4, 1.02)]
+    from matplotlib.colors import to_rgba as mpl_rgba
     edges = np.linspace(0.6, 3.45, 58)
     hmax = max(np.histogram(v, edges)[0].max() for _, v, _, _, _ in models)
     nrow = len(models)
     for k, (name, v, c, ct, txt_ms) in enumerate(models):
         y0 = nrow - 1 - k; hh = np.histogram(v, edges)[0] / hmax * 0.92
         xs = np.repeat(edges, 2)[1:-1]; ys = y0 + np.repeat(hh, 2)
-        b.fill_between(xs, y0, ys, color=c, alpha=0.25, lw=0); b.plot(xs, ys, color=c, lw=0.9, ls='--' if 'earlier' in name else '-')
+        b.fill_between(xs, y0, ys, fc=mpl_rgba(c, 0.25), ec=mpl_rgba(c, 0.8), hatch='/////' if name == 'kMDCM' else None, lw=0); b.plot(xs, ys, color=c, lw=0.9, ls=(0, (2.5, 1.2)) if 'old' in name else '-')
         b.axhline(y0, color='0.85', lw=0.5, zorder=0)
         m, se = v.mean(), v.std(ddof=1) / np.sqrt(len(v))
         assert abs(m - txt_ms) < 0.0055, (name, m, txt_ms)       # = Table charges (best repeats for DCMnet); NB the table's 1.47 for the global set is 1.4647 (-> 1.46)
@@ -544,7 +547,7 @@ def fig4():
     eint = float(summ[0]['E_int_uncp_kcal'])
     rmse = lambda x: float(np.sqrt(np.mean((x - QMp) ** 2)))
     maps = (('QM', QMp, 'k', f'RMS {rms_plane:.2f}'),
-            ('fixed charges', d['dESP_cgenff_plane'], MM, f'RMSE {rmse(d["dESP_cgenff_plane"]):.2f}\n(= 0 map)'),
+            ('fixed charges', d['dESP_cgenff_plane'], MM, f'RMSE {rmse(d["dESP_cgenff_plane"]):.2f}'),
             (r'fitted to $\Delta$ESP', FTp, C_DF, f'RMSE {rmse(FTp):.2f}'))
     for k, (title, arr, tc, note) in enumerate(maps):
         ax = fig.add_subplot(sub[0, k])
@@ -581,7 +584,7 @@ def fig4():
     for t_, cc in zip(e_.get_xticklabels(), (MM, C_DF)):
         t_.set_color(cc)
     e_.set_ylim(0, 1.25); e_.set_yticks([0, 0.5, 1.0]); e_.yaxis.tick_right(); e_.yaxis.set_label_position('right')
-    e_.set_ylabel('RMSE vs QM', fontsize=6.8, labelpad=2)
+    e_.set_ylabel(r'RMSE (kcal mol$^{-1}$ e$^{-1}$)', fontsize=6.8, labelpad=2)
     e_.set_title('19 dimers', fontsize=7, pad=2)
     print(f'  (c) 19 dimers (ls plane): fixed RMSE = QM RMS {qv.mean():.3f} +- {qv.std(ddof=1):.3f} (SD); dESP-fit {fv.mean():.3f} +- {fv.std(ddof=1):.3f}; '
           f'paired diff {np.mean(fv-qv):+.3f} +- {np.std(fv-qv, ddof=1)/np.sqrt(len(fv)):.3f} (SE); fit better on {np.sum(fv < qv)}/{len(fv)}; circled = 0018 (map)')
@@ -599,7 +602,7 @@ def fig4():
         print(f'  point error {nm}: mean {e.mean():+.2f}, SD {e.std():.2f}, 5-95% [{np.percentile(e,5):.1f},{np.percentile(e,95):.1f}], frac |e|<1: {100*np.mean(abs(e)<1):.0f}%')
     d_.set_yscale('log'); d_.set_ylim(3e-4, 2); d_.set_xlim(-14, 14)
     d_.set_xlabel(r'ESP error, model $-$ QM (kcal mol$^{-1}$ e$^{-1}$)', labelpad=1); d_.set_ylabel('density of grid points')
-    d_.text(0.97, 0.97, f'{len(VQ):,} points', transform=d_.transAxes, ha='right', va='top', fontsize=6.8, color='0.35')
+    print(f'  (d) {len(VQ):,} points')
     for n_, (k, nm, c, _) in enumerate(keys):
         _ctext(d_, 0.03, 0.97 - 0.1 * n_, nm, c, transform=d_.transAxes, ha='left', va='top', fontsize=6.8)
     lab(d_, '(d)', dx=-0.12)
@@ -612,13 +615,13 @@ def fig4():
     from esp_boot import binned_rms_boot
     cnt = np.array([(ix == q).sum() for q in range(len(ctr))]); okb = cnt > 200
     e_.plot(ctr, binrms(VQ), color='k', lw=1.2, ls=(0, (3, 1.5)))
-    _ctext(e_, 0.97, 0.80, 'QM ESP (rms)', 'k', transform=e_.transAxes, ha='right', va='top', fontsize=6.8)
+    _ctext(e_, 0.97, 0.80, 'QM ESP itself', 'k', transform=e_.transAxes, ha='right', va='top', fontsize=6.8)
     for k, nm, c, ls_ in keys:
         est, lo, hi, _ = binned_rms_boot(P['conf'], ix, P[k] - VQ, len(ctr))
         est[~okb] = np.nan; lo[~okb] = np.nan; hi[~okb] = np.nan
         e_.plot(ctr, est, color=c, ls=ls_, lw=1.1, marker='o', ms=2.5); e_.fill_between(ctr, lo, hi, color=c, alpha=0.25, lw=0)
         print(f'  (e) {nm}: 95% conformer-bootstrap half-width / rms by bin: ' + ' '.join(f'{(h-l)/2/m:.2f}' for m, l, h in zip(est, lo, hi) if np.isfinite(m)))
-    e_.set_yscale('log'); e_.set_xlabel(r'distance to nearest atom (Å)', labelpad=1); e_.set_ylabel(r'rms ESP (kcal mol$^{-1}$ e$^{-1}$)')
+    e_.set_yscale('log'); e_.set_xlabel(r'distance to nearest atom (Å)', labelpad=1); e_.set_ylabel(r'RMS error (kcal mol$^{-1}$ e$^{-1}$)')
     e_.set_ylim(0.1, 300); e_.set_yticks([1, 10, 100])
     for n_, (k, nm, c, _) in enumerate(keys):
         _ctext(e_, 0.97, 0.97 - 0.1 * n_, nm, c, transform=e_.transAxes, ha='right', va='top', fontsize=6.8)
@@ -629,7 +632,7 @@ def fig4():
     sys.path.insert(0, ROOT)
     from make_fig09_farfield import farfield_panel
     import make_fig09_farfield as _ff; _ff.STYLE.update({'fixed': ('CGenFF fixed', MM, '-'), 'n3_cgenff': ('DCMnet $n$=3', HY, '-'), 'n4_qm': ('DCMnet $n$=4', C_FT4, '-')})
-    f_ = fig.add_subplot(gs2[2]); farfield_panel(f_); f_.set_xlabel(r'distance from centre of mass (Å)', labelpad=1)
+    f_ = fig.add_subplot(gs2[2]); farfield_panel(f_); f_.set_ylabel(r'RMS error (kcal mol$^{-1}$ e$^{-1}$)'); f_.set_xlabel(r'distance from centre of mass (Å)', labelpad=1)
     for t_ in f_.texts:
         t_.set_fontsize(max(t_.get_fontsize(), 6.8))
         if t_.get_text() == 'ML/MM\nswitch':

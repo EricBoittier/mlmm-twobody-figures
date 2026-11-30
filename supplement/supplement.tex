@@ -4,14 +4,14 @@
 \usepackage{hyperref}
 \newcommand{\kcal}{kcal\,mol$^{-1}$}\newcommand{\kcalA}{kcal\,mol$^{-1}$\,\AA$^{-1}$}\newcommand{\wavenum}{cm$^{-1}$}
 \renewcommand{\thefigure}{D\arabic{figure}}\renewcommand{\thetable}{D\arabic{table}}
-\title{Data supplement: figures D1--D12, tables D1--D4 and run provenance}\date{}
+\title{Data supplement: figures D1--D12, tables D1--D5 and run provenance}\date{}
 \begin{document}\maketitle
 Supplement to the manuscript on periodic explicit two-body ML/MM simulations. Every figure is redrawn by \texttt{reproduce\_all.py} from \texttt{data/}. ``Main text'' and ``SI'' refer to the manuscript.
 \begin{figure}[!htbp]\centering
 \includegraphics[width=0.8\linewidth]{figures/fig02_data.pdf}
 \caption{Data generation and reference-level accuracy for DCM (top)
   and acetone (bottom). (a,d) Periodic liquid box sampled with
-  PET-MAD-xs, one extracted dimer highlighted. (b,e) Centroid
+  PET-MAD-xs. (b,e) Centroid
   separation $R_{AB}$ of training (filled) and validation (outline)
   dimers. (c,f) Energy parity of the ML models against PET-OMol-L,
   validation set.}
@@ -49,7 +49,7 @@ Supplement to the manuscript on periodic explicit two-body ML/MM simulations. Ev
 \includegraphics[width=\linewidth]{figures/fig03_engines.pdf}
 \caption{Two engines, one checkpoint. (a) Atomic forces, CHARMM/MLpot
   against JAX-MD (float32), identical frames; float32 MAE and maximum and float64 maximum of $|\Delta F|$ (\kcalA). (b)
-  RMS (bars) and maximum (triangles) of the JAX-MD$-$CHARMM configurational pressure, 20 identical frames of three systems, by JAX-MD precision. (c) Total-energy change in a 1~ns CHARMM/MLpot NVE
+  RMS (bars) and maximum (triangles) of the JAX-MD$-$CHARMM configurational pressure, 20 identical frames of three systems, by JAX-MD precision (fd: finite-difference strain derivative; fd64: evaluated in 64 bit). (c) Total-energy change in a 1~ns CHARMM/MLpot NVE
   run (thin line; bold line and band: mean $\pm$1 SD in 40 log-spaced bins). (d) MD-loop
   throughput on an RTX~5090, DCM (308 molecules) and acetone (266), 0.5~fs: CHARMM/MLpot NVE; JAX-MD NVE (float32 network, 64-bit state), NVE float64 and NVT float32 (hatched).}
 \label{si:fig:engines}
@@ -75,7 +75,7 @@ Supplement to the manuscript on periodic explicit two-body ML/MM simulations. Ev
 \includegraphics[width=\linewidth]{figures/figS08_ir_full.pdf}
 \caption{Normalized infrared spectra (500--3200~\wavenum) of DCM (top)
   and acetone (bottom) at 300~K: ML/MM liquid with fixed charges and
-  learned dipoles, ML/MM gas, full CGenFF and experiment (black).}
+  learned dipoles, ML/MM gas, full CGenFF and experiment (black; the acetone record saturates at its strongest bands).}
 \label{si:fig:irfull}
 \end{figure}
 \clearpage
@@ -88,7 +88,7 @@ Supplement to the manuscript on periodic explicit two-body ML/MM simulations. Ev
 \begin{figure}[!htbp]\centering
 \includegraphics[width=\linewidth]{figures/figS11_defects.pdf}
 \caption{Defect paths before (dashed) and after (solid) targeted
-  repair; symbols: reference. (a) DCM H$_2$-elimination path relative to $d({\rm H{-}H})=1.8$~\AA, RI-MP2/def2-TZVP. (b) DCM H$\cdots$Cl
+  repair (violet: RI-MP2-transfer model; orange: production model with contacts); symbols: reference. (a) DCM H$_2$-elimination path relative to $d({\rm H{-}H})=1.8$~\AA, RI-MP2/def2-TZVP. (b) DCM H$\cdots$Cl
   contact approach of rigid monomers, production model and model with the contact dimers added, PET-OMol-L; dotted: energy cap of the contact labels (346~\kcal). (c) Acetone C$-$H stretch relative to the minimum, RI-MP2.}
 \label{si:fig:defects}
 \end{figure}
@@ -100,7 +100,7 @@ Supplement to the manuscript on periodic explicit two-body ML/MM simulations. Ev
 \clearpage
 \begin{figure}[!htbp]\centering
 \includegraphics[width=\linewidth]{figures/figS13_lj_tuning.pdf}
-\caption{Lennard-Jones tuning. (a) Isobaric $\Delta H_\mathrm{vap}(T)$ of DCM: stock and fitted $\lambda_\epsilon=1.123$ against the target. (b) $B_2$(300\,K) of DCM and acetone on changing $\lambda_\epsilon$ from 1 to the fitted value; lines: experiment.}
+\caption{Lennard-Jones tuning. (a) Isobaric $\Delta H_\mathrm{vap}(T)$ of DCM: stock and fitted $\lambda_\epsilon=1.123$ against the target (RMSE 0.34 and 0.01~\kcal). (b) $B_2$(300\,K) of DCM and acetone on changing $\lambda_\epsilon$ from 1 to the fitted value; lines: experiment.}
 \label{si:fig:ljtune}
 \end{figure}
 \clearpage

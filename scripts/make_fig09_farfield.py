@@ -37,18 +37,17 @@ def farfield_panel(ax, P=None, show_guides=True):
     models = [('V_fixed', 'fixed')] + [(f'V_{m}', m) for m in P['models'] if not m.startswith('released')]   # released (QM9) DCMnet not shown
     slopes = {}
     ax.axvspan(4.5, 6.0, color='0.88', lw=0); ax.text(5.25, 0.97, 'ML/MM\nswitch', transform=ax.get_xaxis_transform(), ha='center', va='top', fontsize=5.8, color='0.35')
-    ax.axvline(10.5, color='0.4', lw=0.7, ls=':'); ax.text(10.45, 0.97, 'MM cutoff', transform=ax.get_xaxis_transform(), ha='right', va='top', fontsize=5.8, color='0.35', rotation=90)
+    ax.axvline(10.5, color='0.4', lw=0.7, ls=':'); ax.text(10.4, 0.13, 'MM cutoff', transform=ax.get_xaxis_transform(), ha='right', va='bottom', fontsize=5.8, color='0.35', rotation=90)
     r, y = rms_by_r(P, 'V_qm'); ax.plot(r, y, color='k', lw=1.1, ls=(0, (3, 1.5)), label='QM ESP (rms)')
-    r, y = rms_by_r(P, 'V_dip_qm'); ax.plot(r, rms_by_r(P, 'V_qm')[1] * 0 + np.array([np.sqrt(np.mean(((P['V_qm'] - P['V_dip_qm'])[(P['d_atom'] >= 1.2) & (np.abs(P['r_com'] - x) < 1e-3)]) ** 2)) for x in r]), color='0.45', lw=0.9, ls=(0, (1, 1.5)), label='QM minus point dipole')
     for key, m in models:
         nm, c, ls_ = STYLE.get(m, (m, ROLE['jaxmd'], '-')); r, y, lo, hi, rep = rms_by_r_boot(P, key)
         ax.plot(r, y, color=c, ls=ls_, lw=1.1, marker='o', ms=2.4, label=nm); ax.fill_between(r, lo, hi, color=c, alpha=0.25, lw=0)
         ok = r >= 4.5; slopes[nm] = np.polyfit(np.log(r[ok]), np.log(y[ok]), 1)[0]
         sb = np.array([np.polyfit(np.log(r[ok]), np.log(q[ok]), 1)[0] for q in rep]); slopes[nm + ' [95% CI]'] = tuple(np.percentile(sb, [2.5, 97.5]))
     if show_guides:
-        x = np.array([6.0, 11.0]); r0, y0 = rms_by_r(P, 'V_fixed'); yref = y0[np.argmin(abs(r0 - 6.0))] * 0.55
-        ax.plot(x, yref * (x / 6.0) ** -2, color='0.55', lw=0.7); ax.text(10.9, yref * (11 / 6.0) ** -2 * 1.12, r'$\propto r^{-2}$', fontsize=6, ha='right', va='bottom', color='0.4')
-        ax.plot(x, yref * 3 * (x / 6.0) ** -1, color='0.55', lw=0.7); ax.text(10.9, yref * 3 * (11 / 6.0) ** -1 * 1.12, r'$\propto r^{-1}$', fontsize=6, ha='right', va='bottom', color='0.4')
+        x = np.array([6.0, 9.4]); r0, y0 = rms_by_r(P, 'V_fixed'); yref = y0[np.argmin(abs(r0 - 6.0))] * 0.55
+        ax.plot(x, yref * (x / 6.0) ** -2, color='0.55', lw=0.7); ax.text(6.1, yref * 0.62, r'$\propto r^{-2}$', fontsize=6, ha='left', va='top', color='0.4')
+        ax.plot(x, yref * 3 * (x / 6.0) ** -1, color='0.55', lw=0.7); ax.text(7.2, yref * 3 * (7.2 / 6.0) ** -1 * 1.1, r'$\propto r^{-1}$', fontsize=6, ha='left', va='bottom', color='0.4')
     ax.set_xscale('log'); ax.set_yscale('log'); ax.set_xlim(2.8, 12.5)
     ax.set_xticks([3, 4, 6, 8, 11]); ax.set_xticklabels(['3', '4', '6', '8', '11']); ax.minorticks_off()
     ax.set_xlabel('distance from molecular centre $r$ (Å)'); ax.set_ylabel(r'rms ESP (kcal mol$^{-1}$ e$^{-1}$)')
