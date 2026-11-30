@@ -76,7 +76,7 @@ NEW:
   and -69 kcal/mol at 1.15 A; other seed paths reach -110 kcal/mol (README: down to -4.8 eV). The sentence is not wrong, but a reader comparing
   with panel (b) sees -69. Option: "...that reach $-51$~\kcal\ and below (Figure~\ref{si:fig:defects}b)".
 - l.1446 text and si:tab:cutoffgrid agree cell by cell with data/figdata/si_cost_defects/cutoff_grid.csv. Note that
-  ~/metatomic-runs/analysis/speed_2026-11-18/final_2026-11-18/TABLE_A_cutoff.md still says 'pending' for the |dE|/N cells of DCM MM 13 and
+  $MLMM_ROOT/analysis/speed_2026-11-18/final_2026-11-18/TABLE_A_cutoff.md still says 'pending' for the |dE|/N cells of DCM MM 13 and
   acetone MM 11/12.5; those cells were filled by the 2nd/3rd passes and are in the CSV and in the SI table (TABLE_A.md is stale, not the SI).
 - The SI text l.1304 already says the main-text 1.62/0.63 ns/day are from an earlier revision; si:tab:cost (l.1467) still lists 1.62/0.63.
 

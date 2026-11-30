@@ -3,7 +3,7 @@
   python3 scripts/nve_repeats_to_csv.py --sync                 # (re)write every run listed in the manifest (partial runs too)
   python3 scripts/nve_repeats_to_csv.py <run_dir> <dcm|aco> <rk> [--engine CHARMM/MLpot] [--start "..."] [--allow-short]
 
-Manifest = /mmhome/boittier/home/metatomic-runs/analysis/nve_1ns_repeats/manifest.json: the production repeats that count
+Manifest = $MLMM_ROOT/analysis/nve_1ns_repeats/manifest.json: the production repeats that count
 (failed / screening runs are never listed, so they can never produce a figure CSV). For each entry this reads <run_dir>/run.log
 (CHARMM DYNA> prints; parser = acodcm_store/build_store.py:parse_thermo, the parser of the original 1 ns runs), keeps the NVE stage,
 and writes data/figdata/pbc_charges_ir/pbc_c_nve_drift_rep_<mol>_<rk>.csv with the SAME columns and stride as
@@ -15,10 +15,10 @@ import sys, argparse, json, os
 from pathlib import Path
 import numpy as np
 
-RUNROOT = Path('/mmhome/boittier/home/metatomic-runs/analysis/nve_1ns_repeats')
+RUNROOT = Path(os.environ['MLMM_ROOT'] + '/analysis/nve_1ns_repeats')
 MANIFEST = RUNROOT / 'manifest.json'
-STORE = '/mmhome/boittier/home/metatomic-runs/analysis/acodcm_store'
-OUTDIR = Path(__file__).resolve().parent.parent / 'data/figdata/pbc_charges_ir'
+STORE = os.environ['MLMM_ROOT'] + '/analysis/acodcm_store'
+OUTDIR = Path(__file__).resolve().parent.parent.parent / 'data/figdata/pbc_charges_ir'
 NMOL = {'dcm': 308, 'aco': 266}; LIQ = {'dcm': 'DCM', 'aco': 'acetone'}
 
 

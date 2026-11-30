@@ -1,4 +1,4 @@
-# engine=CHARMM/MLpot; run=s1248; start=NVT frame t=1248 ps (dcm_nvt_long) + rigid PBC translation (search_shift.py), 300 K Boltzmann, seed 223; t_end_ps=1000.00; complete=1; src=/mmhome/boittier/home/metatomic-runs/analysis/nve_1ns_repeats/runs/dcm_nve_1000ps_s1248/run.log; [Etot(t)-Etot(0)]/n_mol (kcal/mol per molecule; n_mol=308); NVE dt=0.5 fs; stride-3 downsample of 4001 samples; instantaneous T (K).
+# engine=CHARMM/MLpot; run=s1248; start=NVT frame t=1248 ps (dcm_nvt_long) + rigid PBC translation (search_shift.py), 300 K Boltzmann, seed 223; t_end_ps=1000.00; complete=1; src=$MLMM_ROOT/analysis/nve_1ns_repeats/runs/dcm_nve_1000ps_s1248/run.log; [Etot(t)-Etot(0)]/n_mol (kcal/mol per molecule; n_mol=308); NVE dt=0.5 fs; stride-3 downsample of 4001 samples; instantaneous T (K).
 liquid,t_ns,dE_per_mol_kcal,T_K
 DCM,0,0,294.58666
 DCM,0.00075,0.00559340909,289.44131

@@ -1,5 +1,5 @@
 # per-conformer ESP RMSE (kcal/mol/e), 120 liquid acetone test conformers; DCMnet n=1/n=2 = best repeat by validation; kMDCM = m2 (validation-selected)
-# source: metatomic-runs/analysis/dcmnet_rescore/v2/results/n12 and kmdcm,kmdcm_m2; N12_KMDCM_22Nov.md
+# source: $MLMM_ROOT/analysis/dcmnet_rescore/v2/results/n12 and kmdcm,kmdcm_m2; N12_KMDCM_22Nov.md
 # kmdcm_table_mean=0.99
 # REFIX fxL: DCMnet columns = n1_qm_fxL, n2_qm_fxL, n2t2_qm_fxL
 conformer,rmse_dcmnet1,rmse_dcmnet2,rmse_dcmnet2_t2,rmse_kmdcm

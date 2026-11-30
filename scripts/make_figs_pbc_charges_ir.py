@@ -260,12 +260,7 @@ def fig2():
     #               colour = engine (as the 64-bit replica row), line style = liquid; per-run slope +- moving-block bootstrap SE.
     # Repeat CSVs written at a finer stride than r0 (JAX-MD: 0.25 ps) are taken at r0's 0.75 ps stride, so the 60-sample bootstrap
     # blocks (45 ps) and 40-sample display bins (30 ps) are the same in time for every run.
-    import glob, re, json
-    try:   # refresh the CHARMM repeat CSVs from the live run logs (manifest runs only), when the run directory is reachable
-        from nve_repeats_to_csv import sync as _nve_sync
-        _nve_sync(quiet=False)
-    except Exception as e_:
-        print(f'  NVE repeats: sync skipped ({type(e_).__name__}: {e_})')
+    import glob, re
     ENGC = {'CHARMM/MLpot': ROLE['charmm'], 'JAX-MD': ROLE['jaxmd']}
     N = load('pbc_c_nve_drift.csv')
     RUNS = {'DCM': [], 'acetone': []}
@@ -274,10 +269,7 @@ def fig2():
                               t=col(N, 't_ns', sel=lambda r: r['liquid'] == liq), y=col(N, 'dE_per_mol_kcal', sel=lambda r: r['liquid'] == liq),
                               T=col(N, 'T_K', sel=lambda r: r['liquid'] == liq)))
     dt0 = np.median(np.diff(RUNS['DCM'][0]['t']))
-    try:    # runs flagged excluded in the manifest are never plotted
-        EXCL = {(e['mol'], e['rk']) for e in json.load(open('/mmhome/boittier/home/metatomic-runs/analysis/nve_1ns_repeats/manifest.json'))['runs'] if e.get('excluded')}
-    except Exception:
-        EXCL = {('dcm', 'r1')}
+    EXCL = {('dcm', 'r1')}   # start defect (post-nudge contact 1.083 A): never plotted
     for f in sorted(glob.glob(FD + 'pbc_c_nve_drift_rep_*.csv')):
         hdr = open(f).readline(); eng = re.search(r'engine=([^;]+)', hdr); rid = re.search(r'run=([^;]+)', hdr); cpl = re.search(r'complete=(\d)', hdr)
         R_ = load(os.path.basename(f))

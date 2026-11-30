@@ -1,4 +1,4 @@
-# engine=JAX-MD; path=fast float32 ML (mmml-speed f67e18c5d, E2 stack, molpair MM, cap-auto 1.15, x64 state / f32 ML); run=nve_aco_p1; start=fresh Packmol box, NVT at 282.4 K, accepted state /mmhome/boittier/home/6af46c5b96bf2904683cc45b/analysis/fastpath_extensions_2026-11-20/runs/nve_aco_p1/prep/handoff/state.npz; t_end_ps=999.75; complete=1; [Etot(t)-Etot(0)]/n_mol (kcal/mol per molecule; n_mol=266); NVE dt=0.5 fs; every 0.25 ps record (4000 samples); instantaneous T (K).
+# engine=JAX-MD; path=fast float32 ML (mmml-speed f67e18c5d, E2 stack, molpair MM, cap-auto 1.15, x64 state / f32 ML); run=nve_aco_p1; start=fresh Packmol box, NVT at 282.4 K, accepted state $MLMM_HOME/6af46c5b96bf2904683cc45b/analysis/fastpath_extensions_2026-11-20/runs/nve_aco_p1/prep/handoff/state.npz; t_end_ps=999.75; complete=1; [Etot(t)-Etot(0)]/n_mol (kcal/mol per molecule; n_mol=266); NVE dt=0.5 fs; every 0.25 ps record (4000 samples); instantaneous T (K).
 liquid,t_ns,dE_per_mol_kcal,T_K
 acetone,0,0,278.31192
 acetone,0.00025,0.00115715626,275.82876
