@@ -102,9 +102,22 @@ def nve_replicas(mol):
 def fig2():
     plt.rcParams.update({'font.size': 7.5, 'axes.labelsize': 7.5, 'xtick.labelsize': 7, 'ytick.labelsize': 7, 'legend.fontsize': 7})
     # 7.0 x 5.0 in: at \linewidth (6.5 in) and height <= 0.5\textheight (4.5 in) the figure prints at 0.90x, so 7 pt -> 6.3 pt
-    fig = plt.figure(figsize=(7.0, 5.0))
-    top = GridSpec(1, 1, figure=fig, left=0.005, right=0.995, top=0.962, bottom=0.6)[0]
-    bot = GridSpec(1, 2, figure=fig, width_ratios=[2.4, 2.55], left=0.075, right=0.985, top=0.465, bottom=0.075, wspace=0.42)
+    fig = plt.figure(figsize=(7.0, 5.5))
+    top = GridSpec(1, 1, figure=fig, left=0.005, right=0.995, top=0.800, bottom=0.500)[0]
+    bot = GridSpec(1, 2, figure=fig, width_ratios=[2.4, 2.55], left=0.075, right=0.985, top=0.420, bottom=0.070, wspace=0.42)
+    # ---------------- (a) karml entry points in the order in which the manuscript applies them
+    from matplotlib.patches import FancyBboxPatch
+    ap = fig.add_axes([0.005, 0.860, 0.990, 0.105]); ap.axis('off'); ap.set_xlim(0, 9); ap.set_ylim(0, 1)
+    STEPS = [('label', 'pet-box-\ndataset', 'Sec. 2.3'), ('train', 'physnet-\ntrain', 'Table 1'), ('assemble', 'setup_\ncalculator', 'Eq. 3'), ('run', 'md-system', 'Figs 1, 3, 5'),
+             ('probe', 'dmc', 'Fig. 2'), ('tune tail', 'tune-mm-\nnonbonded', 'Eq. 5, Fig. 3'), ('charges', 'models.\ndcmnet', 'Fig. 4'), ('alchemy', 'KARML_\nALCH', 'Figs 7a, d, e'), ('embed', 'KARML_ML_\nSOLUTE', 'Figs 7c\u2013e')]
+    for k_, (nm_, cmd_, ref_) in enumerate(STEPS):
+        ap.add_patch(FancyBboxPatch((k_ + 0.06, 0.0), 0.80, 1.0, boxstyle='round,pad=0,rounding_size=0.06', fc=ROLE['panel_fill'], ec='0.45', lw=0.6))
+        ap.text(k_ + 0.46, 0.93, nm_, fontsize=7, fontweight='bold', ha='center', va='top')
+        ap.text(k_ + 0.46, 0.50, cmd_, fontsize=5.8, family='monospace', ha='center', va='center', linespacing=1.0)
+        ap.text(k_ + 0.46, 0.05, ref_, fontsize=6, color=ROLE['ink2'], ha='center', va='bottom')
+        if k_ < len(STEPS) - 1:
+            ap.annotate('', xy=(k_ + 1.07, 0.5), xytext=(k_ + 0.85, 0.5), arrowprops=dict(arrowstyle='-|>', lw=0.7, color='0.3', shrinkA=0, shrinkB=0, mutation_scale=6))
+    fig.text(0.005, 0.975, '(a)', fontsize=8, fontweight='bold', ha='left', va='bottom')
     # ---------------- (a) neighbour-list pictograms, to scale (Angstrom), one window for all four: the +x face of the central cubic cell
     # (L = 32 A) at x = 32 with the periodic image region beyond it; same molecules in every scheme.
     #  a1 MLIP (PET/MACE): atom-centred r_c, ghost atoms, molecules cut.  a2 full CGenFF (CHARMM): atom pairs, LJ switched 10-12 A, PME, bonded exclusions.
@@ -140,10 +153,7 @@ def fig2():
             s.set_color('0.6'); s.set_linewidth(0.5)
         ax.axvspan(L, XW[1], color='0.94', lw=0, zorder=0)
         ax.axvline(L, color='k', lw=0.9, zorder=1)
-        ax.text(L + 0.5, YW[1] - 0.6, 'image', fontsize=6.8, color='0.4', ha='left', va='top', zorder=7)
-        ax.text(L - 0.5, YW[1] - 0.6, 'cell', fontsize=6.8, color='0.2', ha='right', va='top', zorder=7)
         ax.set_title(title, fontsize=7, pad=2, color=tcol)
-        ax.text(0.0, -0.03, rule, transform=ax.transAxes, fontsize=6.8, color=rcol, ha='left', va='top', linespacing=1.0)
 
     def shell(ax, ci):   # switch shell as a caramel -> teal gradient (s_ML falls, s_MM rises)
         for r in np.linspace(R_ML, R_SW, 16)[:-1]:
@@ -173,7 +183,7 @@ def fig2():
 
     # --- a1: MLIP
     a = A[0]
-    frame(a, 'ML (PET, MACE)', ML, 'atom pairs within $r_c$', ML)
+    frame(a, 'ML', ML, 'atom pairs within $r_c$', ML)
     a.add_patch(Circle(foc, R_C, fc=ML, alpha=0.10, ec=ML, lw=0.8, ls='--', zorder=1))
     n_in = n_ghost = 0; cut = []
     for k, at in enumerate(mols + imgs):
@@ -188,14 +198,13 @@ def fig2():
                 if not ins:
                     a.plot(*q, 'o', ms=3.6 if q is at[0] else 2.6, mfc='w', mec=ML, mew=0.7, zorder=5)
     a.plot(*foc, 'o', ms=5.5, mfc='none', mec=ML, mew=0.9, zorder=6)
-    ringlab(a, foc, ((R_C, ML, '$r_c$', 235),))
     print(f'  pictogram MLIP: r_c {R_C} A; {n_in} edges from the focal atom, {n_ghost} to ghost atoms; {len(cut)} molecules cut')
     assert n_ghost > 0 and cut
-    lab(a, '(a)')
+    lab(a, '(b)')
 
     # --- a2: full CGenFF (CHARMM): atom pairs, LJ switched 10-12 A, PME real space (+ reciprocal sum over all images), intramolecular 1-2/1-3 excluded
     a = A[1]
-    frame(a, 'MM (CGenFF, CHARMM)', MM, 'atom pairs, LJ 10–12 Å, PME', MM)
+    frame(a, 'MM', MM, 'atom pairs, LJ 10–12 Å, PME', MM)
     a.add_patch(Circle(foc, LJ_ON, fill=False, ec=MM, lw=0.8, ls=':', zorder=1)); a.add_patch(Circle(foc, LJ_OFF, fill=False, ec=MM, lw=0.8, zorder=1))
     n_e = 0
     for k, at in enumerate(mols + imgs):
@@ -210,12 +219,11 @@ def fig2():
                 a.plot(*zip(foc, q), '-', color=MM, lw=0.45, alpha=0.7, zorder=2); n_e += 1
         glyph_wrapped(a, at) if k >= len(mols) else glyph(a, at)
     a.plot(*foc, 'o', ms=5.5, mfc='none', mec=MM, mew=0.9, zorder=6)
-    ringlab(a, foc, ((LJ_ON, MM, '10', 200), (LJ_OFF, MM, '12', 128)))
     print(f'  pictogram CGenFF: {n_e} atom-pair edges within {LJ_OFF} A of the focal atom (window only)')
 
     # --- a3: ML/MM liquids (this work)
     a = A[2]
-    frame(a, 'ML/MM (DCM, acetone)', '0.15', 'whole-molecule pairs', '0.15')
+    frame(a, 'ML/MM', '0.15', 'whole-molecule pairs', '0.15')
     shell(a, ci)
     a.add_patch(Circle(ci, R_ACO, fill=False, ec=MM, lw=0.8, ls=':', zorder=1)); a.add_patch(Circle(ci, R_DCM, fill=False, ec=MM, lw=0.8, zorder=1))
     kinds = []
@@ -227,13 +235,12 @@ def fig2():
         kinds.append(kind); pair_line(a, ci, cj, kind)
         glyph(a, at, ec='0.55' if isimg else 'k', fc='none' if isimg else 'k')
     glyph(a, mols[0]); a.plot(*ci, 'o', ms=7, mfc='none', mec='k', mew=0.6, zorder=5)
-    ringlab(a, ci, ((R_ML, ML, '4.5', 262), (R_SW, '0.35', '6.0', 100), (R_ACO, MM, '10.5', 238), (R_DCM, MM, '11', 128)))
     print(f'  pictogram ML/MM: pair kinds {kinds}')
     assert {'ML', 'switch', 'MM'} <= set(kinds) and kinds[len(mols) - 1] == 'ML'   # the whole-molecule image straddling the face is an ML pair
 
     # --- a4: ML/MM/MM (Kow): solute ML (caramel), solvent classical (teal glyphs); solute-solvent pairs as in a3; solvent-solvent classical atom pairs
     a = A[3]
-    frame(a, 'ML/MM/MM (Kow)', '0.15', 'ML solute, classical solvent', '0.15')
+    frame(a, '(ML/MM)/MM', '0.15', 'ML solute, classical solvent', '0.15')
     shell(a, ci)
     for k, at in enumerate(mols[1:] + imgs):
         isimg = k >= len(mols) - 1
@@ -247,7 +254,6 @@ def fig2():
                 for r_ in mols[j_][:2]:
                     a.plot(*zip(q, r_), '-', color=MM, lw=0.4, alpha=0.6, zorder=2)
     glyph(a, mols[0], ec=ML, fc=ML); a.plot(*ci, 'o', ms=7, mfc='none', mec=ML, mew=0.7, zorder=5)
-    ringlab(a, ci, ((R_ML, ML, '4.5', 262), (R_SW, '0.35', '6.0', 100)))
 
     # (b) image-invariance strip plot removed (review round 2, 20 Nov): numbers stay in SI Table si:tab:pbc
 
@@ -342,7 +348,7 @@ def fig2():
         span = hi - lo
         nrow = int(np.ceil(len(runs) / ncol))
         equil_span(ax, 0, 0.05)
-        ax.set_xlim(0, 1.0); ax.set_ylim(lo - 0.1 * span, hi + (nrow * dy / (1 - nrow * dy - 0.05) + 0.05) * span)
+        ax.set_xlim(0, 1.0); ax.set_ylim(lo - 0.1 * span, hi + 0.1 * span)
         ax.set_xticks([0, 0.5, 1.0]); ax.set_xticklabels(['0', '0.5', '1'])
         ax.set_xlabel('t (ns)', labelpad=1)
         ax.text(0.97, 0.02, title, transform=ax.transAxes, fontsize=5.8, color='0.35', ha='right', va='bottom')
@@ -352,8 +358,6 @@ def fig2():
             cc, al, ls = _style(liq, r)
             col_, row_ = divmod(n_, nrow) if ncol > 1 else (0, n_)
             x0_ = 0.02 + col_ * (0.49 if ncol > 1 else 0.0); yy_ = ytxt0 - dy * row_
-            ax.plot([x0_, x0_ + 0.05], [yy_, yy_], ls=ls, color=cc, alpha=al, lw=1.0, transform=ax.transAxes)
-            ax.text(x0_ + 0.065, yy_, rf'${r["p"][0] * 1e4:+.1f}\pm{r["se"] * 1e4:.1f}$'.replace('-', '−'), transform=ax.transAxes, fontsize=fs, va='center', color=cc, alpha=max(al, 0.55))
 
     first = [(liq, RUNS[liq][0]) for liq in RUNS]
     rest = [(liq, r) for liq in RUNS for r in RUNS[liq][1:]]
@@ -369,12 +373,11 @@ def fig2():
     # header across the top row: quantity of the numbers + colour key of the engines/precisions (as the 64-bit replica row)
     rr0 = fig.canvas.get_renderer()
     x00 = c.get_position().x0 - 0.028; yh0 = c.get_position().y1 + 0.038
-    t_ = fig.text(x00 + 0.03, yh0 + 0.024, r'1 ns; slope ($10^{-4}$ kcal mol$^{-1}$ ns$^{-1}$)', ha='left', va='bottom', fontsize=6.6, color='0.2')
-    xh0 = x00
+    xh0 = x00 + 0.035
     for s_, c_ in (('CHARMM/MLpot', ROLE['charmm']), ('JAX-MD float64', ROLE['jaxmd']), ('JAX-MD float32', ROLE['jaxmd'])):
         t_ = fig.text(xh0, yh0, s_, ha='left', va='bottom', fontsize=6.6, color=c_, alpha=1.0 if '32' not in s_ else 0.5)
         xh0 += t_.get_window_extent(rr0).width / fig.bbox.width + 0.007
-    fig.text(x00, yh0 + 0.024, '(b)', ha='left', va='bottom', fontsize=8, fontweight='bold')
+    fig.text(x00, yh0, '(c)', ha='left', va='bottom', fontsize=8, fontweight='bold')
     # replicas
     ENG = (('CHARMM/MLpot', ROLE['charmm'], 'CHARMM'), ('JAX-MD', ROLE['jaxmd'], 'JAX-MD'))
     axr = []
@@ -400,7 +403,7 @@ def fig2():
     fig.text(c.get_position().x0 - 0.052, 0.5 * (y0_ + y1_), r'$\Delta E/N$ ($10^{-3}$ kcal mol$^{-1}$)', rotation=90, ha='center', va='center', fontsize=7.5)
     xh, yh = axr[0].get_position().x0 - 0.028, axr[0].get_position().y1 + 0.038
     rr = fig.canvas.get_renderer()
-    for s_, c_ in (('64-bit replicas:', '0.2'), ('CHARMM', ROLE['charmm']), ('JAX-MD', ROLE['jaxmd'])):
+    for s_, c_ in ():
         t_ = fig.text(xh, yh, s_, ha='left', va='bottom', fontsize=7, color=c_)
         xh += t_.get_window_extent(rr).width / fig.bbox.width + 0.008
 
@@ -430,19 +433,16 @@ def fig2():
     assert holes['DCM'][2] and not holes['acetone'][2], holes   # only DCM turns over in this scan
     d.set_xlim(3.0, 8.0); d.set_ylim(-5, 3)
     d.set_xlabel(r'centroid distance $R_{AB}$ (Å)', labelpad=1); d.set_ylabel(r'$E_{\rm int}$ (kcal mol$^{-1}$)')
-    d.text(5.25, 0.25, 'switch', fontsize=7, ha='center', va='bottom', color='0.35')
     # holes: DCM ML (and hybrid = ML below 4.5 A) fall back to ~0 at R = 3.0-3.2 A while the reference rises to 39-75 kcal/mol
     ro, emo, k_ = holes['DCM']
     d.plot([3.05], [0.9], 'o', ms=5, mfc='none', mec=ML, mew=1.0, zorder=7); d.plot([4.25], [2.45], 'o', ms=5, mfc='none', mec=ML, mew=1.0, zorder=7)
-    d.text(4.4, 2.45, 'hole (Fig. 2)', color=ML, fontsize=6.5, ha='left', va='center')
+    d.text(4.4, 2.45, 'hole', color=ML, fontsize=6.5, ha='left', va='center')
     h = [Line2D([], [], color=REF, lw=1.2), Line2D([], [], color=ML, lw=1.0), Line2D([], [], color=MM, lw=1.0), Line2D([], [], color=HY, lw=1.0)]
     leg = d.legend(h, ['PET-OMol-L', 'ML', 'CGenFF', 'hybrid'], ncol=2, loc='lower right', frameon=False,
                    handlelength=1.6, columnspacing=1.0, handletextpad=0.5, borderaxespad=0.2, fontsize=7)
     _colour_legend_text(leg, [REF, ML, MM, HY])
     # molecule identity by line style, labelled directly on the curves
-    d.text(7.95, 0.15, 'DCM (solid)', fontsize=7, color='0.2', ha='right', va='bottom')
-    d.text(7.95, -2.0, 'acetone (dashed)', fontsize=7, color='0.2', ha='right', va='top')
-    lab(d, '(c)')
+    lab(d, '(d)')
     finish(fig, 'fig01_pbc_validation', None)
 
 
@@ -473,8 +473,8 @@ def fig4():
     a.imshow(np.asarray(im), interpolation='lanczos'); a.set_xticks([]); a.set_yticks([])
     for s2 in a.spines.values():
         s2.set_visible(False)
-    a.text(0.5, -0.03, r'site $q>0$', color=ROLE['mlmm'], transform=a.transAxes, ha='center', va='top', fontsize=7)
-    a.text(0.5, -0.20, r'site $q<0$', color=ROLE['cgenff'], transform=a.transAxes, ha='center', va='top', fontsize=7)
+    a.text(0.5, -0.03, r'$q>0$', color=ROLE['q_ft4'], transform=a.transAxes, ha='center', va='top', fontsize=7)
+    a.text(0.5, -0.20, r'$q<0$', color=ROLE['q_released_text'], transform=a.transAxes, ha='center', va='top', fontsize=7)
     print(f'  fig4a: fine-tuned n=3 (n3_cgenff) conformer {ic}; n sites {keep.sum()}, |q| max {np.abs(q).max():.2f} e, sum q {q.sum():.1e}; POV-Ray render')
     lab(a, '(a)')
 
@@ -540,7 +540,8 @@ def fig4():
     assert np.abs(pred - Pp[:200]).max() < 0.06, np.abs(pred - Pp[:200]).max()
     QMp = d['dESP_qm_plane']; FTp = Fz['dESP_dimerft_released']
     lim = float(np.ceil(max(np.abs(QMp).max(), np.percentile(np.abs(FTp), 99)) * 10) / 10)
-    cm = plt.get_cmap('teal_caramel').copy(); cm.set_bad('0.88')
+    from matplotlib.colors import LinearSegmentedColormap as _LSC
+    cm = _LSC.from_list('signgrey', ['#FFFFFF', '#B9BDC1', '#15191D']); cm.set_bad('#F4E9DA')   # grey sign map: white negative, black positive; cream: molecules
     ims = None
     summ = [r for r in csv.DictReader(open(ESP + 'desp_summary.csv')) if r['dimer'] == 'aco_min']
     rms_plane = float([r for r in summ if r['grid'] == 'plane'][0]['rms_qm']); rms_surf = float([r for r in summ if r['grid'] == 'surf'][0]['rms_qm'])

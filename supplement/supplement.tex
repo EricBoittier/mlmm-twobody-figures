@@ -32,7 +32,7 @@ Supplement to the manuscript on periodic explicit two-body ML/MM simulations. Ev
 \caption{Rigid dimer maps over centroid separation $R$ (3--8~\AA) and
   rotation angle $\theta$ (10$^\circ$ steps, 936 geometries per map)
   for DCM (top) and acetone (bottom): PET-OMol-L, the ML model, and
-  their difference. Grey: atomic contacts below 1.4~\AA.}
+  their difference (white negative, black positive). Cream: atomic contacts below 1.4~\AA.}
 \label{si:fig:rotation}
 \end{figure}
 \clearpage
@@ -200,22 +200,23 @@ the seed, reproduces the run. MTK-NHC = Nos\'e--Hoover chain (3), barostat 5~ps,
 \endhead
 \bottomrule
 \endfoot
-1 & NVE 1~ns, original (Fig.~1b) & DCM 308, acetone 266; 32~\AA & CHARMM/MLpot, default env.; NVE & L1 & DCM, acetone & 123, clock & 1~ns $\times$ 1 each; GPU not logged\\
-2 & NVE 1~ns repeats, DCM (Fig.~1b) & DCM 308; NVT frames 1248 and 1172~ps & CHARMM/MLpot; NVE & L1 (1248); L2 (1172) & DCM & 223 (clock); 242 & 1~ns $\times$ 2; RTX~5090, driver 580\\
+1 & NVE 1~ns, original (Fig.~1c) & DCM 308, acetone 266; 32~\AA & CHARMM/MLpot, default env.; NVE & L1 & DCM, acetone & 123, clock & 1~ns $\times$ 1 each; GPU not logged\\
+2 & NVE 1~ns repeats, DCM (Fig.~1c) & DCM 308; NVT frames 1248 and 1172~ps & CHARMM/MLpot; NVE & L1 (1248); L2 (1172) & DCM & 223 (clock); 242 & 1~ns $\times$ 2; RTX~5090, driver 580\\
 3 & NVE 1~ns repeats, acetone & Acetone 266; states of row 9 & CHARMM/MLpot; NVE & L1 (p1); L2 (p2) & acetone & 231 (clock); 233 & 1~ns $\times$ 2; RTX~5090, driver 580\\
 4 & NVT, IR, LJ scans, MP2 liquids & DCM 308, acetone 266; 32~\AA & CHARMM/MLpot; NVT, NVE & L1 (hash not logged) & DCM, acetone; MP2 ep.\ 400, 397 & not logged & 40~ps--1~ns; not logged\\
 5 & NpT replicas (Figs~3a, 5a; SI NpT table) & DCM 439, acetone 379; 36~\AA & CHARMM/MLpot; CPT, piston 5~ps$^{-1}$ & L1 (hash not logged) & DCM, acetone & 123, 2, 5; 3, 4, 5 (predates fix) & 150--500 ps $\times$ 6; RTX~5090, 4090\\
 6 & 64-bit NVE, both engines & DCM 308 ($\times$4), acetone 266 ($\times$3) & CHARMM/MLpot and JAX-MD, float64 (JAX: DCM atom-pair, acetone fast) & D1; acetone JAX: S1 inferred & DCM, acetone & not logged & 50, 40 ps; 5090, 3090~Ti, 3090 (drivers 580, 550)\\
 7 & DCM EOS, 1~ns NVT pressure runs & DCM 439 (21 runs), 1482 & JAX-MD NVT; fast, no virial & P1 (hash not in logs) & DCM & Packmol 11--13, 21--23 & 40~ps $\times$ 21, 1~ns $\times$ 3; 5090, 3090~Ti, Titan~Xp, 3080\\
 8 & JAX-MD NpT replicas (Figs~3a, 5a) & DCM 439 (3), acetone 379 (3) & JAX-MD NpT, MTK-NHC; fast, E2 & S1 & DCM, acetone & Packmol 21, 12, 13; 31--33 & 500--1000 ps $\times$ 6; 2080~Ti, 3090~Ti, 3090\\
-9 & NVE 1~ns, acetone (Fig.~1b) & Acetone 266; 100~ps NVT start & JAX-MD NVE; fast float32; fast with ML float64 & S1, E2 & acetone & Packmol 41, 42; MD 777 & 1~ns $\times$ 4; 3080 (float32), 3090~Ti, 3090 (float64)\\
+9 & NVE 1~ns, acetone (Fig.~1c) & Acetone 266; 100~ps NVT start & JAX-MD NVE; fast float32; fast with ML float64 & S1, E2 & acetone & Packmol 41, 42; MD 777 & 1~ns $\times$ 4; 3080 (float32), 3090~Ti, 3090 (float64)\\
 10 & Acetone 378/379/380 NpT & 9 replicas, common start & JAX-MD NpT, MTK-NHC; fast, E2 & S1-equivalent (hash not logged) & acetone & velocity seeds $1000N_0+$offset & 500~ps $\times$ 9; sciCORE, GPU not logged\\
 11 & Stack and path audits & Acetone 379; 8-molecule cluster & JAX-MD, float64; E0 vs.\ E2; slow vs.\ fast & P1, S1 (sciCORE tree not logged) & acetone & shared start & 1.5--40 ps; H200\\
 12 & Acetone charge models & Acetone 379, 4 models $\times$ 3 & JAX-MD NpT, NVT, NVE; fast; E2 (stack not reconciled) & sciCORE tree (not logged) & acetone & not logged & 220 + 20 ps $\times$ 12; H200 (NpT), A100 (NVE)\\
 13 & Water/methanol (Table~4, Fig.~7) & 900/399 mol; NpT 38~\AA; slab 589 mol & JAX-MD NVT, NHC NpT; standard path & P1-lineage (hashes in text) & ep.\ 59 (slab 53, 58, 200) & per run (manifests) & 100 ps $\times$ 64, 2, 5; slab 10 runs (ep.\ 53, 58; 2080~Ti--5090) and 1.5~ns $\times$ 3 (ep.\ 200, seeds 11--13; H200)\\
 14 & K$_{\rm ow}$ chains (Fig.~7) & 2131 H$_2$O + MeOH; wet octanol; 5 frames, fwd/rev & JAX-MD alchemical NVT, 292.15~K; standard path & P1-lineage (hashes in text); uncommitted schedule edit & ep.\ 200 & 10000 + window & 100 ps per window (400 ps for the ML-to-MM and $\lambda_{\rm elec}=0.9$--0.5 windows of wet octanol), 5 frames $\times$ fwd/rev; 4090, 3090~Ti, 3080, 2080~Ti; extension: 3080 (electrostatics), sciCORE (ML-to-MM)\\
 15 & i-PI NpT (DCM) & DCM 439; 36.3~\AA & i-PI \texttt{ff5f6cf}, BZP + SVR, karml client & P1 & DCM & 2101/2102 & 100 ps $\times$ 1; not logged\\
-16 & Gas phase; time-step sweep & Monomers (32 per box) & Own JAX BAOAB/Verlet (CPU); CHARMM 8-molecule boxes & not logged & DCM, acetone & 7, 11--18 (IR gas) & 40--100 ps $\times$ 1280, 15\\
+16 & Gas phase & Monomers (32 per box) & Own JAX BAOAB/Verlet (CPU); CHARMM 8-molecule boxes & not logged & DCM, acetone & 7, 11--18 (IR gas) & 40--100 ps $\times$ 1280, 15\\
+16b & Time-step sweep (Table~D2) & DCM 308, acetone 266; 32~\AA & Velocity Verlet on the hybrid energy function of the CHARMM callback; float64; NVE & not logged & DCM, acetone & one NVT frame each & 2 ps $\times$ 4 steps $\times$ 2; GPU not logged\\
 17 & DMC (Fig.~2) & Monomers, dimers & Unguided DMC, single precision, bucket 1024 & not logged & repaired DCM ep.\ 400, acetone ep.\ 398 & per run (SI tables) & 55 runs; 5090, 4090 (driver 580.126), 3080, 2080~Ti\\
 18 & Classical reference & OpenMM (TIP3P/CGenFF, PME); CHARMM c48b2 & OpenMM; CHARMM (CPU, 16 cores) & not logged & -- & not logged & up to 4.3~ns/window; 1.1~ns (CGenFF NpT)\\
 \end{longtable}

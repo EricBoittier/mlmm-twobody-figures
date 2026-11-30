@@ -128,6 +128,8 @@ def figS02():
 
 # ---------------------------------------------------------------------------------------------- S03
 def figS03():
+    from matplotlib.colors import LinearSegmentedColormap as _LSC
+    _SG = _LSC.from_list('signgrey', ['#FFFFFF', '#B9BDC1', '#15191D'])   # grey sign map, as Fig. 4c
     fig, axs = plt.subplots(2, 3, figsize=(7, 4.1), constrained_layout=True)
     for i, mol in enumerate(('dcm', 'aco')):
         mae = []
@@ -142,11 +144,11 @@ def figS03():
         Rg = np.r_[R - dR, R[-1] + dR]; Tg = np.r_[th - dT, th[-1] + dT]
         for j, (Z, ttl, cm, nm) in enumerate(((ry, 'PET-OMol-L', 'caramel', Normalize(-6, 20)),
                                               (my, 'ML', 'caramel', Normalize(-6, 20)),
-                                              (my - ry, 'ML - ref', 'teal_caramel', Normalize(-2, 2)))):
+                                              (my - ry, 'ML - ref', _SG, Normalize(-2, 2)))):
             ax = axs[i, j]
             Zm = np.ma.masked_where(dy.T < 1.4, Z.T)
             pc = ax.pcolormesh(Rg, Tg, Zm, cmap=cm, norm=nm, rasterized=True)
-            ax.set_facecolor('0.8')
+            ax.set_facecolor('#F4E9DA')
             ax.set(xlabel=r'$R$ (Å)', ylabel=r'$\theta$ (deg)')
             cb = fig.colorbar(pc, ax=ax, shrink=0.85, pad=0.02, extend='both' if j < 2 else 'both')
             cb.set_label((r'$E_\mathrm{int}$ ' + KC) if j < 2 else r'$\Delta E$ ' + KC, fontsize=6.5)

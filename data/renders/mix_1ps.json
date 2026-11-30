@@ -1,0 +1,12 @@
+{
+ "png": "mix_1ps.png",
+ "n_atoms": 2730,
+ "n_bonds": 2141,
+ "canvas_width": 900,
+ "renderer": "ASE->POV-Ray orthographic, PSF bonds, jmol colours, transparent bg",
+ "rotation": "-70x, 10y, 0z",
+ "source": "slabm_L32_s0 r0, t=1 ps",
+ "box_length_A": 30.743586124584404,
+ "n_water": 268,
+ "n_methanol": 321
+}

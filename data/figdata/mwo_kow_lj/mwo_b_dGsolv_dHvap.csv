@@ -14,5 +14,5 @@ water,dH_vap,TIP3P/CGenFF,10.4,0.0006922911981734122,verified: 10.395,<home>/tra
 water,dH_vap,experiment,10.51,,NIST 43.99 kJ/mol = 10.51 (scorecard/exp_reference.md),<home>/training/watmeoh/scorecard/exp_reference.md
 methanol,dH_vap,ML/MM,8.19,0.054319947037772646,verified: 8.193,<home>/training/watmeoh/thermo/dhvap_mlmm_ft59.json
 methanol,dH_vap,ML/MM+density,7.87,,"user-supplied, source not traced",
-methanol,dH_vap,TIP3P/CGenFF,8.79,0.0010277044494204346,verified: 8.787,<home>/training/watmeoh/thermo/dhvap_classical.json
+methanol,dH_vap,TIP3P/CGenFF,8.81,0.035,8.811 with the traceable 2 ns gas run (20 Nov 2026; supersedes 8.787 with an untraced gas constant); liquid: 8 replicas
 methanol,dH_vap,experiment,8.95,,NIST 37.46 kJ/mol = 8.95 (scorecard/exp_reference.md),<home>/training/watmeoh/scorecard/exp_reference.md
