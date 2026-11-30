@@ -1,0 +1,14 @@
+# per-scan isobaric dHvap (kcal/mol) of the production models: stock (block SE), lambda_eps-fitted (DCM 1.123, acetone 0.821), target; values of SI Table si:tab:ljscan (manuscript 49fad47)
+liquid,T_K,stock,se,fit,target
+DCM,260,7.008,0.013,7.349,7.354
+DCM,280,6.815,0.013,7.155,7.138
+DCM,300,6.567,0.012,6.904,6.917
+DCM,300,6.566,0.013,6.904,6.917
+DCM,320,6.363,0.013,6.699,6.691
+DCM,340,6.127,0.015,6.462,6.458
+acetone,260,8.422,0.033,7.998,7.948
+acetone,280,8.174,0.026,7.752,7.714
+acetone,300,7.832,0.024,7.412,7.462
+acetone,300,7.872,0.024,7.449,7.462
+acetone,320,7.632,0.033,7.215,7.23
+acetone,340,7.405,0.027,6.987,6.984

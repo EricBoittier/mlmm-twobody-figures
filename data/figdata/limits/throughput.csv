@@ -1,0 +1,10 @@
+# ns/day, 0.5 fs, RTX 5090 (SI Table si:tab:engine) and full CGenFF, CHARMM c48b2, 16 MPI ranks (SI Sec. si:sec:cost)
+liquid,engine,nsday
+DCM,CHARMM/MLpot,1.5
+DCM,JAX-MD,2.33
+DCM,JAX-MD fast path,32.0
+DCM,CGenFF (16 CPU cores),25.4
+acetone,CHARMM/MLpot,0.53
+acetone,JAX-MD,1.35
+acetone,JAX-MD fast path,15.2
+acetone,CGenFF (16 CPU cores),11.5

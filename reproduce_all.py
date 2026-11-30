@@ -7,7 +7,7 @@ REPO = Path(__file__).resolve().parent
 JOBS = [  # script, args
     ("make_figs_pbc_charges_ir.py", []), ("make_figs_dcm_aco.py", []), ("make_fig06_water_methanol_octanol.py", []),
     ("make_fig07_simple.py", []), ("make_figS14_conservation.py", []), ("make_figS_dmc.py", []),
-    ("make_fig03_dmc.py", []), ("make_figS_fq_overlay.py", []), ("make_figS_embedded_shell.py", []),   # Fig. 3 (DMC hole repair), SI F(Q) overlay, SI embedded shell
+    ("make_fig10_limits.py", []), ("make_fig03_dmc.py", []), ("make_figS_fq_overlay.py", []), ("make_figS_embedded_shell.py", []),   # Fig. 3 (DMC hole repair), SI F(Q) overlay, SI embedded shell
     ("make_fig07_ir.py", ["--ir-only", "si,budget"]),     # SI Figs S15 (ordering) and S16 (shift estimators, replica spread, budget); Fig. 5 itself comes from make_figs_pbc_charges_ir.py
 ]
 # SI figures: one process per figure, except S06+S10+S11 which share a process. S06 imports acodcm_helpers, whose rcParams side effect
@@ -17,7 +17,7 @@ EXPECTED = """fig01_pbc_validation fig02_data fig03_engines fig05_dcm fig06_acet
 fig07_kow_lj fig09_dcmnet figS01_cost_cutoff figS02_force_parity figS03_rotation_maps figS04_stress_fd figS05_virial_guard
 figS06_msd figS07_site_rdfs figS08_ir_full figS09_ir_window figS10_mp2_transfer figS12_manybody figS13_lj_tuning
 figS14_conservation_aco figS14_conservation_dcm figS15_ir_ordering figS16_ir_budget
-fig03_dmc figS_fq_overlay figS_embedded_shell""".split()   # figS11_defects is also written but is not in the manuscript
+fig03_dmc figS_fq_overlay figS_embedded_shell fig10_limits""".split()   # figS11_defects is also written but is not in the manuscript
 
 # Extras (NOT manuscript figures): the virial study (atomic vs molecular strain derivative of the ML/MM energy), drawn from extras/virial_study/data/ only.
 EXTRAS = [("extras/virial_study/plot_virial.py", [])]
