@@ -105,19 +105,20 @@ def fig2():
     fig = plt.figure(figsize=(7.0, 5.5))
     top = GridSpec(1, 1, figure=fig, left=0.005, right=0.995, top=0.800, bottom=0.500)[0]
     bot = GridSpec(1, 2, figure=fig, width_ratios=[2.4, 2.55], left=0.075, right=0.985, top=0.420, bottom=0.070, wspace=0.42)
-    # ---------------- (a) karml entry points in the order in which the manuscript applies them
-    from matplotlib.patches import FancyBboxPatch
-    ap = fig.add_axes([0.005, 0.860, 0.990, 0.105]); ap.axis('off'); ap.set_xlim(0, 9); ap.set_ylim(0, 1)
-    STEPS = [('label', 'pet-box-\ndataset', 'Sec. 2.3'), ('train', 'physnet-\ntrain', 'Table 1'), ('assemble', 'setup_\ncalculator', 'Eq. 3'), ('run', 'md-system', 'Figs 1, 3, 5'),
-             ('probe', 'dmc', 'Fig. 2'), ('tune tail', 'tune-mm-\nnonbonded', 'Eq. 5, Fig. 3'), ('charges', 'models.\ndcmnet', 'Fig. 4'), ('alchemy', 'KARML_\nALCH', 'Figs 7a, d, e'), ('embed', 'KARML_ML_\nSOLUTE', 'Figs 7c\u2013e')]
-    for k_, (nm_, cmd_, ref_) in enumerate(STEPS):
-        ap.add_patch(FancyBboxPatch((k_ + 0.06, 0.0), 0.80, 1.0, boxstyle='round,pad=0,rounding_size=0.06', fc=ROLE['panel_fill'], ec='0.45', lw=0.6))
-        ap.text(k_ + 0.46, 0.93, nm_, fontsize=7, fontweight='bold', ha='center', va='top')
-        ap.text(k_ + 0.46, 0.50, cmd_, fontsize=5.8, family='monospace', ha='center', va='center', linespacing=1.0)
-        ap.text(k_ + 0.46, 0.05, ref_, fontsize=6, color=ROLE['ink2'], ha='center', va='bottom')
-        if k_ < len(STEPS) - 1:
-            ap.annotate('', xy=(k_ + 1.07, 0.5), xytext=(k_ + 0.85, 0.5), arrowprops=dict(arrowstyle='-|>', lw=0.7, color='0.3', shrinkA=0, shrinkB=0, mutation_scale=6))
-    fig.text(0.005, 0.975, '(a)', fontsize=8, fontweight='bold', ha='left', va='bottom')
+    # ---------------- (a) karml command line in order of application: one terminal strip, plain titles above
+    from matplotlib.patches import Rectangle
+    ap = fig.add_axes([0.005, 0.850, 0.990, 0.100]); ap.axis('off'); ap.set_xlim(0, 1); ap.set_ylim(0, 1)
+    ap.add_patch(Rectangle((0, 0), 1, 1, fc='#1E1E1E', ec='none'))
+    GROUPS = [(0.012, 'Data and training', ('karml pet-box-dataset', 'karml pet-physnet-distill', 'karml physnet-train')),
+              (0.305, 'Simulation', ('karml md-system --backend pycharmm', 'karml md-system --backend jaxmd', 'karml dmc')),
+              (0.655, 'Tail and free energies', ('karml tune-mm-nonbonded', 'KARML_ALCH=\u2026 karml md-system', 'KARML_ML_SOLUTE=\u2026 karml md-system'))]
+    for x_, t_, cmds_ in GROUPS:
+        ap.text(x_ + (0.030 if x_ < 0.02 else 0), 1.06, t_, fontsize=7.5, ha='left', va='bottom')
+        for k_, c_ in enumerate(cmds_):
+            y_ = 0.80 - 0.30 * k_
+            ap.text(x_, y_, '$', fontsize=6.6, family='monospace', color='#8FBF6B', ha='left', va='center', parse_math=False)
+            ap.text(x_ + 0.018, y_, c_, fontsize=6.6, family='monospace', color='#F2F2F2', ha='left', va='center', parse_math=False)
+    fig.text(0.005, 0.957, '(a)', fontsize=8, fontweight='bold', ha='left', va='bottom')
     # ---------------- (a) neighbour-list pictograms, to scale (Angstrom), one window for all four: the +x face of the central cubic cell
     # (L = 32 A) at x = 32 with the periodic image region beyond it; same molecules in every scheme.
     #  a1 MLIP (PET/MACE): atom-centred r_c, ghost atoms, molecules cut.  a2 full CGenFF (CHARMM): atom pairs, LJ switched 10-12 A, PME, bonded exclusions.
