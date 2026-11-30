@@ -8,7 +8,7 @@ methanol,dG_solv,ML/MM,-4.77,0.22080803132731548,verified: -4.771,<home>/trainin
 methanol,dG_solv,ML/MM+density,-4.12,,"user-supplied, source not traced",
 methanol,dG_solv,TIP3P/CGenFF,-4.47,0.02306011328950283,verified: -4.474,<home>/training/watmeoh/freeenergy/results_classical.json
 methanol,dG_solv,experiment,-4.85,,verified: -4.850,<home>/training/watmeoh/freeenergy/results_classical.json
-water,dH_vap,ML/MM,10.59,,MISMATCH: thermo/dhvap_mlmm_ft59.json gives 10.315; 10.59 user-supplied,<home>/training/watmeoh/thermo/dhvap_mlmm_ft59.json
+water,dH_vap,ML/MM,10.59,0.035,verified 30 Nov 2026: 10.590 +- 0.035 from the NVT run with the water LJ terms (tsweep md_cx0.000_f1.000_r1_m_nvt_T300_ljfix; same checkpoint and gas energy); 10.315 is the run without them,
 water,dH_vap,ML/MM+density,9.0,,"user-supplied, source not traced",
 water,dH_vap,TIP3P/CGenFF,10.4,0.0006922911981734122,verified: 10.395,<home>/training/watmeoh/thermo/dhvap_classical.json
 water,dH_vap,experiment,10.51,,NIST 43.99 kJ/mol = 10.51 (scorecard/exp_reference.md),<home>/training/watmeoh/scorecard/exp_reference.md
