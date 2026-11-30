@@ -4,7 +4,7 @@
 \usepackage{hyperref}
 \newcommand{\kcal}{kcal\,mol$^{-1}$}\newcommand{\kcalA}{kcal\,mol$^{-1}$\,\AA$^{-1}$}\newcommand{\wavenum}{cm$^{-1}$}
 \renewcommand{\thefigure}{D\arabic{figure}}\renewcommand{\thetable}{D\arabic{table}}
-\title{Data supplement: figures D1--D10, tables D1--D4 and run provenance}\date{}
+\title{Data supplement: figures D1--D12, tables D1--D4 and run provenance}\date{}
 \begin{document}\maketitle
 Supplement to the manuscript on periodic explicit two-body ML/MM simulations. Every figure is redrawn by \texttt{reproduce\_all.py} from \texttt{data/}. ``Main text'' and ``SI'' refer to the manuscript.
 \begin{figure}[!htbp]\centering
@@ -91,6 +91,17 @@ Supplement to the manuscript on periodic explicit two-body ML/MM simulations. Ev
   repair; symbols: reference. (a) DCM H$_2$-elimination path relative to $d({\rm H{-}H})=1.8$~\AA, RI-MP2/def2-TZVP. (b) DCM H$\cdots$Cl
   contact approach of rigid monomers, production model and model with the contact dimers added, PET-OMol-L; dotted: energy cap of the contact labels (346~\kcal). (c) Acetone C$-$H stretch relative to the minimum, RI-MP2.}
 \label{si:fig:defects}
+\end{figure}
+\clearpage
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth]{figures/figS_embedded_shell.pdf}
+\caption{Embedded-shell calculation for 120 liquid acetone conformers. (a) Dipole of the QM molecule in the CGenFF charges of its neighbours divided by its gas-phase dipole; line: mean. (b) Least-squares scale of the model potential on the embedded QM potential at $r\geq6$~\AA; error bars: SE over conformers.}\label{si:fig:embedded}
+\end{figure}
+\clearpage
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth]{figures/figS13_lj_tuning.pdf}
+\caption{Lennard-Jones tuning. (a) Isobaric $\Delta H_\mathrm{vap}(T)$ of DCM: stock and fitted $\lambda_\epsilon=1.123$ against the target. (b) $B_2$(300\,K) of DCM and acetone on changing $\lambda_\epsilon$ from 1 to the fitted value; lines: experiment.}
+\label{si:fig:ljtune}
 \end{figure}
 \clearpage
 \begin{table}[!htbp]\centering\small

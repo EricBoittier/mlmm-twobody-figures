@@ -1,0 +1,10 @@
+{
+ "png": "aco_20mer.png",
+ "n_atoms": 200,
+ "n_bonds": 180,
+ "canvas_width": 900,
+ "renderer": "ASE->POV-Ray orthographic, PSF bonds, jmol colours, transparent bg",
+ "rotation": "-70x, 10y, 0z",
+ "source": "clusters.npz aco index 35, tag mlmm_nvt_t740.0ps",
+ "n_mol": 20
+}
