@@ -63,24 +63,24 @@ def put_image(ax, name, cx, cy, in_per_A):
 
 
 # ---------------------------------------------------------------------------------------------------
-FW, FH = 7.1, 6.8
+FW, FH = 7.1, 6.0
 fig = plt.figure(figsize=(FW, FH))
-gs = GridSpec(2, 2, figure=fig, left=0.085, right=0.985, top=0.97, bottom=0.075, wspace=0.20, hspace=0.30,
-              width_ratios=[0.47, 0.53], height_ratios=[1.12, 0.92])
+gs = GridSpec(2, 2, figure=fig, left=0.075, right=0.992, top=0.968, bottom=0.075, wspace=0.23, hspace=0.25,
+              width_ratios=[0.46, 0.54], height_ratios=[1.0, 0.74])
 
 # ============================================ (a) gallery ==========================================
 ev = json.load(open(D / "transfer_path.json")); tp = ev["transfer_path"]
 po, pn = np.load(D / "preds_holetest_pet.npz"), np.load(D / "preds_holetest_repaired.npz")
 ga = fig.add_subplot(gs[0, 0]); ga.axis("off")
-posA = ga.get_position(); Wa, Ha = posA.width * 7.1, posA.height * 6.8          # inches
+posA = ga.get_position(); Wa, Ha = posA.width * 7.1, posA.height * FH          # inches
 ga.set_xlim(0, Wa); ga.set_ylim(0, Ha); ga.set_position(posA)
 ga.set_axis_on(); [s.set_visible(False) for s in ga.spines.values()]; ga.set_xticks([]); ga.set_yticks([])
-letter(ga, "a", x=-0.16, y=1.0)
+letter(ga, "a", x=-0.14, y=0.965)
 cells = [  # name, title, pet, rep, mp2, idx
     ("ordinary", "ordinary walker", 25), ("monohole", "monomer hole walker", 21),
     ("dimerhole", "dimer hole walker", 0), ("repaired_walker", "repaired walker", None)]
 TOP = 0.0
-cw, ch = Wa / 2, (Ha - 0.32) / 2
+cw, ch = Wa / 2, (Ha - 0.10) / 2
 IPA_MONO, IPA_DIM = 0.20, 0.085                                 # inches / Angstrom (monomers share one scale, the dimer another)
 for k, (key, title, idx) in enumerate(cells):
     col, row = k % 2, k // 2
@@ -88,25 +88,25 @@ for k, (key, title, idx) in enumerate(cells):
     xr = x0 + cw - 0.14
     ga.text(x0 + 0.02, ytop, title, fontsize=7.5, fontweight="bold", va="top", ha="left")
     ipa = IPA_DIM if key == "dimerhole" else IPA_MONO
-    put_image(ga, key, x0 + cw * 0.5 + 0.12, ytop - 0.47, ipa)
+    put_image(ga, key, x0 + cw * 0.5 + 0.12, ytop - 0.45, ipa)
     hh_ = RINFO[key]["hh"]
-    ty = ytop - 0.78
+    ty = ytop - 0.74
     rows_ = [("H···H", f"{hh_:.2f} Å", PLUM)]
     if idx is not None:
         rows_ += [("PET student", f"{po['E'][idx]:.1f}".replace("-", "−"), OLD), ("repaired", f"{pn['E'][idx]:.1f}", NEW), ("RI-MP2", f"{po['E_ref'][idx]:.1f}", INK)]
     else:
         rows_ += [("repaired", f"{RINFO['repaired_walker']['V_kcal']:.1f}", NEW)]
     for j, (l_, v_, c_) in enumerate(rows_):
-        ga.text(x0 + 0.05, ty - j * 0.125, l_, fontsize=7.5, color=c_, ha="left", va="top")
-        ga.text(xr, ty - j * 0.125, v_, fontsize=7.5, color=c_, ha="right", va="top")
+        ga.text(x0 + 0.05, ty - j * 0.118, l_, fontsize=7.5, color=c_, ha="left", va="top")
+        ga.text(xr, ty - j * 0.118, v_, fontsize=7.5, color=c_, ha="right", va="top")
 ga.plot([0.04, 0.04 + 1.0 * IPA_MONO], [Ha - 0.40] * 2, color=INK, lw=0.8, solid_capstyle="butt")
 ga.text(0.04 + IPA_MONO + 0.03, Ha - 0.40, "1 Å", fontsize=7, ha="left", va="center")
 ga.plot([0.04, 0.04 + 2 * IPA_DIM], [Ha - 0.40 - ch] * 2, color=INK, lw=0.8, solid_capstyle="butt")
 ga.text(0.04 + 2 * IPA_DIM + 0.03, Ha - 0.40 - ch, "2 Å", fontsize=7, ha="left", va="center")
-ga.text(0.0, 0.0, "kcal mol$^{-1}$ above the model minimum", fontsize=7, color=INK2, ha="left", va="bottom")
+ga.text(cw + 0.08, 0.0, "kcal mol$^{-1}$ above\nthe model minimum", fontsize=7, color=INK2, ha="left", va="bottom")
 
 # ============================================ (b) scan =============================================
-sb = GridSpecFromSubplotSpec(2, 1, subplot_spec=gs[0, 1], height_ratios=[0.27, 1.0], hspace=0.03)
+sb = GridSpecFromSubplotSpec(2, 1, subplot_spec=gs[0, 1], height_ratios=[0.33, 1.0], hspace=0.03)
 gi, gb = fig.add_subplot(sb[0]), fig.add_subplot(sb[1])
 hh = np.array(tp["hh"]); mp2 = np.array(tp["mp2_kcal"]); pet = np.array(tp["pet"]); rep = np.array(tp["hole_transfer_o1c150_lr5e-4"])
 gb.fill_between(hh, pet, mp2, color=OLD, alpha=0.13, lw=0)
@@ -134,7 +134,7 @@ for k, lab in ((0, "equilibrium"), (12, "H$_2$ forming"), (22, "collapsed")):
     # image axes in inches -> map to data x via axes width
     posb = gb.get_position(); wax = posb.width * 7.1; xr = abs(gb.get_xlim()[1] - gb.get_xlim()[0])
     w_in = im.size[0] / PXA * IPA_I; h_in = im.size[1] / PXA * IPA_I
-    w_d = w_in / wax * xr; hax = gi.get_position().height * 6.8; h_d = h_in / hax
+    w_d = w_in / wax * xr; hax = gi.get_position().height * FH; h_d = h_in / hax
     xc = xi
     gi.imshow(np.asarray(im), extent=(xc + w_d / 2, xc - w_d / 2, 0.40 - h_d / 2, 0.40 + h_d / 2), aspect="auto", zorder=2, interpolation="lanczos", clip_on=False)
     gi.text(xc, 1.0, lab, fontsize=7, ha="center", va="top", color=INK2)
@@ -167,8 +167,8 @@ gc.text(392, 330, "y = x", color=INK, fontsize=7, ha="right", va="top")
 print("MAE", int(w.sum()), st)
 # key as coloured text (series identity by colour; marker shape = monomer / dimer)
 for j, (t_, c_) in enumerate((("PET student (open)", OLD), ("repaired (filled)", NEW))):
-    gc.text(392, 518 - j * 24, t_, color=c_, fontsize=7.5, ha="right", va="top", fontweight="bold")
-gc.text(392, 470, "○ monomer   □ dimer", color=INK, fontsize=7.5, ha="right", va="top")
+    gc.text(392, 520 - j * 29, t_, color=c_, fontsize=7.5, ha="right", va="top", fontweight="bold")
+gc.text(392, 460, "○ monomer   □ dimer", color=INK, fontsize=7.5, ha="right", va="top")
 letter(gc, "c", x=-0.2, y=1.0)
 
 # ============================================ (d) ZPE and D0, repaired RI-MP2-transfer models =========

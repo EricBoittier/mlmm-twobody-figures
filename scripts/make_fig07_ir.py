@@ -185,16 +185,16 @@ def _gradient_fill(ax, x, y, base, color, amax, dmax, zorder=0):
 
 
 def main_fig():
-    fig = plt.figure(figsize=(7.1, 5.1))
-    top = GridSpec(1, 2, figure=fig, width_ratios=[1.5, 1.0], left=0.075, right=0.985, top=0.955, bottom=0.56, wspace=0.20)
-    bot = GridSpec(1, 3, figure=fig, width_ratios=[1.75, 0.80, 1.20], left=0.085, right=0.985, top=0.40, bottom=0.095, wspace=0.36)
+    fig = plt.figure(figsize=(7.1, 4.75))
+    top = GridSpec(1, 2, figure=fig, width_ratios=[1.5, 1.0], left=0.075, right=0.990, top=0.955, bottom=0.575, wspace=0.17)
+    bot = GridSpec(1, 3, figure=fig, width_ratios=[1.75, 0.80, 1.20], left=0.085, right=0.990, top=0.420, bottom=0.095, wspace=0.31)
     a = fig.add_subplot(top[0]); ia = fig.add_subplot(top[1])
     OFF = 3.45
     for key, model, off, col, ls in (('mlmm_liquid', 'mlmm', OFF, ML, '-'), ('mlmm_gas', 'mlmm', OFF, ML, '--'), ('cgenff_liquid', 'cgenff', 0, MM, '-'), ('cgenff_gas', 'cgenff', 0, MM, '--')):
         y = curve(key, model); m = WN <= 3500
         a.plot(WN[m], y[m] + off, color=col, ls=ls, lw=0.9 if ls == '-' else 0.8, zorder=3 if ls == '-' else 2)
     a.set_xlim(0, 3400); a.set_ylim(-0.1, 6.7)
-    a.set_xlabel(r'wavenumber (cm$^{-1}$)'); a.set_ylabel('IR intensity (arb. units;\neach curve scaled to its C=O band)')
+    a.set_xlabel(r'wavenumber (cm$^{-1}$)'); a.set_ylabel('IR intensity (arb. units)')
     a.set_yticks([0, 1, OFF, OFF + 1]); a.set_yticklabels(['0', '1', '0', '1'])
     a.text(1385, OFF + 2.78, r'CH$_3$ def.', fontsize=6.8, color=INK2, ha='center', va='bottom')
     a.text(1075, OFF + 1.95, 'C$-$C', fontsize=6.8, color=INK2, ha='right', va='bottom')
@@ -245,7 +245,7 @@ def main_fig():
     ia.annotate('', xy=(sh_ml, yA), xytext=(0, yA), arrowprops=dict(arrowstyle='-|>', color=ML, lw=1.1, mutation_scale=7, shrinkA=0, shrinkB=0), zorder=5)
     ia.plot([sh_ml, sh_ml], [1.0, yA], color=ML, lw=0.6, ls=':'); ia.plot([0, 0], [1.0, yA], color=ML, lw=0.6, ls=':')
     ia.text(0.5 * sh_ml, yA + 0.04, sg(sh_ml), fontsize=6.8, color=ML, ha='center', va='bottom', fontweight='bold')
-    zl = 0.092; zg = zl * ri['aco_gas']['A_per_px'] / ri['aco_liquid']['A_per_px']        # same molecular scale (A per point) in both pictograms
+    zl = 0.080; zg = zl * ri['aco_gas']['A_per_px'] / ri['aco_liquid']['A_per_px']        # same molecular scale (A per point) in both pictograms
     _pictogram(ia, 'aco_liquid', (-40, 1.90), zl)
     _pictogram(ia, 'aco_gas', (21, 1.88), zg)
     ia.text(-20, 2.24, 'liquid', fontsize=7, color=INK2, ha='left', va='center'); ia.text(33, 1.88, 'gas', fontsize=7, color=INK2, ha='left', va='center')

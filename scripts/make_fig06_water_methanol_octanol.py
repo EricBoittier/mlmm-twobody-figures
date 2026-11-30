@@ -52,9 +52,9 @@ def save(fig, n):
 def fig6():
     """Merged figure (30 Nov 2026; was Figs 7 and 8): (a) solvation free energies, (b) slab mixing, (c) ML/MM/MM partitioning,
     (d) methanol in water and wet octanol, final protocol, (e) log Kow. Schedule, cycle, overlap matrix and window variants are no longer drawn."""
-    FW, FH = 7.0, 5.3
+    FW, FH = 7.0, 4.85
     fig = plt.figure(figsize=(FW, FH))
-    gt = GridSpec(1, 2, figure=fig, left=0.075, right=0.972, top=0.955, bottom=0.60, wspace=0.2, width_ratios=[1.0, 1.75])
+    gt = GridSpec(1, 2, figure=fig, left=0.072, right=0.975, top=0.955, bottom=0.610, wspace=0.17, width_ratios=[1.0, 1.95])
     def axin(x, y, w, h):   # axes placed in inches (bottom row)
         return fig.add_axes([x / FW, y / FH, w / FW, h / FH])
     # ---- (a) dG_solv bars
@@ -75,7 +75,7 @@ def fig6():
     ax.set_xticks([0, 1]); ax.set_xticklabels(['water', 'methanol']); ax.set_xlim(-0.55, 1.55)
     ax.set_ylim(-9.6, 2.9); ax.set_ylabel(r'$\Delta G_\mathrm{solv}$ (kcal mol$^{-1}$)')
     ax.tick_params(axis='x', length=0)
-    ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.11), ncol=2, columnspacing=0.8, handlelength=0.8, handletextpad=0.3,
+    ax.legend(loc='lower right', ncol=1, handlelength=0.8, handletextpad=0.3, borderaxespad=0.3, labelspacing=0.2,
               labelcolor=[c for _, c in meths], fontsize=6.5)
     # ---- (b) mixing
     ax = fig.add_subplot(gt[0, 1]); letter(ax, 'b')
@@ -91,7 +91,7 @@ def fig6():
     BIN, T_SHOW = 25.0, 1500.0
     for k_, tp in enumerate((1, 100, 500, 1500)):   # snapshots of one Kow-model run behind the curves (extract/cluster_renders/render_mixing.py)
         im_ = plt.imread(DATA + f'renders/mix_{tp}ps.png'); a_ = im_[..., 3] > 0.05; r_ = np.where(a_.any(1))[0]; q_ = np.where(a_.any(0))[0]; im_ = im_[r_[0]:r_[-1] + 1, q_[0]:q_[-1] + 1].copy(); im_[..., 3] *= 0.50
-        xc_, w_ = 190 + 373 * k_, 345.0; h_ = w_ / 1500 * 0.84 * (ax.get_position().width * FW) / (ax.get_position().height * FH) * im_.shape[0] / im_.shape[1]
+        xc_, w_ = 190 + 373 * k_, 345.0; h_ = w_ / 1500 * 0.92 * (ax.get_position().width * FW) / (ax.get_position().height * FH) * im_.shape[0] / im_.shape[1]
         ax.imshow(im_, extent=(xc_ - w_ / 2, xc_ + w_ / 2, 0.40 - h_ / 2, 0.40 + h_ / 2), aspect='auto', zorder=0.6, interpolation='lanczos')
         ax.text(xc_, 0.40 + h_ / 2 + 0.003, f'{tp} ps', fontsize=6, color=ROLE['ink2'], ha='center', va='bottom')
     ax.grid(False)
@@ -116,12 +116,12 @@ def fig6():
             print(f'  fig6b {short}: n={n}, bins per run {[len(y) for _, y in ys]}')
         handles.append(ax.plot([], [], color=c, lw=1.5 if band else 0.9, ls=ls, label=f'{short} ($n={n}$)')[0])
     ax.axhline(0.052, color='0.6', lw=0.6, ls=':')   # ideal random mixture of 270 + 317 molecules: 0.052 +- 0.019
-    ax.set_xlabel('t (ps)'); ax.set_ylabel('mixing order parameter $A$'); ax.set_xlim(0, T_SHOW); ax.set_ylim(0, 0.84)
+    ax.set_xlabel('t (ps)'); ax.set_ylabel('mixing order parameter $A$'); ax.set_xlim(0, T_SHOW); ax.set_ylim(0, 0.92)
     ax.set_xticks([0, 500, 1000, 1500])
     leg = ax.legend(handles=handles, loc='upper right', ncol=2, columnspacing=1.0, handlelength=1.6, fontsize=6.2, borderaxespad=0.4, labelspacing=0.25)
     for t_, m_ in zip(leg.get_texts(), models): t_.set_color('#2F857C' if m_[2] == '#5FB5AC' else m_[2])
     # ---- (c) ML/MM/MM partitioning: render + pair-treatment key (scheme: karml KARML_ML_SOLUTE solute mode, Sec. octanol)
-    ax = axin(0.16, 0.05, 2.08, 2.08 * 1133 / 1100)
+    ax = axin(0.10, 0.04, 2.26, 2.26 * 1133 / 1100)
     for t_, xin in (('c', 0.26),):   # bottom-row letters on one baseline
         fig.text(xin / FW, 2.42 / FH, f'({t_})', fontsize=8, fontweight='bold', va='bottom', ha='right')
     rend = sorted(glob.glob(DATA + 'renders/*octanol*inset*.png'))
@@ -153,7 +153,7 @@ def fig6():
     ax.text(x0 + L / 2, y0 - h * 0.015, '5 Å', ha='center', va='bottom', fontsize=6.5)
     ax.set_xlim(0, wd); ax.set_ylim(h, 0)
     # ---- (d) methanol in water and wet octanol: ML/MM/MM final protocol (wet octanol 13 electrostatic states, weak windows 400 ps), chains per frame
-    ax = axin(3.02, 0.42, 2.1, 1.95); fig.text(2.75 / FW, 2.42 / FH, '(d)', fontsize=8, fontweight='bold', va='bottom', ha='right')
+    ax = axin(2.95, 0.40, 2.35, 1.98); fig.text(2.68 / FW, 2.42 / FH, '(d)', fontsize=8, fontweight='bold', va='bottom', ha='right')
     CL = load('kowlj_ab_classical_replicas.csv'); CH = load('kowlj_ab_chains_elecv3_v2v3.csv'); FR = sorted({int(r['frame']) for r in CH}); n = len(FR)
     def ch(v, box, d):
         return np.array([float(r['dG_MBAR']) for f in FR for r in CH if r['elec'] == v and r['box'] == box and r['direction'] == d and int(r['frame']) == f])
@@ -171,7 +171,7 @@ def fig6():
     ax.set_ylim(-7.4, 0.9); ax.set_xlim(-0.5, 1.5); ax.set_ylabel(r'$\Delta G_\mathrm{solv}$ of methanol (kcal mol$^{-1}$)', labelpad=1)
     ax.text(0.97, 0.10, '$\\triangle$ forward', transform=ax.transAxes, fontsize=6, ha='right'); ax.text(0.97, 0.03, '$\\blacktriangledown$ reverse', transform=ax.transAxes, fontsize=6, ha='right')
     # ---- (e) log Kow
-    ax = axin(5.82, 0.42, 1.12, 1.95); fig.text(5.55 / FW, 2.42 / FH, '(e)', fontsize=8, fontweight='bold', va='bottom', ha='right')
+    ax = axin(5.85, 0.40, 1.08, 1.98); fig.text(5.60 / FW, 2.42 / FH, '(e)', fontsize=8, fontweight='bold', va='bottom', ha='right')
     C = {r['method']: r for r in load('kowlj_c_logKow.csv')}
     lk = (0.5 * (ch('v3', 'water', 'fwd') + ch('v3', 'water', 'rev')) - 0.5 * (ch('v3ext', 'wetoct', 'fwd') + ch('v3ext', 'wetoct', 'rev'))) / KT
     for x, (key, col) in enumerate((('ML/MM/MM elec v3 + ext (5 frames)', ML), ('CGenFF classical', MM))):

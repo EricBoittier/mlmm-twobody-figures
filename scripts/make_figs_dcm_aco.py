@@ -230,7 +230,7 @@ def draw_ref(b,kind,fn,o,lo,hi,info,key):
 # Atom-pair pictograms (POV-Ray renders of the CGenFF-minimised dimer, pair ringed, other atoms ghosted): data/glyphs/<tag>_<pair>.png
 # DCM: active.  Acetone: prepared, inactive until the reference/RDF panel is final (set FIG_GLYPHS_ACO=1 to draw them).
 GLYPH_ON={'dcm':True,'aco':os.environ.get('FIG_GLYPHS_ACO','1')=='1'}   # acetone pictograms on by default since review round 1
-GLYPH_W_PT={'dcm':26.0,'aco':26.0}     # drawn width of one pictogram (pt, aspect kept); acetone has the free band above each plateau
+GLYPH_W_PT={'dcm':20.0,'aco':20.0}     # drawn width of one pictogram (pt, aspect kept); acetone has the free band above each plateau
 def draw_glyph(ax,tag,pair,x,y):
     from matplotlib.offsetbox import OffsetImage,AnnotationBbox
     fn=DATA+'glyphs/'+tag+'_'+''.join(c for c in pair if c.isalnum())+'.png'
@@ -264,7 +264,7 @@ def render_panel(ax,pat):
     except Exception as e: print('no scale bar:',e)
     return im.shape,fs[0]
 
-BOT_W=[1.12,0.95,0.93]   # width ratios of the bottom row: (c), (d) render, legend
+BOT_W=[1.15,1.05,0.95]   # width ratios of the bottom row: (c), (d) render, legend
 def hide_offview_ticklabels(f):
     """Hide labels of tick objects outside the view interval (never drawn, but matplotlib keeps them visible with stale
     positions, which the text-overlap check would report, e.g. '1.350' above a 1.33 y-limit)."""
@@ -283,11 +283,11 @@ def finish(f,name):
 def fig(kind):
     dcm=kind=='dcm'
     # review round 1: no legend strip under the figure; bottom row = (c) | (d) render, moved left | two-column legend in the freed space
-    f=plt.figure(figsize=(7,4.75),constrained_layout=True); g=GridSpec(2,1,figure=f,height_ratios=[1,0.98])
-    top=g[0].subgridspec(1,2,width_ratios=[1.3,1]); bot=g[1].subgridspec(1,3,width_ratios=BOT_W)
+    f=plt.figure(figsize=(7,4.15),constrained_layout=True); f.get_layout_engine().set(w_pad=0.02,h_pad=0.02,wspace=0.01,hspace=0.02); g=GridSpec(2,1,figure=f,height_ratios=[1,0.95])
+    top=g[0].subgridspec(1,2,width_ratios=[1.35,1]); bot=g[1].subgridspec(1,3,width_ratios=BOT_W)
     have=bool(glob.glob(DATA+'renders/*'+('dcm' if dcm else 'aco')+'*box*.png'))
     d_anchor='W'
-    ta=top[0,0].subgridspec(1,2,wspace=0.08,width_ratios=[1,1.25]); a=f.add_subplot(ta[0,0]); aj=f.add_subplot(ta[0,1],sharey=a)   # (a): CHARMM/MLpot | JAX-MD
+    ta=top[0,0].subgridspec(1,2,wspace=0.0,width_ratios=[1,1.15]); a=f.add_subplot(ta[0,0]); aj=f.add_subplot(ta[0,1],sharey=a)   # (a): CHARMM/MLpot | JAX-MD
     b=f.add_subplot(top[0,1]); c=f.add_subplot(bot[0,0] if have else bot[0,:2]); d=f.add_subplot(bot[0,1]); lg=f.add_subplot(bot[0,2])
     info={}
     if dcm:
@@ -312,7 +312,7 @@ def fig(kind):
             # in the gap to the right of the plateau, not across the peak
             rp=info.get('ref_pk',{}).get(k); rl=f"\nRMC Ref. {rp[0]:.2f} Å, {rp[1]:.2f}" if rp else ''
             block(b,12.2,o+1.0,[(lab[k],'0.1'),(f'ML/MM {rm:.2f} Å, {gm:.2f}',ML),(f'CGenFF {rc:.2f} Å, {gc:.2f}',MM)]
-                  +([(f'RMC Ref. {rp[0]:.2f} Å, {rp[1]:.2f}',K)] if rp else []),va='center',fs=FS_BLK)
+                  +([(f'RMC Ref. {rp[0]:.2f} Å, {rp[1]:.2f}',K)] if rp else []),va='center',fs=6.2,lh=1.27)
         info['b2']=b2(c,'dcm_c_B2.csv','exp_NagahamaHirata1970_corr','experiment',None)
         rr=render_panel(d,'*dcm*box*.png')
     else:
@@ -338,7 +338,7 @@ def fig(kind):
             rp=info.get('ref_pk',{}).get(k); rl=''
             # block centred in the gap between this pair's plateau (o+1) and the next pair's plateau (o+2.4+1)
             block(b,12.2,o+1.0,[(nm,'0.1'),(f'ML/MM {pm[0]:.2f} Å, {pm[1]:.2f}',ML),(f'CGenFF {pc[0]:.2f} Å, {pc[1]:.2f}',MM)]
-                  +([((f'Ref. {rp[0]:.2f} Å, {rp[1]:.2f}' if rp[0] is not None else f'Ref. no max. < {rp[1]:.1f} Å'),K)] if rp else []),va='center',fs=FS_BLK)   # outside the axes, as DCM
+                  +([((f'Ref. {rp[0]:.2f} Å, {rp[1]:.2f}' if rp[0] is not None else f'Ref. no max. < {rp[1]:.1f} Å'),K)] if rp else []),va='center',fs=6.2,lh=1.27)   # outside the axes, as DCM
         info['b2']=b2(c,'aco_c_B2.csv','exp_LemmonSpan2006_EOS','experiment',None,exp2=('exp_NagahamaHirata1970_corr','Nagahama–Hirata corr.','NH corr.'))
         rr=render_panel(d,'*aco*box*.png')
     for ax,s in zip((a,b,c),'abc'): tag(ax,'('+s+')')
@@ -348,7 +348,7 @@ def fig(kind):
     from matplotlib.ticker import MultipleLocator
     st_=250 if dcm else 200; aj.xaxis.set_major_locator(MultipleLocator(st_)); aj.xaxis.set_minor_locator(MultipleLocator(st_/(5 if dcm else 2))); aj.xaxis.set_major_formatter(FuncFormatter(lambda v,p:'' if abs(v)<1e-9 else f'{v:g}'))   # '0' would touch the left sub-axis' last label
     jx=info.get('dens_jx')
-    for ax_,t_,c_ in ((a,'CHARMM/MLpot',CH),(aj,'JAX-MD',JX)): ax_.set_title(t_,fontsize=FS_BLK,color=c_,pad=2.5)   # engine per sub-axis
+    for ax_,t_,c_ in ((a,'CHARMM/MLpot',CH),(aj,'JAX-MD',JX)): ax_.set_title(t_,fontsize=FS_BLK,color=c_,pad=2.5).set_in_layout(False)   # engine per sub-axis
     a.plot([],[],color=CH,lw=1.4,label='ML/MM, CHARMM/MLpot')
     if jx:
         block(aj,0.97,0.03,[(l_,JX) for l_ in jx['txt'].split('\n')]+[(f'expt {(1.316 if dcm else 0.7847):.4f}',K)],ha='right',va='bottom',coords='axes',box=True,lh=1.2,in_layout=False)

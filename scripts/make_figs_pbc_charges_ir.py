@@ -102,12 +102,12 @@ def nve_replicas(mol):
 def fig2():
     plt.rcParams.update({'font.size': 7.5, 'axes.labelsize': 7.5, 'xtick.labelsize': 7, 'ytick.labelsize': 7, 'legend.fontsize': 7})
     # 7.0 x 5.0 in: at \linewidth (6.5 in) and height <= 0.5\textheight (4.5 in) the figure prints at 0.90x, so 7 pt -> 6.3 pt
-    fig = plt.figure(figsize=(7.0, 5.5))
-    top = GridSpec(1, 1, figure=fig, left=0.005, right=0.995, top=0.800, bottom=0.500)[0]
-    bot = GridSpec(1, 2, figure=fig, width_ratios=[2.4, 2.55], left=0.075, right=0.985, top=0.420, bottom=0.070, wspace=0.42)
+    fig = plt.figure(figsize=(7.0, 5.1))
+    top = GridSpec(1, 1, figure=fig, left=0.005, right=0.995, top=0.805, bottom=0.478)[0]
+    bot = GridSpec(1, 2, figure=fig, width_ratios=[2.75, 2.45], left=0.075, right=0.990, top=0.398, bottom=0.075, wspace=0.22)
     # ---------------- (a) karml command line (names as in the v0.1.0 command registry): grey terminal strip, plain titles; karml in the ML colour, subcommand in the MM colour
     from matplotlib.patches import Rectangle
-    ap = fig.add_axes([0.005, 0.850, 0.990, 0.100]); ap.axis('off'); ap.set_xlim(0, 1); ap.set_ylim(0, 1)
+    ap = fig.add_axes([0.005, 0.855, 0.990, 0.103]); ap.axis('off'); ap.set_xlim(0, 1); ap.set_ylim(0, 1)
     ap.add_patch(Rectangle((0, 0), 1, 1, fc='0.94', ec='none'))
     GROUPS = [(0.012, 'Data and training', ('pet-box-dataset', 'pet-physnet-distill', 'physnet-train')), (0.262, 'QM', ('pyscf-dft', 'pyscf-mp2', 'pyscf-evaluate')),
               (0.470, 'Active learning', ('active-learning', 'label-acquire', 'dmc')), (0.685, 'Simulation', ('md-system --backend pycharmm', 'md-system --backend jaxmd'))]
@@ -119,7 +119,7 @@ def fig2():
             for w_, col_ in (('$', '0.45'), ('karml', ML), (sub_, MM), (flag_, '0.25')):
                 if w_:
                     ap.text(pos_, y_, w_, fontsize=6.6, family='DejaVu Sans Mono', color=col_, ha='left', va='center', parse_math=False); pos_ += (len(w_) + 1) * cw
-    fig.text(0.005, 0.957, '(a)', fontsize=8, fontweight='bold', ha='left', va='bottom')
+    fig.text(0.005, 0.965, '(a)', fontsize=8, fontweight='bold', ha='left', va='bottom')
     # ---------------- (a) neighbour-list pictograms, to scale (Angstrom), one window for all four: the +x face of the central cubic cell
     # (L = 32 A) at x = 32 with the periodic image region beyond it; same molecules in every scheme.
     #  a1 MLIP (PET/MACE): atom-centred r_c, ghost atoms, molecules cut.  a2 full CGenFF (CHARMM): atom pairs, LJ switched 10-12 A, PME, bonded exclusions.
@@ -260,7 +260,7 @@ def fig2():
     # (b) image-invariance strip plot removed (review round 2, 20 Nov): numbers stay in SI Table si:tab:pbc
 
     # ---------------- (b) NVE: top = the 1 ns runs (n = 1 per liquid); bottom = 64-bit replicas of both engines (repeats_band)
-    sc = GridSpecFromSubplotSpec(2, 2, subplot_spec=bot[0], height_ratios=[1.5, 0.9], hspace=0.95, wspace=0.10)
+    sc = GridSpecFromSubplotSpec(2, 2, subplot_spec=bot[0], height_ratios=[1.35, 1.0], hspace=0.86, wspace=0.08)
     st_ = GridSpecFromSubplotSpec(1, 3, subplot_spec=sc[0, :], width_ratios=[0.70, 1.50, 0.90], wspace=0.38)
     c = fig.add_subplot(st_[0]); c2 = fig.add_subplot(st_[1]); c3 = fig.add_subplot(st_[2])
     # Top row: 1 ns NVE runs, one fitted trace per run (each referenced to its own fit intercept), no pooling across runs/engines.
