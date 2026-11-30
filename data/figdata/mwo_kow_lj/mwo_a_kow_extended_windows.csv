@@ -1,0 +1,15 @@
+# columns: segment (S1 = v2 states 0-5, lambda_ML 1 -> 0; elec = v3 states 2-8 of mwo_a_schedule_elecv3_wetoct.csv), state_index (v2 index for S1, v3 index for elec), v2_equiv_index (position on the v2 state axis), lambda_ml, lambda_elec, length_ps (100 -> 400 ps, no replica exchange; frames 0-4, forward and reverse chains of the wet-octanol leg; analyse_kow_elecv3.py --ext ext22nov)
+segment,state_index,v2_equiv_index,lambda_ml,lambda_elec,length_ps
+S1,0,0,1.0,1.0,400
+S1,1,1,0.8,1.0,400
+S1,2,2,0.6,1.0,400
+S1,3,3,0.4,1.0,400
+S1,4,4,0.2,1.0,400
+S1,5,5,0.0,1.0,400
+elec,2,5.4,0.0,0.9,400
+elec,3,5.6,0.0,0.85,400
+elec,4,5.8,0.0,0.8,400
+elec,5,6.0,0.0,0.75,400
+elec,6,6.2,0.0,0.7,400
+elec,7,6.6,0.0,0.6,400
+elec,8,7.0,0.0,0.5,400

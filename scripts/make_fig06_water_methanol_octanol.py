@@ -80,6 +80,12 @@ def fig6():
     E3 = load('mwo_a_schedule_elecv3_wetoct.csv')
     ax.plot([float(r['v2_equiv_index']) for r in E3], [float(r['lambda_elec']) for r in E3], 'o', ms=2.4, mfc='w', mec=ROLE['ink'],
             mew=0.6, ls='', zorder=5)
+    # windows run for 400 ps instead of 100 ps in the wet-octanol K_ow chains (S1 and lambda_elec 0.9-0.5): filled markers
+    X4 = load('mwo_a_kow_extended_windows.csv')
+    ax.plot([float(r['v2_equiv_index']) for r in X4 if r['segment'] == 'elec'], [float(r['lambda_elec']) for r in X4 if r['segment'] == 'elec'],
+            'o', ms=2.4, mfc=ROLE['ink'], mec=ROLE['ink'], mew=0.6, ls='', zorder=6)
+    ax.plot([float(r['v2_equiv_index']) for r in X4 if r['segment'] == 'S1'], [float(r['lambda_ml']) for r in X4 if r['segment'] == 'S1'],
+            'o', ms=2.4, mfc=ROLE['ink'], mec=ROLE['ink'], mew=0.6, ls='', zorder=6)
     ax.annotate('wet octanol:\n13 states', xy=(7.6, 0.375), xytext=(11.0, 0.33), fontsize=6, color=ROLE['ink'], ha='left', va='center',
                 linespacing=1.0, arrowprops=dict(arrowstyle='-', color=ROLE['ink'], lw=0.5, shrinkA=1, shrinkB=2))
     # direct labels in the colour of their line (no legend keys)
@@ -111,51 +117,39 @@ def fig6():
     A = load('mwo_c_mixing_At.csv')
     runs = collections.OrderedDict()
     for r in A:
-        runs.setdefault((r['run'], r['model_label'], r['end_status']), []).append((float(r['t_ps']), float(r['A'])))
-    models = [('classical TIP4P/2005+OPLS', 'classical', MM, '-'),
-              ('ML/MM original student', 'ML/MM original', ML, '-'),
-              ('ML/MM guard fine-tune', 'ML/MM guard', ML, (0, (3, 1.2)))]
-    # Shown window: many ML/MM runs crashed before 1500 ps (no continuations exist). The axis ends at T_SHOW = the longest time at
-    # which every model still has >= 3 runs (needed for the SD/SE bands), i.e. the 3rd-longest run of the shortest-lived model
-    # (guard fine-tune: 237 ps). Only runs that reach T_SHOW are drawn, so every drawn trace, mean and band spans the whole axis.
-    # t_{A=0.5}, run counts and crash counts in the legend are computed from ALL runs (full length), as before.
-    ends = collections.defaultdict(list)
-    for (run, ml, st), d in runs.items(): ends[ml].append(max(t for t, _ in d))
-    T_SHOW = min(sorted(ends[lab])[-3] for lab, *_ in models)
-    grid = np.arange(0, T_SHOW + 0.5, 1.0)
-    notes = []; lines = []
-    for mi, (lab, short, c, ls) in enumerate(models):
-        ys = []; tc = []; fin = []; ncr = 0; nr = 0; nshow = 0
-        for (run, ml, st), d in runs.items():
+        runs.setdefault((r['run'], r['model_label']), []).append((float(r['t_ps']), float(r['A'])))
+    # every run is drawn to its end (25 ps bins); mean and bands only where all runs of the model are present
+    models = [('classical TIP4P/2005+OPLS', 'TIP4P/2005+OPLS', MM, '-', True),
+              ('ML/MM Kow student', r'ML/MM, $K_\mathrm{ow}$ model', ML, '-', True),
+              ('ML/MM original student', 'ML/MM, original', ML, (0, (1, 1)), False),
+              ('ML/MM guard fine-tune', 'ML/MM, fine-tuned', ML, (0, (3, 1.2)), False)]
+    BIN, T_SHOW = 25.0, 1500.0
+    handles = []
+    for lab, short, c, ls, band in models:
+        ys, n = [], 0
+        for (run, ml), d in runs.items():
             if ml != lab: continue
-            d = np.array(sorted(d)); nr += 1
-            if st == 'crashed_at_end': ncr += 1
-            fin.append(d[-1, 1])
-            below = np.where(d[:, 1] < 0.5)[0]
-            if len(below): tc.append(d[below[0], 0])
-            if d[-1, 0] < T_SHOW - 1e-6: continue   # ended before the shown window: not drawn (counted above)
-            nshow += 1; w = d[:, 0] <= T_SHOW + 1e-6
-            ax.plot(d[w, 0], d[w, 1], color=c, lw=figstyle.REP_LW, alpha=figstyle.REP_ALPHA, ls=ls)
-            y = np.interp(grid, d[:, 0], d[:, 1], right=np.nan); y[grid > d[-1, 0]] = np.nan; ys.append(y)
-        ys = np.array(ys); n_alive = np.sum(~np.isnan(ys), 0); mean = np.nanmean(np.where(n_alive >= 2, ys, np.nan), 0)
-        ysm = np.where(n_alive >= 3, ys, np.nan); se = np.nanstd(ysm, 0, ddof=1) / np.sqrt(np.maximum(n_alive, 1))   # SE over runs still alive at t (n_alive >= 3)
-        sd = np.nanstd(ysm, 0, ddof=1)
-        ax.fill_between(grid, mean - sd, mean + sd, where=n_alive >= 3, color=c, alpha=figstyle.SD_ALPHA, lw=0)   # repeats convention: light +-1 SD between runs
-        ax.fill_between(grid, mean - se, mean + se, where=n_alive >= 3, color=c, alpha=figstyle.SE_ALPHA, lw=0)   # darker +-SE of the mean
-        print(f'  fig6c {short}: n runs {nr} (crashed {ncr}), drawn {nshow} (reach {T_SHOW:.0f} ps), n alive min/max over window = {int(n_alive.min())}/{int(n_alive.max())}, run ends {sorted(ends[lab])}')
-        lines.append(ax.plot(grid, mean, color=c, lw=1.5, ls=ls)[0])
-        notes.append((short, c, tc, nr, np.mean(fin), ncr, nshow))
-    ax.axhline(0.5, color='0.6', lw=0.5, ls=':')
+            d = np.array(sorted(d)); n += 1
+            ib = np.floor((d[:, 0] - 1e-9) / BIN).astype(int); ub = np.unique(ib)
+            tb = np.array([d[ib == k, 0].mean() for k in ub]); yb = np.array([d[ib == k, 1].mean() for k in ub])
+            ax.plot(tb, yb, color=c, lw=figstyle.REP_LW if band else 0.7, alpha=figstyle.REP_ALPHA if band else 0.55, ls=ls)
+            ys.append((ub, yb))
+        if band:
+            m = min(len(y) for _, y in ys); Y = np.array([y[:m] for _, y in ys]); x = (np.arange(m) + 0.5) * BIN
+            mu, sd = Y.mean(0), Y.std(0, ddof=1); se = sd / np.sqrt(len(Y))
+            ax.fill_between(x, mu - sd, mu + sd, color=c, alpha=figstyle.SD_ALPHA, lw=0)
+            ax.fill_between(x, mu - se, mu + se, color=c, alpha=figstyle.SE_ALPHA, lw=0)
+            ax.plot(x, mu, color=c, lw=1.5, ls=ls)
+            print(f'  fig6c {short}: n={n}, A(50) {np.interp(50, x, mu):.2f}, A(1000) {np.interp(1000, x, mu):.3f}, A(1475) {np.interp(1475, x, mu):.3f}')
+        else:
+            print(f'  fig6c {short}: n={n}, bins per run {[len(y) for _, y in ys]}')
+        handles.append(ax.plot([], [], color=c, lw=1.5 if band else 0.9, ls=ls, label=f'{short} ($n={n}$)')[0])
+    ax.axhline(0.052, color='0.6', lw=0.6, ls=':')   # ideal random mixture of 270 + 317 molecules: 0.052 +- 0.019
     ax.set_xlabel('t (ps)'); ax.set_ylabel('mixing order parameter $A$'); ax.set_xlim(0, T_SHOW); ax.set_ylim(0, 0.66)
-    for k, (short, c, tc, nr, fm, ncr, nshow) in enumerate(notes):
-        t = (f'$t_{{A=0.5}}$ = {np.median(tc):.0f} ps ({len(tc)}/{nr})' if len(tc) else
-             f'final $A$ = {fm:.2f}')
-        t += f'; {nshow} shown' if nshow < nr else ''
-        lines[k].set_label(f'{short}: {t}'.replace('ML/MM original','ML/MM orig.').replace('ML/MM guard','ML/MM guard').replace('; ',', '))
-    ax.fill_between([], [], [], color='0.35', alpha=figstyle.SD_ALPHA + 0.08, lw=0, label='$\\pm$1 SD / $\\pm$SE between runs (light/dark)')
-    leg = ax.legend(loc='upper right', bbox_to_anchor=(1.04, -0.2), ncol=1, handlelength=1.6, fontsize=6.2, bbox_transform=ax.transAxes,
+    ax.set_xticks([0, 500, 1000, 1500])
+    leg = ax.legend(handles=handles, loc='upper right', bbox_to_anchor=(1.04, -0.2), ncol=1, handlelength=1.6, fontsize=6.2, bbox_transform=ax.transAxes,
                     borderaxespad=0, labelspacing=0.25)
-    for t_, c_ in zip(leg.get_texts(), [m[2] for m in models] + ['0.3']): t_.set_color(c_)
+    for t_, m_ in zip(leg.get_texts(), models): t_.set_color(m_[2])
     # ---- (d) ML/MM/MM partitioning: render + pair-treatment key (scheme: karml KARML_ML_SOLUTE solute mode, Sec. octanol)
     ax = axin(0.03, 0.32, 1.68, 1.68 * 1133 / 1100)
     for t_, xin in (('d', 0.14), ('e', 3.52), ('f', 5.12)):   # bottom-row letters on one baseline
@@ -217,10 +211,10 @@ def fig6():
                                      shrinkA=2, shrinkB=2, **kw))
     arr((4.1, 8.0), (2.0, 4.9), ML); arr((5.9, 8.0), (8.0, 4.9), ML)
     arr((3.35, 3.7), (6.65, 3.7), K)
-    CH = [r for r in load('kowlj_ab_chains_elecv3_v2v3.csv') if r['elec'] == 'v3']   # 5 frames, wet-octanol elec segment 13 states
+    CH = [r for r in load('kowlj_ab_chains_elecv3_v2v3.csv') if r['elec'] == 'v3ext']   # 5 frames, wet-octanol elec segment 13 states, weak windows 400 ps
     nfr = len({r['frame'] for r in CH})
     dgw = np.mean([float(r['dG_MBAR']) for r in CH if r['box'] == 'water']); dgo = np.mean([float(r['dG_MBAR']) for r in CH if r['box'] == 'wetoct'])
-    lkw = {r['method']: r for r in load('kowlj_c_logKow.csv')}['ML/MM/MM elec v3 (5 frames)']
+    lkw = {r['method']: r for r in load('kowlj_c_logKow.csv')}['ML/MM/MM elec v3 + ext (5 frames)']
     ax.text(2.6, 6.6, r'$\Delta G_\mathrm{w}$' + f'\n{dgw:.2f}\n32 states'.replace('-', '$-$'), ha='right', va='center', fontsize=6.5, color=ML)
     ax.text(7.4, 6.6, r'$\Delta G_\mathrm{o}$' + f'\n{dgo:.2f}\n40 states'.replace('-', '$-$'), ha='left', va='center', fontsize=6.5, color=ML)
     print(f'  fig6e: {nfr} frames, dG_w {dgw:.3f}, dG_o {dgo:.3f}, logKow {float(lkw["logKow"]):.3f} +- {float(lkw["err_tot"]):.3f} (SE and half-hysteresis)')

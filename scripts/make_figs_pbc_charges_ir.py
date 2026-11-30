@@ -503,11 +503,11 @@ def fig4():
               ('global nuclear $q$', col(NQ, 'rmse_global_nuclear'), C_GLOB, C_GLOB_T, 1.47),
               ('conf.-dep. nuclear $q$', col(NQ, 'rmse_condep_nuclear'), C_CD, C_CD, 1.16),
               ('kMDCM', col(N12, 'rmse_kmdcm'), C_KM, C_KM_T, 0.99),
-              ('DCMnet $n$=1', col(N12, 'rmse_dcmnet1'), C_FT1, C_FT1_T, 1.25),
-              ('DCMnet $n$=2, released', col(N12, 'rmse_dcmnet2'), C_FT2, C_FT2, 1.52),
-              ('DCMnet $n$=2, earlier QM9', col(N12, 'rmse_dcmnet2_t2'), C_FT2, C_FT2, 1.21),   # dashed outline: older-checkpoint init
-              ('DCMnet $n$=3', ft['rmse_dcmnet3'], HY, HY, 1.11),
-              ('DCMnet $n$=4', ft['rmse_dcmnet4'], C_FT4, C_FT4, 1.18)]
+              ('DCMnet $n$=1', col(N12, 'rmse_dcmnet1'), C_FT1, C_FT1_T, 1.17),
+              ('DCMnet $n$=2, released', col(N12, 'rmse_dcmnet2'), C_FT2, C_FT2, 1.05),
+              ('DCMnet $n$=2, earlier QM9', col(N12, 'rmse_dcmnet2_t2'), C_FT2, C_FT2, 1.13),   # dashed outline: older-checkpoint init
+              ('DCMnet $n$=3', ft['rmse_dcmnet3'], HY, HY, 0.957),
+              ('DCMnet $n$=4', ft['rmse_dcmnet4'], C_FT4, C_FT4, 1.02)]
     edges = np.linspace(0.6, 3.45, 58)
     hmax = max(np.histogram(v, edges)[0].max() for _, v, _, _, _ in models)
     nrow = len(models)
@@ -545,7 +545,7 @@ def fig4():
     pred = (ij - (shp[0] - 1) / 2) * 0.1
     assert np.abs(pred - Pp[:200]).max() < 0.06, np.abs(pred - Pp[:200]).max()
     QMp = d['dESP_qm_plane']; FTp = Fz['dESP_dimerft_released']
-    lim = float(np.ceil(max(np.abs(QMp).max(), np.abs(FTp).max()) * 10) / 10)
+    lim = float(np.ceil(max(np.abs(QMp).max(), np.percentile(np.abs(FTp), 99)) * 10) / 10)
     cm = plt.get_cmap('teal_caramel').copy(); cm.set_bad('0.88')
     ims = None
     summ = [r for r in csv.DictReader(open(ESP + 'desp_summary.csv')) if r['dimer'] == 'aco_min']
@@ -629,7 +629,7 @@ def fig4():
         e_.plot(ctr, est, color=c, ls=ls_, lw=1.1, marker='o', ms=2.5); e_.fill_between(ctr, lo, hi, color=c, alpha=0.25, lw=0)
         print(f'  (e) {nm}: 95% conformer-bootstrap half-width / rms by bin: ' + ' '.join(f'{(h-l)/2/m:.2f}' for m, l, h in zip(est, lo, hi) if np.isfinite(m)))
     e_.set_yscale('log'); e_.set_xlabel(r'distance to nearest atom (Å)', labelpad=1); e_.set_ylabel(r'rms ESP (kcal mol$^{-1}$ e$^{-1}$)')
-    e_.set_ylim(0.2, 300); e_.set_yticks([1, 10, 100])
+    e_.set_ylim(0.1, 300); e_.set_yticks([1, 10, 100])
     for n_, (k, nm, c, _) in enumerate(keys):
         _ctext(e_, 0.97, 0.97 - 0.1 * n_, nm, c, transform=e_.transAxes, ha='right', va='top', fontsize=6.8)
     e_.texts[0].set_y(0.97 - 0.1 * len(keys))
