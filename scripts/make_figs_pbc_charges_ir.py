@@ -462,7 +462,7 @@ def fig4():
     C_DF = ROLE['q_released_text']     # DCMnet fitted to dimer dESP (a different model from the monomer-fitted n=3 in (b), (d)-(f))     # amber line / darker amber for text (contrast on white) / moss
     # 7.0 x 4.6 in: at \linewidth (6.5 in) and height <= 0.46\textheight (4.14 in) the figure prints at 0.90x, so 7 pt -> 6.3 pt
     fig = plt.figure(figsize=(7.0, 4.6))
-    gs = GridSpec(1, 3, figure=fig, width_ratios=[0.62, 1.55, 2.35], left=0.005, right=0.945, top=0.955, bottom=0.565, wspace=0.12)
+    gs = GridSpec(1, 3, figure=fig, width_ratios=[0.52, 1.45, 2.55], left=0.005, right=0.935, top=0.955, bottom=0.565, wspace=0.10)
     # ---------------- (a) charge sites of the fine-tuned n=3 DCMnet (best repeat, n3_cgenff) on one liquid-phase conformer
     a = fig.add_subplot(gs[0])
     d3 = np.load(DCMR + '../v2/charges_120.npz')
@@ -474,8 +474,8 @@ def fig4():
     a.imshow(np.asarray(im), interpolation='lanczos'); a.set_xticks([]); a.set_yticks([])
     for s2 in a.spines.values():
         s2.set_visible(False)
-    a.text(0.5, -0.03, r'$q>0$', color=ROLE['q_ft4'], transform=a.transAxes, ha='center', va='top', fontsize=7)
-    a.text(0.5, -0.20, r'$q<0$', color=ROLE['q_released_text'], transform=a.transAxes, ha='center', va='top', fontsize=7)
+    a.text(0.5, -0.03, r'$q>0$', color=ROLE['mlmm'], transform=a.transAxes, ha='center', va='top', fontsize=7)
+    a.text(0.5, -0.30, r'$q<0$', color=ROLE['cgenff'], transform=a.transAxes, ha='center', va='top', fontsize=7)
     print(f'  fig4a: fine-tuned n=3 (n3_cgenff) conformer {ic}; n sites {keep.sum()}, |q| max {np.abs(q).max():.2f} e, sum q {q.sum():.1e}; POV-Ray render')
     lab(a, '(a)')
 
@@ -499,7 +499,7 @@ def fig4():
               ('kMDCM', col(N12, 'rmse_kmdcm'), C_KM, C_KM, 0.99),
               ('DCMnet $n$=1', col(N12, 'rmse_dcmnet1'), C_FT1, C_FT1_T, 1.17),
               ('DCMnet $n$=2', col(N12, 'rmse_dcmnet2'), C_FT2, C_FT2, 1.05),
-              ('DCMnet $n$=2, old QM9', col(N12, 'rmse_dcmnet2_t2'), C_FT2, C_FT2, 1.13),   # dashed outline: older-checkpoint init
+              ('DCMnet $n$=2, old', col(N12, 'rmse_dcmnet2_t2'), C_FT2, C_FT2, 1.13),   # dashed outline: older-checkpoint init
               ('DCMnet $n$=3', ft['rmse_dcmnet3'], HY, HY, 0.957),
               ('DCMnet $n$=4', ft['rmse_dcmnet4'], C_FT4, C_FT4, 1.02)]
     from matplotlib.colors import to_rgba as mpl_rgba
@@ -527,53 +527,30 @@ def fig4():
     lab(b, '(b)')
 
     # ---------------- (c) dESP maps in the dimer plane: QM, fixed charges (0), DCMnet fitted to dESP of liquid dimers; + 19-dimer comparison
-    sub = GridSpecFromSubplotSpec(2, 4, subplot_spec=gs[2], height_ratios=[1, 0.07], width_ratios=[1, 1, 1, 0.78], hspace=0.30, wspace=0.07)
-    d = np.load(ESP + 'desp_aco_min.npz')
-    Fz = np.load(FD + 'desp_dimerft_aco_min_plane.npz')
-    shp = tuple(d['plane_shape']); mask = d['plane_mask']; Zs, Rs = d['Z'], d['R']
-    ax_, ay_, c0 = d['plane_axes'][0], d['plane_axes'][1], d['plane_origin']
-    h = (shp[0] - 1) * 0.1 / 2
-    # sanity: index (i,j) <-> position c0 + ((i-n/2)*ax + (j-n/2)*ay)*0.1
-    gp = d['plane_ang']; Pp = np.stack([(gp - c0) @ ax_, (gp - c0) @ ay_], 1)
-    ii = np.flatnonzero(mask)[:200]
-    ij = np.stack([ii // shp[1], ii % shp[1]], 1)
-    pred = (ij - (shp[0] - 1) / 2) * 0.1
-    assert np.abs(pred - Pp[:200]).max() < 0.06, np.abs(pred - Pp[:200]).max()
-    QMp = d['dESP_qm_plane']; FTp = Fz['dESP_dimerft_released']
-    lim = float(np.ceil(max(np.abs(QMp).max(), np.percentile(np.abs(FTp), 99)) * 10) / 10)
-    from matplotlib.colors import LinearSegmentedColormap as _LSC
-    cm = _LSC.from_list('signgrey', ['#FFFFFF', '#B9BDC1', '#15191D']); cm.set_bad('#F4E9DA')   # grey sign map: white negative, black positive; cream: molecules
-    ims = None
-    summ = [r for r in csv.DictReader(open(ESP + 'desp_summary.csv')) if r['dimer'] == 'aco_min']
-    rms_plane = float([r for r in summ if r['grid'] == 'plane'][0]['rms_qm']); rms_surf = float([r for r in summ if r['grid'] == 'surf'][0]['rms_qm'])
-    rms_cg_plane = float([r for r in summ if r['grid'] == 'plane'][0]['rms_cgenff'])
-    eint = float(summ[0]['E_int_uncp_kcal'])
-    rmse = lambda x: float(np.sqrt(np.mean((x - QMp) ** 2)))
-    maps = (('QM', QMp, 'k', f'RMS {rms_plane:.2f}'),
-            ('fixed charges', d['dESP_cgenff_plane'], MM, f'RMSE {rmse(d["dESP_cgenff_plane"]):.2f}'),
-            (r'fitted to $\Delta$ESP', FTp, C_DF, f'RMSE {rmse(FTp):.2f}'))
-    for k, (title, arr, tc, note) in enumerate(maps):
-        ax = fig.add_subplot(sub[0, k])
-        full = np.full(mask.shape, np.nan); full[mask] = arr
-        ims = ax.imshow(full.reshape(shp).T, origin='lower', extent=[-h, h, -h, h], cmap=cm, vmin=-lim, vmax=lim, interpolation='nearest')
-        Pa = np.stack([(Rs - c0) @ ax_, (Rs - c0) @ ay_], 1)
-        for z_, ms, fc in ((6, 2.6, '0.25'), (8, 3.1, '0.25'), (1, 1.5, '0.8')):
-            m = Zs == z_
-            ax.plot(Pa[m, 0], Pa[m, 1], 'o', ms=ms, mfc=fc, mec='k', mew=0.3, zorder=3)
-        ax.set_xlim(-5.2, 5.2); ax.set_ylim(-5.2, 5.2); ax.set_aspect('equal'); ax.set_xticks([]); ax.set_yticks([])
-        ax.set_title(title, fontsize=7, pad=2, color=tc)
-        ax.text(0.5, 0.025, note, transform=ax.transAxes, fontsize=6.8, ha='center', va='bottom', color=tc, linespacing=0.95)
+    sub = GridSpecFromSubplotSpec(2, 4, subplot_spec=gs[2], height_ratios=[1, 0.045], width_ratios=[1, 1, 1, 0.72], hspace=0.10, wspace=0.07)
+    z = np.load(FD + 'desp_dimer0010_ls.npz')
+    shp = tuple(z['shape']); mask = z['mask']; u1, u2 = z['axes'][0], z['axes'][1]; c0 = z['origin']; Zs, Rs = z['Z'], z['R']
+    Pp = np.stack([(z['xyz'] - c0) @ u1, (z['xyz'] - c0) @ u2], 1); QMp, FTp = z['qm'], z['fit']
+    ii = np.flatnonzero(mask); step = 0.1; ij = np.stack([ii // shp[1], ii % shp[1]], 1); off = (Pp - ij * step).mean(0)
+    assert np.abs(Pp - ij * step - off).max() < 1e-3, 'grid order'
+    lim = 3.0; cm = plt.get_cmap('teal_caramel').copy(); cm.set_bad('0.88'); rmse = lambda q: float(np.sqrt(np.mean(q ** 2)))
+    pos = np.stack([(Rs - c0) @ u1, (Rs - c0) @ u2], 1); mid = 0.5 * (pos[:10].mean(0) + pos[10:].mean(0))
+    # drawn rotated by 90 deg (the dimer axis upright) so that the portrait panels are filled
+    for k, (title, arr, tc) in enumerate((('QM', QMp, 'k'), ('DCMnet', FTp, C_DF), ('DCMnet \u2212 QM', FTp - QMp, C_DF))):
+        ax = fig.add_subplot(sub[0, k]); full = np.full(mask.shape, np.nan); full[mask] = arr; F = full.reshape(shp)      # F[i, j]: u1 = i, u2 = j
+        x1 = off[0] + step * np.array([-0.5, shp[0] - 0.5]); y1 = off[1] + step * np.array([-0.5, shp[1] - 0.5])
+        ims = ax.imshow(F, origin='lower', extent=[y1[0], y1[1], x1[0], x1[1]], cmap=cm, vmin=-lim, vmax=lim, interpolation='nearest')
+        for z_, ms, fc in ((6, 2.8, '0.25'), (8, 3.4, '0.25'), (1, 1.6, '0.8')):
+            m = Zs == z_; ax.plot(pos[m, 1], pos[m, 0], 'o', ms=ms, mfc=fc, mec='k', mew=0.3, zorder=3, ls='none')
+        ax.set_aspect('equal'); ax.set_xticks([]); ax.set_yticks([]); ax.grid(False)
+        bb = ax.get_subplotspec().get_position(fig); hw = 3.65; hh = hw * (bb.height * 4.6) / (bb.width * 7.0); ax.set_xlim(mid[1] - hw, mid[1] + hw); ax.set_ylim(mid[0] - hh, mid[0] + hh)
+        ax.set_title(title, fontsize=7, pad=3, color=tc)
         if k == 0:
-            ax.text(-0.02, 1.2, '(c)', transform=ax.transAxes, fontsize=8, fontweight='bold', ha='left', va='bottom')
-            ax.plot([-4.9, -2.9], [4.6, 4.6], '-', color='k', lw=0.8); ax.text(-3.9, 4.4, '2 Å', fontsize=6.8, ha='center', va='top')
-    print(f'  (c) dimer-FT DCMnet (from released) on aco_min plane: rms {np.sqrt(np.mean(FTp**2)):.3f}, RMSE vs QM {rmse(FTp):.3f} (fixed charges: {rmse(d["dESP_cgenff_plane"]):.3f} = QM RMS), '
-          f'Pearson {np.corrcoef(FTp, QMp)[0,1]:.2f}; vs CP-QM {np.sqrt(np.mean((FTp-Fz["dESP_qm_cp"])**2)):.3f}; from monomer-FT n=3: {rmse(Fz["dESP_dimerft_n3"]):.3f}; '
-          f'colour limit +-{lim} (max|QM| {np.abs(QMp).max():.2f}, max|fit| {np.abs(FTp).max():.2f})')
-    cax = fig.add_subplot(sub[1, :3])
-    cb = fig.colorbar(ims, cax=cax, orientation='horizontal')
-    cb.set_label(r'$\Delta$ESP = ESP(AB) $-$ ESP(A) $-$ ESP(B)  (kcal mol$^{-1}$ e$^{-1}$)', fontsize=7, labelpad=1)
-    cb.ax.tick_params(labelsize=6.8)
-    print(f'  dESP aco_min: plane RMS QM {rms_plane:.3f} (fixed {rms_cg_plane:.1e}), surface RMS QM {rms_surf:.3f}; E_int(uncp) {eint:.2f} kcal/mol')
+            ax.text(-0.02, 1.015, '(c)', transform=ax.transAxes, fontsize=8, fontweight='bold', ha='left', va='bottom')
+            xb, yb = mid[1] - hw + 0.5, mid[0] - hh + 0.6; ax.plot([xb, xb + 2], [yb, yb], '-', color='k', lw=1.0); ax.text(xb + 1, yb + 0.15, '2 \u00c5', fontsize=6.8, ha='center', va='bottom')
+    print(f'  (c) dimer 0010: RMS QM {rmse(QMp):.3f}, RMSE fit {rmse(FTp-QMp):.3f}, max|QM| {np.abs(QMp).max():.2f}; scale +-{lim}')
+    cax = fig.add_subplot(sub[1, :3]); cb = fig.colorbar(ims, cax=cax, orientation='horizontal', extend='both', ticks=[-3, -2, -1, 0, 1, 2, 3])
+    cb.set_label(r'polarization potential $\Delta$ESP (kcal mol$^{-1}$ e$^{-1}$)', fontsize=7.5, labelpad=1); cb.ax.tick_params(labelsize=6.8)
     # 19 dimers: RMSE against QM of fixed charges (= RMS of QM dESP) and of the dESP-fitted DCMnet, paired per dimer
     S = load('desp_dimers19_ls.csv')
     qv, fv = col(S, 'qm'), col(S, 'res_dimerft'); ids = [r['id'] for r in S]
@@ -581,16 +558,16 @@ def fig4():
     for x0, y0 in zip(qv, fv):
         e_.plot([0, 1], [x0, y0], color='0.7', lw=0.5, zorder=1)
     e_.plot(np.zeros_like(qv), qv, 'o', ms=2.8, mfc=MM, mec='none', zorder=2); e_.plot(np.ones_like(fv), fv, 'o', ms=2.8, mfc=C_DF, mec='none', zorder=2)
-    kk = ids.index('0018')
+    kk = ids.index('0010')
     e_.plot([0, 1], [qv[kk], fv[kk]], 'o', ms=5, mfc='none', mec='k', mew=0.6, zorder=3)
     e_.set_xlim(-0.45, 1.45); e_.set_xticks([0, 1]); e_.set_xticklabels([f'fixed\n{qv.mean():.2f}', f'fitted\n{fv.mean():.2f}'], fontsize=6.8)
     for t_, cc in zip(e_.get_xticklabels(), (MM, C_DF)):
         t_.set_color(cc)
     e_.set_ylim(0, 1.25); e_.set_yticks([0, 0.5, 1.0]); e_.yaxis.tick_right(); e_.yaxis.set_label_position('right')
-    e_.set_ylabel(r'RMSE (kcal mol$^{-1}$ e$^{-1}$)', fontsize=6.8, labelpad=2)
+    e_.set_ylabel(r'RMSE (kcal mol$^{-1}$ e$^{-1}$)', fontsize=6.8, labelpad=5)
     e_.set_title('19 dimers', fontsize=7, pad=2)
     print(f'  (c) 19 dimers (ls plane): fixed RMSE = QM RMS {qv.mean():.3f} +- {qv.std(ddof=1):.3f} (SD); dESP-fit {fv.mean():.3f} +- {fv.std(ddof=1):.3f}; '
-          f'paired diff {np.mean(fv-qv):+.3f} +- {np.std(fv-qv, ddof=1)/np.sqrt(len(fv)):.3f} (SE); fit better on {np.sum(fv < qv)}/{len(fv)}; circled = 0018 (map)')
+          f'paired diff {np.mean(fv-qv):+.3f} +- {np.std(fv-qv, ddof=1)/np.sqrt(len(fv)):.3f} (SE); fit better on {np.sum(fv < qv)}/{len(fv)}; circled = 0010 (map)')
 
     # ---------------- row 2: point-wise analysis (distance dependence, 1/r)
     P = np.load(DCMR + 'esp_points_distance.npz', allow_pickle=False)

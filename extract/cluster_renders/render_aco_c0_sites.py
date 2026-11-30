@@ -1,4 +1,4 @@
-"""POV-Ray render of acetone conformer 0 with fine-tuned n=3 DCMnet sites (positive dark purple, negative light purple; radius ~ |q|).
+"""POV-Ray render of acetone conformer 0 with fine-tuned n=3 DCMnet sites (positive caramel, negative teal; radius ~ |q|).
 Same pipeline as render_gallery.py (scene() from mmml-livebox, fixed orthographic FOV, no shadow plane, transparent bg)."""
 import re, subprocess, sys
 from pathlib import Path
@@ -11,7 +11,7 @@ POV_INC = "<micromamba>/envs/povray/share/povray-3.7/include"
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 OUT = Path(sys.argv[1]); OUT.mkdir(parents=True, exist_ok=True)
 RP.COLORS.update({"C": (0.18, 0.20, 0.23), "O": (0.42, 0.45, 0.50), "H": (0.95, 0.92, 0.86)})
-CAR, TEAL = (0.290, 0.102, 0.243), (0.831, 0.639, 0.784)    # dark / light DCMnet purple (figstyle q_ft4, q_released): q>0, q<0
+CAR, TEAL = (0.706, 0.345, 0.106), (0.0, 0.565, 0.561)    # #B4581B, #00908F
 d = np.load("data/analysis/dcmnet_rescore/v2/charges_120.npz")
 ic = 0
 Z = d["Z"]; R = d["R"][ic].astype(float); q = d["q_n3_cgenff"][ic].astype(float); P = d["p_n3_cgenff"][ic].astype(float)
