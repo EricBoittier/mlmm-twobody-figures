@@ -11,6 +11,7 @@ python tests/smoke_test.py     # or: make smoke  -> clean venv + fresh clone + f
 ```
 
 ## Layout
+- `supplement/supplement.pdf`: data supplement of the manuscript (figures D1-D10, tables D1-D4, run provenance); `supplement.tex` is its source, figures are copied from `out/`.
 - `scripts/` figure scripts (the manuscript repo's `make_fig*.py`, with data paths rewritten to `data/` and output to `out/`),
   plus small vendored helpers (`acodcm_helpers.py`, `acodcm_exp_ir.py`); `figstyle.py` is the plotting-style module of the mmml package
   (only matplotlib/numpy are needed); `esp_boot.py` the conformer-bootstrap helper.

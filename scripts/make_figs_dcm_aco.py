@@ -171,7 +171,7 @@ def density(ax,f,exp,exp_lab,disc,ylim):
 PUR=ROLE['acetone']   # purple (#8E3578): RI-MP2 transfer model
 RED=ROLE['charmm']   # red (#811206): contact-repaired DCM model
 B2_EXTRA=[('mlmm_untrunc',ML,':','ML/MM, LJ tail'),('mlmm_lam_eps_untrunc',LAM,':',r'$\lambda_\epsilon$-scaled, LJ tail'),
-          ('mlmm_mp2_lam_eps_untrunc',PUR,'-.',r'$\lambda_\epsilon$-scaled RI-MP2, LJ tail'),('mlmm_contact_repaired',RED,(0,(5,1.5,1,1.5,1,1.5)),'contact-repaired ML/MM')]
+          ('mlmm_contact_repaired',RED,(0,(5,1.5,1,1.5,1,1.5)),'contact-repaired ML/MM')]
 def b2(ax,f,exp_series,exp_lab,exp_val_series,exp2=None):
     R=load(f); fx=f.replace('.csv','_extra.csv')
     if os.path.exists(FD+fx): R+= [r for r in load(fx) if r['series'] not in {x['series'] for x in R}]   # extra series (B2_table.csv rows)

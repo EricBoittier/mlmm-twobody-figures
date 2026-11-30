@@ -1,0 +1,216 @@
+\documentclass[10pt]{article}
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage{graphicx,booktabs,amsmath,amssymb,longtable,pdflscape,array,xcolor}
+\usepackage{hyperref}
+\newcommand{\kcal}{kcal\,mol$^{-1}$}\newcommand{\kcalA}{kcal\,mol$^{-1}$\,\AA$^{-1}$}\newcommand{\wavenum}{cm$^{-1}$}
+\renewcommand{\thefigure}{D\arabic{figure}}\renewcommand{\thetable}{D\arabic{table}}
+\title{Data supplement: figures D1--D10, tables D1--D4 and run provenance}\date{}
+\begin{document}\maketitle
+Supplement to the manuscript on periodic explicit two-body ML/MM simulations. Every figure is redrawn by \texttt{reproduce\_all.py} from \texttt{data/}. ``Main text'' and ``SI'' refer to the manuscript.
+\begin{figure}[!htbp]\centering
+\includegraphics[width=0.8\linewidth]{figures/fig02_data.pdf}
+\caption{Data generation and reference-level accuracy for DCM (top)
+  and acetone (bottom). (a,d) Periodic liquid box sampled with
+  PET-MAD-xs, one extracted dimer highlighted. (b,e) Centroid
+  separation $R_{AB}$ of training (filled) and validation (outline)
+  dimers. (c,f) Energy parity of the ML models against PET-OMol-L,
+  validation set.}
+\label{si:fig:data}
+\end{figure}
+\clearpage
+\begin{figure}[!htbp]\centering
+\includegraphics[width=0.85\linewidth]{figures/figS02_force_parity.pdf}
+\caption{Force parity ($F_{\rm ML}$ against $F_{\rm ref}$, \kcalA)
+  of the ML models against PET-OMol-L, validation sets: DCM (top),
+  acetone (bottom); monomers (left), dimers (right). Colour: point
+  density.}
+\label{si:fig:force-parity}
+\end{figure}
+\clearpage
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth]{figures/figS03_rotation_maps.pdf}
+\caption{Rigid dimer maps over centroid separation $R$ (3--8~\AA) and
+  rotation angle $\theta$ (10$^\circ$ steps, 936 geometries per map)
+  for DCM (top) and acetone (bottom): PET-OMol-L, the ML model, and
+  their difference. Grey: atomic contacts below 1.4~\AA.}
+\label{si:fig:rotation}
+\end{figure}
+\clearpage
+\begin{figure}[!htbp]\centering
+\includegraphics[width=0.6\linewidth]{figures/figS04_stress_fd.pdf}
+\caption{Maximum deviation $|\Delta\sigma|$ (atm) between the analytic
+  configurational stress and central finite differences of the energy
+  as a function of the strain step (both axes logarithmic), for DCM
+  (green) and acetone (purple), float32 and float64 ML evaluation.}
+\label{si:fig:stress}
+\end{figure}
+\clearpage
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth]{figures/fig03_engines.pdf}
+\caption{Two engines, one checkpoint. (a) Atomic forces, CHARMM/MLpot
+  against JAX-MD (float32), identical frames; float32 MAE and maximum and float64 maximum of $|\Delta F|$ (\kcalA). (b)
+  RMS (bars) and maximum (triangles) of the JAX-MD$-$CHARMM configurational pressure, 20 identical frames of three systems, by JAX-MD precision. (c) Total-energy change in a 1~ns CHARMM/MLpot NVE
+  run (thin line; bold line and band: mean $\pm$1 SD in 40 log-spaced bins). (d) MD-loop
+  throughput on an RTX~5090, DCM (308 molecules) and acetone (266), 0.5~fs: CHARMM/MLpot NVE; JAX-MD NVE (float32 network, 64-bit state), NVE float64 and NVT float32 (hatched).}
+\label{si:fig:engines}
+\end{figure}
+\clearpage
+\begin{figure}[!htbp]\centering
+\includegraphics[width=0.6\linewidth]{figures/figS06_msd.pdf}
+\caption{Centre-of-mass mean-squared displacements, NVT ML/MM, DCM and
+  acetone (one 900~ps trajectory each); dashed lines: 20--200~ps fit
+  interval; bands: $\pm$SE over three consecutive 300~ps segments,
+  shown to 300~ps.}
+\label{si:fig:msd}
+\end{figure}
+\clearpage
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/figS_fq_overlay.pdf}
+\caption{Total structure factors $F(Q)=S(Q)-1$ of liquid DCM (NVT, experimental density): ML/MM (orange), CGenFF (blue-green) and experiment (open circles). (a) Neutron weights for CD$_2$Cl$_2$ ($b_{\rm C}=6.646$, $b_{\rm D}=6.671$, $b_{\rm Cl}=9.577$~fm); (b) X-ray weights (Waasmaier--Kirfel form factors).}
+\label{si:fig:fq}
+\end{figure}
+\clearpage
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth]{figures/figS08_ir_full.pdf}
+\caption{Normalized infrared spectra (500--3200~\wavenum) of DCM (top)
+  and acetone (bottom) at 300~K: ML/MM liquid with fixed charges and
+  learned dipoles, ML/MM gas, full CGenFF and experiment (black).}
+\label{si:fig:irfull}
+\end{figure}
+\clearpage
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth]{figures/figS16_ir_budget.pdf}
+\caption{(a) Gas-to-liquid shift of the C=O band for four estimators; error bars: bootstrap SE; black line: experiment; $^\dagger$different dipole models for ML/MM and CGenFF. (b) C=O bond-coordinate peak of nine gas runs against vibrational temperature, linear fit (slope $-0.045\pm0.009$~\wavenum\,K$^{-1}$); square: float64 run. (c) Uncertainty contributions to the 300~K ML/MM bond-coordinate shift (yellow: not an SE of the MD shift).}
+\label{si:fig:irbudget}
+\end{figure}
+\clearpage
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth]{figures/figS11_defects.pdf}
+\caption{Defect paths before (dashed) and after (solid) targeted
+  repair; symbols: reference. (a) DCM H$_2$-elimination path relative to $d({\rm H{-}H})=1.8$~\AA, RI-MP2/def2-TZVP. (b) DCM H$\cdots$Cl
+  contact approach of rigid monomers, production model and model with the contact dimers added, PET-OMol-L; dotted: energy cap of the contact labels (346~\kcal). (c) Acetone C$-$H stretch relative to the minimum, RI-MP2.}
+\label{si:fig:defects}
+\end{figure}
+\clearpage
+\begin{table}[!htbp]\centering\small
+\caption{Cutoff grid: CHARMM+MLpot NVE on an RTX~5090 (36~\AA\ NpT boxes, 0.5~fs). Cost relative to $r_{\rm h}=6$~\AA, same MM endpoint; $|\Delta E|/N$ against $r_{\rm h}=8$~\AA, float64.}
+\label{si:tab:cutoffgrid}
+\begin{tabular}{llrrrr}\toprule
+System & $r_{\rm h}$ (\AA) & MM end (\AA) & ns\,day$^{-1}$ & cost vs $r_{\rm h}=6$ & $|\Delta E|/N$ (\kcal)\\\midrule
+DCM (439) & 6 & 11 & 1.11 & 1.00 & 0.57\\
+ & 7 & 11 & 0.99 & 1.12 & 0.29\\
+ & 8 & 11 & 0.87 & 1.27 & ---\\
+\midrule
+Acetone (379) & 6 & 10.5 & 0.39 & 1.00 & 0.84\\
+ & 7 & 10.5 & 0.35 & 1.11 & 0.44\\
+ & 8 & 10.5 & 0.31 & 1.26 & ---\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]\centering\small
+\caption{NVE time-step controls (float64, one stored 32~\AA\ frame per
+  liquid, about 2~ps per step size, pair lists rebuilt every
+  2.5~fs). Drift in \kcal\,ps$^{-1}$ per molecule.}
+\label{si:tab:timestep}
+\begin{tabular}{lrrr}\toprule
+Liquid & $\Delta t$ (fs) & $\sigma(E_{\rm tot})/\sigma(E_{\rm kin})$ & Drift\\\midrule
+DCM & 0.25 & 0.00231 & $+1.5\times10^{-6}$\\
+DCM & 0.50 & 0.00785 & $-4.7\times10^{-5}$\\
+DCM & 1.00 & 0.0365 & $+8.1\times10^{-5}$\\
+DCM & 1.50 & 0.0904 & $-9.5\times10^{-5}$\\
+Acetone & 0.25 & 0.00286 & $-1.9\times10^{-5}$\\
+Acetone & 0.50 & 0.0118 & $-7.3\times10^{-5}$\\
+Acetone & 1.00 & 0.0452 & $+8.9\times10^{-5}$\\
+Acetone & 1.50 & 0.109 & $+1.8\times10^{-3}$\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]\centering\small
+\caption{64-bit NVE replicas (0.5~fs): total-energy slope per molecule (\kcal\,ns$^{-1}$) and residual SD about the linear fit (\kcal); mean $\pm$ SD between the $n$ replicas.}
+\label{si:tab:conserv64}
+\begin{tabular}{llrrcc}\toprule
+Liquid & Engine & $n$ & Length (ps) & Slope ($10^{-3}$) & Residual SD ($10^{-4}$)\\\midrule
+DCM & CHARMM/MLpot & 4 & 50 & $-2.4\pm6.4$ & $5.9\pm0.2$\\
+DCM & JAX-MD & 4 & 50 & $-4.4\pm6.1$ & $4.65\pm0.30$\\
+Acetone & CHARMM/MLpot & 3 & 40 & $+1.8\pm2.3$ & $10.0\pm0.8$\\
+Acetone & JAX-MD & 3 & 40 & $-17.4\pm6.2$ & $10.3\pm0.5$\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]\centering\small
+\caption{DMC zero-point energies and dimer $D_0$ of the repaired DCM model (5~au; $\pm$: block SE; $D_0$ with the 20\,000-walker monomer).}
+\label{tab:dmc-dcm}
+\begin{tabular}{lrrr}\toprule
+System & Walkers & $E_0$ (\wavenum) & $D_0$ (\kcal)\\\midrule
+Monomer & 20\,000 & $6481.7\pm1.8$ & ---\\
+Dimer, seed 0 / seed 1 & 20\,000 & $13161\pm6$ / $13119\pm4$ & $3.00$ / $3.12$\\
+Dimer, harmonic & --- & --- & $3.09$\\
+Monomer & 200\,000 & $6472.5\pm0.7$ & ---\\
+Dimer, seed 0 / seed 1 & 100\,000 & $13128\pm4$ / $13135\pm3$ & $3.09$ / $3.07$\\
+Dimer & 400\,000 & $13129\pm2$ & $3.09$\\
+Dimer & $10^6$ & $13126\pm1$ & $3.10$\\\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\section{Run provenance}
+\label{si:sec:provenance}
+Table~\ref{si:tab:provenance} lists, for each family of runs behind a figure, table or quoted number, the engine and
+precision, code tree, checkpoint, seeds, thermostat and barostat, run length and hardware. CHARMM/MLpot runs used the default environment (float32 configuration; JAX x64 in-process, so the ML evaluation is promoted to float64: the callback passes a float64 cell and positions). Unless stated, the step is
+0.5~fs and the checkpoints are the EMA parameters of the stated epoch (SHA-256 prefix). Code trees are local working
+trees from which karml v0.1.0 was cut as a snapshot without inherited history, so their commits are not ancestors of the
+tag; for the changes that matter here (JAX-MD time-step unit, CHARMM velocity seeding, strain-virial hook, lattice
+virial, molecule-pair MM path) a corresponding change is present in the tagged source, but equivalence was not tested.
+The tagged velocity-seed code applies \texttt{ISEED} only for CHARMM c52a1 and later; the production library was c49.
+Trees: L1 = \texttt{mmml-livebox} \texttt{b1d23f655}; L2 = L1 plus the velocity-seed fix \texttt{b21830abd};
+P1 = \texttt{mmml-perf} \texttt{0396f82e6}, which contains the time-step fix \texttt{f75310ec9}; S1 = \texttt{mmml-speed}
+\texttt{f67e18c5d} (P1 plus the analytic lattice virial); D1 = \texttt{mmml-s1-push-dtfix} \texttt{f44ee62cd}.
+Logged code hashes of the water/methanol runs: \texttt{c31f79f38}, \texttt{11cb630e1}, \texttt{37f8f2a10}, \texttt{93466e43f}, \texttt{f75310ec9}, \texttt{d472b5ddd}; of the K$_{\rm ow}$ chains: \texttt{35419a2ff}, \texttt{0133c8b9b}, \texttt{141d32d24} (frame 0 chains) and \texttt{0396f82e6} (later frames and the elec.\ schedule runs, which used an uncommitted edit of this tree); all contain \texttt{f75310ec9}.
+Checkpoints: DCM ep.\ 140 \texttt{f3026c84}; acetone ep.\ 144 \texttt{75ffff04}; water/methanol ep.\ 59 \texttt{9f259acc}
+(slab mixing: ep.\ 53 \texttt{56642b5b}, ep.\ 58 \texttt{e276d607}); K$_{\rm ow}$ student ep.\ 200 \texttt{33658b7d}.
+Stacks: E0 = JAX 0.11.1, JAX-MD 0.2.29 (karml pin); E2 = JAX 0.12.1, JAX-MD commit \texttt{a279379} (unreleased), used for
+the NpT density replicas and for the acetone NVE repeats. Fast = molecule-pair MM path with dimer cap 1.15 (the analytic
+lattice virial is used only in NpT), float32 network, 64-bit state, matmul precision \texttt{highest}, TF32 off.
+``clock'' = predates \texttt{b21830abd}: any Boltzmann draw was seeded from the system clock, so the stored restart, not
+the seed, reproduces the run. MTK-NHC = Nos\'e--Hoover chain (3), barostat 5~ps, thermostat 50~fs.
+
+{\scriptsize
+\setlength{\tabcolsep}{1.8pt}
+\begin{landscape}
+\begin{longtable}{@{}p{0.025\linewidth}>{\raggedright\arraybackslash}p{0.15\linewidth}>{\raggedright\arraybackslash}p{0.125\linewidth}>{\raggedright\arraybackslash}p{0.15\linewidth}>{\raggedright\arraybackslash}p{0.13\linewidth}>{\raggedright\arraybackslash}p{0.12\linewidth}>{\raggedright\arraybackslash}p{0.11\linewidth}>{\raggedright\arraybackslash}p{0.15\linewidth}@{}}
+\caption{Provenance of the simulation families (abbreviations in the text above).}
+\label{si:tab:provenance}\\
+\toprule
+ & Family & System & Engine, precision & Code tree & Checkpoint & Seeds & Length $\times$ $n$; hardware\\\midrule
+\endfirsthead
+\multicolumn{8}{@{}l}{\textit{Table~\ref{si:tab:provenance}, continued.}}\\\toprule
+ & Family & System & Engine, precision & Code tree & Checkpoint & Seeds & Length $\times$ $n$; hardware\\\midrule
+\endhead
+\bottomrule
+\endfoot
+1 & NVE 1~ns, original (Fig.~1b) & DCM 308, acetone 266; 32~\AA & CHARMM/MLpot, default env.; NVE & L1 & DCM, acetone & 123, clock & 1~ns $\times$ 1 each; GPU not logged\\
+2 & NVE 1~ns repeats, DCM (Fig.~1b) & DCM 308; NVT frames 1248 and 1172~ps & CHARMM/MLpot; NVE & L1 (1248); L2 (1172) & DCM & 223 (clock); 242 & 1~ns $\times$ 2; RTX~5090, driver 580\\
+3 & NVE 1~ns repeats, acetone & Acetone 266; states of row 9 & CHARMM/MLpot; NVE & L1 (p1); L2 (p2) & acetone & 231 (clock); 233 & 1~ns $\times$ 2; RTX~5090, driver 580\\
+4 & NVT, IR, LJ scans, MP2 liquids & DCM 308, acetone 266; 32~\AA & CHARMM/MLpot; NVT, NVE & L1 (hash not logged) & DCM, acetone; MP2 ep.\ 400, 397 & not logged & 40~ps--1~ns; not logged\\
+5 & NpT replicas (Figs~3a, 5a; SI NpT table) & DCM 439, acetone 379; 36~\AA & CHARMM/MLpot; CPT, piston 5~ps$^{-1}$ & L1 (hash not logged) & DCM, acetone & 123, 2, 5; 3, 4, 5 (predates fix) & 150--500 ps $\times$ 6; RTX~5090, 4090\\
+6 & 64-bit NVE, both engines & DCM 308 ($\times$4), acetone 266 ($\times$3) & CHARMM/MLpot and JAX-MD, float64 (JAX: DCM atom-pair, acetone fast) & D1; acetone JAX: S1 inferred & DCM, acetone & not logged & 50, 40 ps; 5090, 3090~Ti, 3090 (drivers 580, 550)\\
+7 & DCM EOS, 1~ns NVT pressure runs & DCM 439 (21 runs), 1482 & JAX-MD NVT; fast, no virial & P1 (hash not in logs) & DCM & Packmol 11--13, 21--23 & 40~ps $\times$ 21, 1~ns $\times$ 3; 5090, 3090~Ti, Titan~Xp, 3080\\
+8 & JAX-MD NpT replicas (Figs~3a, 5a) & DCM 439 (3), acetone 379 (3) & JAX-MD NpT, MTK-NHC; fast, E2 & S1 & DCM, acetone & Packmol 21, 12, 13; 31--33 & 500--1000 ps $\times$ 6; 2080~Ti, 3090~Ti, 3090\\
+9 & NVE 1~ns, acetone (Fig.~1b) & Acetone 266; 100~ps NVT start & JAX-MD NVE; fast float32; fast with ML float64 & S1, E2 & acetone & Packmol 41, 42; MD 777 & 1~ns $\times$ 4; 3080 (float32), 3090~Ti, 3090 (float64)\\
+10 & Acetone 378/379/380 NpT & 9 replicas, common start & JAX-MD NpT, MTK-NHC; fast, E2 & S1-equivalent (hash not logged) & acetone & velocity seeds $1000N_0+$offset & 500~ps $\times$ 9; sciCORE, GPU not logged\\
+11 & Stack and path audits & Acetone 379; 8-molecule cluster & JAX-MD, float64; E0 vs.\ E2; slow vs.\ fast & P1, S1 (sciCORE tree not logged) & acetone & shared start & 1.5--40 ps; H200\\
+12 & Acetone charge models & Acetone 379, 4 models $\times$ 3 & JAX-MD NpT, NVT, NVE; fast; E2 (stack not reconciled) & sciCORE tree (not logged) & acetone & not logged & 220 + 20 ps $\times$ 12; H200 (NpT), A100 (NVE)\\
+13 & Water/methanol (Table~4, Fig.~7) & 900/399 mol; NpT 38~\AA; slab 589 mol & JAX-MD NVT, NHC NpT; standard path & P1-lineage (hashes in text) & ep.\ 59 (slab 53, 58, 200) & per run (manifests) & 100 ps $\times$ 64, 2, 5; slab 10 runs (ep.\ 53, 58; 2080~Ti--5090) and 1.5~ns $\times$ 3 (ep.\ 200, seeds 11--13; H200)\\
+14 & K$_{\rm ow}$ chains (Fig.~7) & 2131 H$_2$O + MeOH; wet octanol; 5 frames, fwd/rev & JAX-MD alchemical NVT, 292.15~K; standard path & P1-lineage (hashes in text); uncommitted schedule edit & ep.\ 200 & 10000 + window & 100 ps per window (400 ps for the ML-to-MM and $\lambda_{\rm elec}=0.9$--0.5 windows of wet octanol), 5 frames $\times$ fwd/rev; 4090, 3090~Ti, 3080, 2080~Ti; extension: 3080 (electrostatics), sciCORE (ML-to-MM)\\
+15 & i-PI NpT (DCM) & DCM 439; 36.3~\AA & i-PI \texttt{ff5f6cf}, BZP + SVR, karml client & P1 & DCM & 2101/2102 & 100 ps $\times$ 1; not logged\\
+16 & Gas phase; time-step sweep & Monomers (32 per box) & Own JAX BAOAB/Verlet (CPU); CHARMM 8-molecule boxes & not logged & DCM, acetone & 7, 11--18 (IR gas) & 40--100 ps $\times$ 1280, 15\\
+17 & DMC (Fig.~2) & Monomers, dimers & Unguided DMC, single precision, bucket 1024 & not logged & repaired DCM ep.\ 400, acetone ep.\ 398 & per run (SI tables) & 55 runs; 5090, 4090 (driver 580.126), 3080, 2080~Ti\\
+18 & Classical reference & OpenMM (TIP3P/CGenFF, PME); CHARMM c48b2 & OpenMM; CHARMM (CPU, 16 cores) & not logged & -- & not logged & up to 4.3~ns/window; 1.1~ns (CGenFF NpT)\\
+\end{longtable}
+\end{landscape}
+}
+
+
+
+\end{document}
