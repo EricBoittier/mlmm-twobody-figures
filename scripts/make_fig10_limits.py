@@ -43,9 +43,9 @@ used = ['PET-OMol-L'] + [l for l in ('wB97M-V', 'DLPNO-MP2') if any(q['level'] =
 for k, l in enumerate(used):
     _, c, mk, fill = next(t for t in LV if t[0] == l); ax.plot([], [], mk, ms=4, mfc=c if fill else 'w', mec=c, ls='none', label=LBL.get(l, l))
 ax.legend(loc='upper right', fontsize=6, handletextpad=0.2, borderaxespad=0.2, labelspacing=0.25)
-ax.axhline(0, color=ROLE['charmm'], lw=1.3, zorder=1); ax.text(0.5, -0.068, 'red: CHARMM (pairwise), 0', color=ROLE['charmm'], fontsize=6.3, ha='center', va='center')
+ax.axhline(0, color=ROLE['charmm'], lw=1.3, zorder=1); ax.text(0.5, 0.025, 'red: CHARMM (pairwise), 0', color=ROLE['charmm'], fontsize=6.3, ha='center', va='bottom', transform=ax.transAxes)
 ax.set_xticks([0, 1]); ax.set_xticklabels(['DCM', 'acetone']); ax.set_xlim(-0.5, 1.5); ax.set_ylabel(r'$E_\mathrm{many\text{-}body}$ (kcal mol$^{-1}$ per molecule)', labelpad=1)
-yy = [float(q['Emb_per_mol_kcal']) for q in M] + [float(q['Emb_per_mol_kcal']) for q in Q]; ax.set_ylim(min(-0.085, min(yy) - 0.03), max(0.19, max(yy) + 0.03))
+yy = [float(q['Emb_per_mol_kcal']) for q in M] + [float(q['Emb_per_mol_kcal']) for q in Q]; ax.set_ylim(min(-0.085, min(yy) - 0.05), max(0.20, max(yy) + 0.05))
 # (c) throughput
 ax = fig.add_axes([0.735, 0.16, 0.258, 0.74]); letter(0.68, 0.985, '(c)'); P = load(FD / 'limits/throughput.csv'); eng = ['CHARMM/MLpot', 'JAX-MD', 'JAX-MD fast path', 'CGenFF (16 CPU cores)']
 lab = ['CHARMM/\nMLpot', 'JAX-MD', 'JAX-MD\nfast path', 'CGenFF\n16 cores']; col = [ROLE['charmm'], ROLE['jaxmd'], ROLE['jaxmd'], CG]
