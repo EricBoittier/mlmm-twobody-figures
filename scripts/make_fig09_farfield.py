@@ -47,7 +47,7 @@ def farfield_panel(ax, P=None, show_guides=True):
     if show_guides:
         x = np.array([6.0, 9.4]); r0, y0 = rms_by_r(P, 'V_fixed'); yref = y0[np.argmin(abs(r0 - 6.0))] * 0.55
         ax.plot(x, yref * (x / 6.0) ** -2, color='0.55', lw=0.7); ax.text(6.1, yref * 0.62, r'$\propto r^{-2}$', fontsize=6, ha='left', va='top', color='0.4')
-        ax.plot(x, yref * 3 * (x / 6.0) ** -1, color='0.55', lw=0.7); ax.text(7.2, yref * 3 * (7.2 / 6.0) ** -1 * 1.1, r'$\propto r^{-1}$', fontsize=6, ha='left', va='bottom', color='0.4')
+        ax.plot(x, yref * 3 * (x / 6.0) ** -1, color='0.55', lw=0.7); ax.text(9.2, yref * 3 * (9.2 / 6.0) ** -1 * 0.95, r'$\propto r^{-1}$', fontsize=6, ha='right', va='top', color='0.4')
     ax.set_xscale('log'); ax.set_yscale('log'); ax.set_xlim(2.8, 12.5)
     ax.set_xticks([3, 4, 6, 8, 11]); ax.set_xticklabels(['3', '4', '6', '8', '11']); ax.minorticks_off()
     ax.set_xlabel('distance from molecular centre $r$ (Å)'); ax.set_ylabel(r'rms ESP (kcal mol$^{-1}$ e$^{-1}$)')

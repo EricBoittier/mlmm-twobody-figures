@@ -35,6 +35,7 @@ apply_palette()
 plt.rcParams.update({'font.size': 7, 'axes.labelsize': 7.5, 'xtick.labelsize': 7, 'ytick.labelsize': 7,
                      'legend.fontsize': 6.5, 'axes.titlesize': 8, 'lines.linewidth': 1.0, 'axes.unicode_minus': True,
                      'pdf.fonttype': 42})
+import figstyle as _fst; _fst.apply_scientific()
 ML, MM, REF, HY = ROLE['mlmm'], ROLE['cgenff'], ROLE['ref'], ROLE['hybrid']   # method colours only
 GR = '0.65'
 
@@ -520,7 +521,7 @@ def fig4():
             b.text(2.02, y0 + 0.52, s, color=ct, fontsize=6.4, ha='left', va='center', linespacing=0.9)
         print(f'  (b) {name}: {m:.3f} +- {se:.3f}; better than fixed on {100*np.mean(v < models[0][1]):.0f}% of conformers')
     b.set_xlim(edges[0], edges[-1]); b.set_ylim(-0.08, nrow + 0.05)
-    b.set_yticks([]); b.spines['left'].set_visible(False)
+    b.set_yticks([])
     b.set_xlabel(r'ESP RMSE, 120 conformers (kcal mol$^{-1}$ e$^{-1}$)', labelpad=1)
     lab(b, '(b)')
 

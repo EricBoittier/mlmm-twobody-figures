@@ -38,8 +38,9 @@ plt.rcParams.update({
     "font.size": 7, "axes.labelsize": 7.5, "xtick.labelsize": 7, "ytick.labelsize": 7, "legend.fontsize": 7,
     "axes.linewidth": 0.6, "xtick.major.width": 0.6, "ytick.major.width": 0.6, "xtick.major.size": 2.5, "ytick.major.size": 2.5,
     "lines.linewidth": 1.2, "axes.edgecolor": INK, "axes.labelcolor": INK, "xtick.color": INK, "ytick.color": INK, "text.color": INK,
-    "axes.spines.top": False, "axes.spines.right": False, "pdf.fonttype": 42, "savefig.dpi": 300, "mathtext.default": "regular",
+    "pdf.fonttype": 42, "savefig.dpi": 300, "savefig.dpi": 300,
 })
+import figstyle as _fst; _fst.apply_scientific()
 KC = 349.755                                                       # cm-1 per kcal/mol (si.tex)
 
 
@@ -116,7 +117,7 @@ gb.plot(hh, rep, color=NEW, lw=1.1, zorder=6, ls=(0, (3, 1.2)))
 gb.set_xlim(1.96, 0.56); gb.set_xticks([1.8, 1.6, 1.4, 1.2, 1.0, 0.8, 0.6]); gb.set_ylim(-22, 132)
 gb.set_xlabel("H$\\cdots$H distance on the H$_2$-elimination path (Å)"); gb.set_ylabel("E − E$_{min}$ (kcal mol$^{-1}$)")
 gb.axhline(0, color=INK2, lw=0.4, zorder=1)
-gb.grid(True, color=GRID, lw=0.5); gb.set_axisbelow(True)
+gb.set_axisbelow(True)
 gb.text(1.28, 92, "RI-MP2", color=INK, fontsize=8, ha="center", va="center", fontweight="bold")
 gb.text(1.28, 78, "repaired model", color=NEW, fontsize=8, ha="center", va="center", fontweight="bold")
 gb.text(1.52, -15, "PET student (before repair)", color=OLD, fontsize=8, ha="center", va="center", fontweight="bold")
@@ -159,7 +160,7 @@ for sel, mk, ms in ((w & mono, "o", 13), (w & ~mono, "s", 12)):
     gc.scatter(En[sel], Er[sel], s=ms, marker=mk, facecolor=NEW, edgecolor="white", linewidth=0.3, zorder=5, alpha=0.95)
 gc.set_xlim(-55, 400); gc.set_ylim(-15, 530)
 gc.set_xlabel("model energy (kcal mol$^{-1}$)"); gc.set_ylabel("RI-MP2 energy (kcal mol$^{-1}$)")
-gc.grid(True, color=GRID, lw=0.5); gc.set_axisbelow(True)
+gc.set_axisbelow(True)
 mae = lambda e, sel: np.abs(e[sel] - Er[sel]).mean()
 st = {k: (mae(Eo, s_), mae(En, s_)) for k, s_ in (("all", w), ("mono", w & mono), ("dimer", w & ~mono))}
 gc.text(392, 330, "y = x", color=INK, fontsize=7, ha="right", va="top")
@@ -204,7 +205,7 @@ def ref_seg(ax, x, v, ls, lw=0.9, hw=0.30):
 
 # ---- monomer ZPE, relative to the model's harmonic ZPE (the two ZPEs differ threefold) ----
 XL = (-0.50, 2.40); HW = 0.24
-gz.set_xlim(*XL); gz.set_ylim(-400, 185)
+gz.set_xlim(XL[0], 2.85); gz.set_ylim(-400, 185)
 for x, (key, lab, _, _) in enumerate(MOL):
     overlay(gz, "dcm_mono" if key == "dcm" else "aco_mono", x, 100, 0.12, alpha=0.6)
 for x, (key, lab, _, _) in enumerate(MOL):
@@ -218,7 +219,7 @@ gz.text(1 + HW + 0.05, mono["acetone"][0] - REF["acetone"]["zpe_harm_cm"], "DMC"
 gz.set_xticks([0, 1]); gz.set_xticklabels([m[1] for m in MOL], fontsize=7.5)
 gz.set_yticks([0, -100, -200, -300, -400])
 gz.set_ylabel("ZPE − harmonic ZPE (cm$^{-1}$)")
-gz.grid(True, axis="y", color=GRID, lw=0.5); gz.set_axisbelow(True)
+gz.set_axisbelow(True)
 gz.set_title("monomer ZPE (cm$^{-1}$)", fontsize=7.5, fontweight="bold", loc="left", pad=3)
 letter(gz, "d", x=-0.50, y=1.02)
 
@@ -243,7 +244,7 @@ gd.text(1 + HW + 0.05, REF["acetone"]["De_kcal"], "$D_e$", fontsize=7.5, ha="lef
 gd.text(1 + HW + 0.05, REF["acetone"]["D0_harm_kcal"], "$D_0^\\mathrm{harm}$", fontsize=7, ha="left", va="center")
 gd.set_xticks([0, 1]); gd.set_xticklabels([m[1] for m in MOL], fontsize=7.5)
 gd.set_ylabel("$D_0$ (kcal mol$^{-1}$)")
-gd.grid(True, axis="y", color=GRID, lw=0.5); gd.set_axisbelow(True)
+gd.set_axisbelow(True)
 gd.set_title("dimer $D_0$ (kcal mol$^{-1}$)", fontsize=7.5, fontweight="bold", loc="left", pad=3)
 
 # ---- save ----------------------------------------------------------------------------------------

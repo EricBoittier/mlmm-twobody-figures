@@ -14,6 +14,7 @@ apply_plot_style("nature")
 apply_palette()
 # sizes chosen for the final print width (7 in canvas -> 6.5 in text width, x0.93): >= 6 pt after scaling
 plt.rcParams.update({'font.size':7,'axes.labelsize':7.5,'xtick.labelsize':6.6,'ytick.labelsize':6.6,'legend.fontsize':6.8,'lines.linewidth':0.8,'axes.linewidth':0.6,'pdf.fonttype':42})
+import figstyle as _fst; _fst.apply_scientific()
 ML,MM,LAM,K=ROLE['mlmm'],ROLE['cgenff'],ROLE['lam'],ROLE['ref']
 CH=ROLE['charmm']
 JX,IP=ROLE['jaxmd'],ROLE.get('ipi','#7B2D5B')   # moss (JAX-MD engine) / aubergine (i-PI); i-PI classical dotted

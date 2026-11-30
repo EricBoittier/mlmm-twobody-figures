@@ -10,6 +10,7 @@ import matplotlib.pyplot as plt
 from figstyle import apply_plot_style, find_overlapping_text, ROLE, apply_palette
 apply_plot_style('nature'); apply_palette()
 plt.rcParams.update({'pdf.fonttype': 42, 'font.size': 7, 'axes.labelsize': 7, 'xtick.labelsize': 6.5, 'ytick.labelsize': 6.5, 'legend.frameon': False})
+import figstyle as _fst; _fst.apply_scientific()
 FD = REPO / 'data/figdata'; K = ROLE['ref']; ST, LAM, CG = ROLE['mlmm'], ROLE['lam'], ROLE['cgenff']
 def load(p): return list(csv.DictReader(l for l in open(p) if not l.startswith('#')))
 REN = REPO / 'data/renders'
@@ -52,7 +53,8 @@ lab = ['CHARMM/\nMLpot', 'JAX-MD', 'JAX-MD\nfast path', 'CGenFF\n16 cores']; col
 for i, e in enumerate(eng):
     for k, liq in enumerate(('DCM', 'acetone')):
         v = next(float(q['nsday']) for q in P if q['engine'] == e and q['liquid'] == liq); xx = i + (k - 0.5) * 0.40
-        ax.bar(xx, v, 0.34, fc=col[i] if k == 0 else 'w', ec='w' if (k == 0 and e == 'JAX-MD fast path') else col[i], hatch='///' if e == 'JAX-MD fast path' else None, lw=0.8); ax.text(xx, v * 1.12, f'{v:g}' if v < 10 else f'{v:.0f}', ha='center', va='bottom', fontsize=6.0)
+        fl = ROLE['jaxmd_f64'] if e.startswith('JAX-MD') else col[i]   # pale green: float32 ML evaluation (as Figs 1b, D5)
+        ax.bar(xx, v, 0.34, fc=fl if k == 0 else 'w', ec=col[i], hatch='///' if e == 'JAX-MD fast path' else None, lw=0.8); ax.text(xx, v * 1.12, f'{v:g}' if v < 10 else f'{v:.0f}', ha='center', va='bottom', fontsize=6.0)
 ax.set_yscale('log'); ax.set_ylim(0.3, 130); ax.set_yticks([1, 10, 100]); ax.set_yticklabels(['1', '10', '100']); ax.set_xticks(range(4)); ax.set_xticklabels(lab, fontsize=6.2); ax.set_ylabel(r'NVE speed (ns day$^{-1}$)')
 ax.text(0.03, 0.97, 'filled: DCM, open: acetone', transform=ax.transAxes, fontsize=6.6, va='top', color='0.25')
 fig.savefig(REPO / 'out/fig10_limits.pdf')

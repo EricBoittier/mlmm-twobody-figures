@@ -20,6 +20,7 @@ apply_palette()
 plt.rcParams.update({'font.size': 7, 'axes.labelsize': 7.5, 'xtick.labelsize': 6.5, 'ytick.labelsize': 6.5,
                      'legend.fontsize': 6.2, 'axes.titlesize': 7, 'lines.linewidth': 1.0, 'axes.linewidth': 0.6,
                      'pdf.fonttype': 42, 'savefig.dpi': 300})
+import figstyle as _fst; _fst.apply_scientific()
 ML, MM, K = ROLE['mlmm'], ROLE['cgenff'], ROLE['ref']
 LRN = ROLE['q_ft3']                       # learned (E3x one-body) dipoles: learned/distributed charge-model colour
 DCMC, ACOC = ROLE['dcm'], ROLE['acetone']   # molecule identity (where two molecules share one axes)
@@ -197,7 +198,7 @@ def figS05():
 
 # ---------------------------------------------------------------------------------------------- S06
 def figS06():
-    import acodcm_helpers as m
+    import acodcm_helpers as m; _fst.apply_scientific()
     fig, ax = plt.subplots(figsize=(7 * 0.6, 2.9), constrained_layout=True)
     res = json.load(open(AN + 'acodcm_store/results/results.json'))['diffusion']
     for mol, nm, c in (('DCM', 'dcm_nvt_long', DCMC), ('ACO', 'aco_nvt_long', ACOC)):

@@ -38,6 +38,7 @@ OUT_SI = REPO / 'figures' / 'si' if (REPO / 'figures' / 'si').is_dir() and OUT =
 apply_plot_style("nature"); apply_palette()
 plt.rcParams.update({'font.size': 7, 'axes.labelsize': 7.5, 'xtick.labelsize': 7, 'ytick.labelsize': 7, 'legend.fontsize': 6.5, 'axes.titlesize': 8,
                      'lines.linewidth': 1.0, 'axes.unicode_minus': True, 'pdf.fonttype': 42})
+import figstyle as _fst; _fst.apply_scientific()
 ML, MM, INK, INK2, GRID = ROLE['mlmm'], ROLE['cgenff'], ROLE['ink'], ROLE['ink2'], ROLE['grid']
 MLg = ROLE['mlmm_gas']
 RT = 0.0019872043 * 302.45          # kcal/mol at the liquid temperature of the 300 K ML/MM run
@@ -352,12 +353,13 @@ def si_budget():
     for m, c, dx, mk in (('ML/MM', ML, -0.17, 'o'), ('CGenFF', MM, 0.17, 's')):
         for k, e in enumerate(est):
             r = [r for r in rows if r['model'] == m and r['estimator'] == e][0]; y = float(r['shift_cm1']); er = float(r['err_cm1'])
+            if m == 'ML/MM' and e == 'bond coordinate': y, er = B['shift_pooled_raw'], B['sampling_se_pooled']   # pooled over the gas runs, as the SI table and Fig. 6c
             a.errorbar(k + dx, y, er, fmt=mk, color=c, ms=4, capsize=2, lw=0.8)
             a.text(k + dx, y + (-er - 1.2 if m == 'ML/MM' else er + 1.2), fmt(y) if True else '', fontsize=5.8, color=c, ha='center', va='top' if m == 'ML/MM' else 'bottom')
     a.axhline(-19.0, color=INK, lw=0.8); a.axhline(0, color=GRID, lw=0.5, zorder=0); a.set_xlim(-0.5, 3.5); a.set_ylim(-36, 12)
     a.set_xticks(range(4)); a.set_xticklabels(['peak', 'cen-\ntroid', 'bond\ncoord.', 'learned\ndipole$^\\dagger$'], fontsize=6)
     a.set_ylabel(r'gas$\to$liquid shift (cm$^{-1}$)'); lab(a, '(a)', dx=-0.16); ticks_inside(a)
-    a.legend([Line2D([], [], marker='o', ls='', color=ML, ms=4), Line2D([], [], marker='s', ls='', color=MM, ms=4), Line2D([], [], color=INK, lw=0.8)], ['ML/MM', 'CGenFF', 'expt. $-$19.0'], loc='lower center', bbox_to_anchor=(0.5, 0.0), ncol=3, frameon=False, handletextpad=0.2, columnspacing=0.8, fontsize=5.8)
+    a.legend([Line2D([], [], marker='o', ls='', color=ML, ms=4), Line2D([], [], marker='s', ls='', color=MM, ms=4), Line2D([], [], color=INK, lw=0.8)], ['ML/MM', 'CGenFF', 'expt.'], loc='lower center', bbox_to_anchor=(0.5, 0.0), ncol=3, frameon=False, handletextpad=0.2, columnspacing=0.8, fontsize=5.8)
     b = fig.add_subplot(gs[1]); g = B['gas_peaks_bond_coordinate']
     T = np.array([g[k]['T_vib'] for k in g if 'peak' in g[k]]); P = np.array([g[k]['peak'] for k in g if 'peak' in g[k]]); names = [k for k in g if 'peak' in g[k]]
     f64 = np.array([n == 'f64_s21' for n in names]); dup = np.array([n == 's7' for n in names])

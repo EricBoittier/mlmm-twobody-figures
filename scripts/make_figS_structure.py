@@ -12,6 +12,7 @@ import make_fig07_ir as IR
 from figstyle import ROLE, find_overlapping_text
 ML, MM, K = ROLE['mlmm'], ROLE['cgenff'], ROLE['ref']
 plt.rcParams.update({'font.size': 7, 'axes.labelsize': 7, 'xtick.labelsize': 6.5, 'ytick.labelsize': 6.5, 'legend.frameon': False, 'pdf.fonttype': 42})
+import figstyle as _fst; _fst.apply_scientific()
 BL = {t: np.load(REPO / f'data/analysis/figure_uq_audit/data/rdf_blocks_{t}.npz') for t in ('ml', 'cg')}
 o = IR.ordering_stats(); mse = IR.mse
 fig, axs = plt.subplots(4, 3, figsize=(7.0, 8.0)); fig.subplots_adjust(left=0.075, right=0.985, top=0.965, bottom=0.05, wspace=0.34, hspace=0.46)

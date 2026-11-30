@@ -19,6 +19,7 @@ apply_plot_style("nature")
 apply_palette()
 plt.rcParams.update({'pdf.fonttype': 42, 'font.size': 7, 'axes.labelsize': 7, 'xtick.labelsize': 6.5,
                      'ytick.labelsize': 6.5, 'legend.fontsize': 6.5, 'legend.frameon': False})
+import figstyle as _fst; _fst.apply_scientific()
 ML, MM, K, DEN = ROLE['mlmm'], ROLE['cgenff'], ROLE['ref'], ROLE['dens']
 EL, VW = ROLE['stage_elec'], ROLE['stage_vdw']
 LAM = ROLE['lam']   # lambda_eps-scaled (tuned) ML/MM

@@ -49,6 +49,7 @@ __all__ = [
     "SEQ_CMAP",
     "DIV_CMAP",
     "apply_palette",
+    "apply_scientific",
     "role_ls",
 ]
 
@@ -1334,6 +1335,17 @@ def apply_palette():
         except Exception: pass
     plt.rcParams["axes.prop_cycle"] = cycler(color=[ROLE[k] for k in ("mlmm", "cgenff", "lam", "q_ft3", "jaxmd", "charmm")])
     plt.rcParams["image.cmap"] = "caramel"
+
+
+def apply_scientific():
+    """Axes style shared by all manuscript and supplement figures (as the liquid figures): closed box, thin outward ticks, light grid, DejaVu/Arial sans, true minus signs."""
+    apply_palette()
+    plt.rcParams.update({"font.family": "sans-serif", "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans"], "axes.unicode_minus": True,
+                         "axes.spines.top": True, "axes.spines.right": True, "axes.spines.left": True, "axes.spines.bottom": True, "axes.linewidth": 0.6, "axes.edgecolor": "#222222",
+                         "xtick.direction": "out", "ytick.direction": "out", "xtick.major.width": 0.6, "ytick.major.width": 0.6, "xtick.major.size": 2.5, "ytick.major.size": 2.5,
+                         "xtick.minor.width": 0.5, "ytick.minor.width": 0.5, "xtick.minor.size": 1.5, "ytick.minor.size": 1.5, "xtick.color": "black", "ytick.color": "black",
+                         "axes.labelcolor": "black", "text.color": "black", "axes.grid": True, "axes.axisbelow": True, "grid.alpha": 0.25, "grid.linestyle": "-", "grid.linewidth": 0.4, "grid.color": "#B0B0B0",
+                         "axes.titleweight": "bold", "legend.frameon": False, "pdf.fonttype": 42})
 
 
 # ---------------------------------------------------------------------------------------------------------------------

@@ -14,6 +14,7 @@ from figstyle import apply_plot_style, ROLE, apply_palette
 apply_plot_style("nature"); apply_palette()
 plt.rcParams.update({'pdf.fonttype': 42, 'font.size': 7, 'axes.labelsize': 7, 'xtick.labelsize': 6.5, 'ytick.labelsize': 6.5,
                      'legend.fontsize': 6.2, 'legend.frameon': False})
+import figstyle as _fst; _fst.apply_scientific()
 CM = 349.755
 DE = {'aco': 5.6435, 'dcm': 3.5621}; HARM = {'aco': 4.40, 'dcm': 3.09}
 COL = {'aco': ROLE['mp2_light'], 'dcm': ROLE['mp2_dark']}; NAME = {'aco': 'acetone', 'dcm': 'DCM'}

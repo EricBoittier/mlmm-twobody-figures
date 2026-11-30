@@ -40,6 +40,7 @@ for p, (lo, hi, rl) in {'neutron': (1.2, 1.9, [(0.7, 9.0), (0.7, 2.5), (2.5, 9.0
 print(json.dumps(stats, indent=1, default=float))
 # plot
 plt.rcParams.update({'font.size': 8, 'font.family': 'DejaVu Sans', 'axes.linewidth': 0.8})
+import figstyle as _fst; _fst.apply_scientific()
 fig, ax = plt.subplots(2, 1, figsize=(7, 5), sharex=False)
 C = {'mlmm_nvt': (ROLE['mlmm'], 'ML/MM'), 'cgenff_nvt': (ROLE['cgenff'], 'CGenFF')}
 for a, p, xl, lab in [(ax[0], 'neutron', (0, 10), '$F_{\\rm N}(Q)$'), (ax[1], 'xray', (0, 14), '$F_{\\rm X}(Q)$')]:
@@ -48,7 +49,6 @@ for a, p, xl, lab in [(ax[0], 'neutron', (0, 10), '$F_{\\rm N}(Q)$'), (ax[1], 'x
     for k, (c, n) in C.items():
         qm, fm = mod[(k, p)]; a.plot(qm, fm, '-', color=c, lw=1.3, label=n, zorder=3)
     a.axhline(0, color='#8a8f94', lw=0.5, zorder=0); a.set_xlim(*xl); a.set_ylabel(lab); a.set_xlabel('$Q$ (Å$^{-1}$)')
-    for s in ['top', 'right']: a.spines[s].set_visible(False)
 ax[0].set_ylim(-0.8, 0.7); ax[1].set_ylim(-1.6, 0.8)
 ax[0].legend(frameon=False, loc='upper right', ncol=1)
 ax[0].text(0.0, 1.02, '(a) neutron, CD$_2$Cl$_2$', transform=ax[0].transAxes, fontsize=8, va='bottom')
