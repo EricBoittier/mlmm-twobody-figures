@@ -496,8 +496,8 @@ def fig4():
               ('conf.-dep. nuclear $q$', col(NQ, 'rmse_condep_nuclear'), C_CD, C_CD, 1.16),
               ('kMDCM', col(N12, 'rmse_kmdcm'), C_KM, C_KM_T, 0.99),
               ('DCMnet $n$=1', col(N12, 'rmse_dcmnet1'), C_FT1, C_FT1_T, 1.17),
-              ('DCMnet $n$=2, released', col(N12, 'rmse_dcmnet2'), C_FT2, C_FT2, 1.05),
-              ('DCMnet $n$=2, earlier QM9', col(N12, 'rmse_dcmnet2_t2'), C_FT2, C_FT2, 1.13),   # dashed outline: older-checkpoint init
+              ('DCMnet $n$=2', col(N12, 'rmse_dcmnet2'), C_FT2, C_FT2, 1.05),
+              ('DCMnet $n$=2, old QM9', col(N12, 'rmse_dcmnet2_t2'), C_FT2, C_FT2, 1.13),   # dashed outline: older-checkpoint init
               ('DCMnet $n$=3', ft['rmse_dcmnet3'], HY, HY, 0.957),
               ('DCMnet $n$=4', ft['rmse_dcmnet4'], C_FT4, C_FT4, 1.02)]
     edges = np.linspace(0.6, 3.45, 58)
