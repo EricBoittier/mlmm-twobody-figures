@@ -105,19 +105,20 @@ def fig2():
     fig = plt.figure(figsize=(7.0, 5.5))
     top = GridSpec(1, 1, figure=fig, left=0.005, right=0.995, top=0.800, bottom=0.500)[0]
     bot = GridSpec(1, 2, figure=fig, width_ratios=[2.4, 2.55], left=0.075, right=0.985, top=0.420, bottom=0.070, wspace=0.42)
-    # ---------------- (a) karml command line in order of application: one terminal strip, plain titles above
+    # ---------------- (a) karml command line (names as in the v0.1.0 command registry): grey terminal strip, plain titles; karml in the ML colour, subcommand in the MM colour
     from matplotlib.patches import Rectangle
     ap = fig.add_axes([0.005, 0.850, 0.990, 0.100]); ap.axis('off'); ap.set_xlim(0, 1); ap.set_ylim(0, 1)
-    ap.add_patch(Rectangle((0, 0), 1, 1, fc='#1E1E1E', ec='none'))
-    GROUPS = [(0.012, 'Data and training', ('karml pet-box-dataset', 'karml pet-physnet-distill', 'karml physnet-train')),
-              (0.305, 'Simulation', ('karml md-system --backend pycharmm', 'karml md-system --backend jaxmd', 'karml dmc')),
-              (0.655, 'Tail and free energies', ('karml tune-mm-nonbonded', 'KARML_ALCH=\u2026 karml md-system', 'KARML_ML_SOLUTE=\u2026 karml md-system'))]
+    ap.add_patch(Rectangle((0, 0), 1, 1, fc='0.94', ec='none'))
+    GROUPS = [(0.012, 'Data and training', ('pet-box-dataset', 'pet-physnet-distill', 'physnet-train')), (0.262, 'QM', ('pyscf-dft', 'pyscf-mp2', 'pyscf-evaluate')),
+              (0.470, 'Active learning', ('active-learning', 'label-acquire', 'dmc')), (0.685, 'Simulation', ('md-system --backend pycharmm', 'md-system --backend jaxmd'))]
+    cw = 6.6 * 0.602 / 72 / (0.990 * 7.0)      # width of one DejaVu Sans Mono character (axes fraction)
     for x_, t_, cmds_ in GROUPS:
         ap.text(x_ + (0.030 if x_ < 0.02 else 0), 1.06, t_, fontsize=7.5, ha='left', va='bottom')
         for k_, c_ in enumerate(cmds_):
-            y_ = 0.80 - 0.30 * k_
-            ap.text(x_, y_, '$', fontsize=6.6, family='monospace', color='#8FBF6B', ha='left', va='center', parse_math=False)
-            ap.text(x_ + 0.018, y_, c_, fontsize=6.6, family='monospace', color='#F2F2F2', ha='left', va='center', parse_math=False)
+            y_ = 0.80 - 0.30 * k_; sub_, _, flag_ = c_.partition(' '); pos_ = x_
+            for w_, col_ in (('$', '0.45'), ('karml', ML), (sub_, MM), (flag_, '0.25')):
+                if w_:
+                    ap.text(pos_, y_, w_, fontsize=6.6, family='DejaVu Sans Mono', color=col_, ha='left', va='center', parse_math=False); pos_ += (len(w_) + 1) * cw
     fig.text(0.005, 0.957, '(a)', fontsize=8, fontweight='bold', ha='left', va='bottom')
     # ---------------- (a) neighbour-list pictograms, to scale (Angstrom), one window for all four: the +x face of the central cubic cell
     # (L = 32 A) at x = 32 with the periodic image region beyond it; same molecules in every scheme.
