@@ -58,7 +58,7 @@ def fig6():
     def axin(x, y, w, h):   # axes placed in inches (bottom row)
         return fig.add_axes([x / FW, y / FH, w / FW, h / FH])
     # ---- (a) dG_solv bars
-    ax = fig.add_subplot(gt[0, 0]); letter(ax, 'a', x=-0.13)
+    ax = fig.add_subplot(gt[0, 0]); letter(ax, 'a', x=-0.11)
     B = [r for r in load('mwo_b_dGsolv_dHvap.csv') if r['quantity'] == 'dG_solv']
     meths = [('ML/MM', ML), ('TIP3P/CGenFF', MM), ('experiment', K)]
     w = 0.25
@@ -91,9 +91,9 @@ def fig6():
     BIN, T_SHOW = 25.0, 1500.0
     for k_, tp in enumerate((1, 100, 500, 1500)):   # snapshots of one Kow-model run behind the curves (extract/cluster_renders/render_mixing.py)
         im_ = plt.imread(DATA + f'renders/mix_{tp}ps.png'); a_ = im_[..., 3] > 0.05; r_ = np.where(a_.any(1))[0]; q_ = np.where(a_.any(0))[0]; im_ = im_[r_[0]:r_[-1] + 1, q_[0]:q_[-1] + 1].copy(); im_[..., 3] *= 0.50
-        xc_, w_ = 190 + 373 * k_, 345.0; h_ = w_ / 1500 * 0.80 * (ax.get_position().width * FW) / (ax.get_position().height * FH) * im_.shape[0] / im_.shape[1]
-        ax.imshow(im_, extent=(xc_ - w_ / 2, xc_ + w_ / 2, 0.43 - h_ / 2, 0.43 + h_ / 2), aspect='auto', zorder=0.6, interpolation='lanczos')
-        ax.text(xc_, 0.43 + h_ / 2 + 0.003, f'{tp} ps', fontsize=6, color=ROLE['ink2'], ha='center', va='bottom')
+        xc_, w_ = 190 + 373 * k_, 345.0; h_ = w_ / 1500 * 0.84 * (ax.get_position().width * FW) / (ax.get_position().height * FH) * im_.shape[0] / im_.shape[1]
+        ax.imshow(im_, extent=(xc_ - w_ / 2, xc_ + w_ / 2, 0.40 - h_ / 2, 0.40 + h_ / 2), aspect='auto', zorder=0.6, interpolation='lanczos')
+        ax.text(xc_, 0.40 + h_ / 2 + 0.003, f'{tp} ps', fontsize=6, color=ROLE['ink2'], ha='center', va='bottom')
     ax.grid(False)
     handles = []
     for lab, short, c, ls, band in models:
@@ -116,7 +116,7 @@ def fig6():
             print(f'  fig6b {short}: n={n}, bins per run {[len(y) for _, y in ys]}')
         handles.append(ax.plot([], [], color=c, lw=1.5 if band else 0.9, ls=ls, label=f'{short} ($n={n}$)')[0])
     ax.axhline(0.052, color='0.6', lw=0.6, ls=':')   # ideal random mixture of 270 + 317 molecules: 0.052 +- 0.019
-    ax.set_xlabel('t (ps)'); ax.set_ylabel('mixing order parameter $A$'); ax.set_xlim(0, T_SHOW); ax.set_ylim(0, 0.80)
+    ax.set_xlabel('t (ps)'); ax.set_ylabel('mixing order parameter $A$'); ax.set_xlim(0, T_SHOW); ax.set_ylim(0, 0.84)
     ax.set_xticks([0, 500, 1000, 1500])
     leg = ax.legend(handles=handles, loc='upper right', ncol=2, columnspacing=1.0, handlelength=1.6, fontsize=6.2, borderaxespad=0.4, labelspacing=0.25)
     for t_, m_ in zip(leg.get_texts(), models): t_.set_color('#2F857C' if m_[2] == '#5FB5AC' else m_[2])
