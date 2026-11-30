@@ -6,5 +6,6 @@
  "renderer": "ASE->POV-Ray orthographic, PSF bonds, jmol colours, transparent bg",
  "rotation": "-70x, 10y, 0z",
  "source": "clusters.npz dcm index 81, tag petmad_seed_0034",
- "n_mol": 20
+ "n_mol": 20,
+ "cl_colour": "Fig. 2"
 }

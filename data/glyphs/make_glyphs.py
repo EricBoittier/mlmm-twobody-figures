@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """POV-Ray pictograms 'which atom pair is this RDF trace?'. Input: glyphs/<tag>_pairs.json only (stored coordinates, no cluster data).
 Output: glyphs/<tag>_<pair>.png (transparent background, orthographic, no random jitter -> deterministic).
-Style: C grey, Cl green, H white, O red (as the box snapshot in panel d); the two atoms of the pair are opaque, ringed in black and
+Style: C grey, Cl olive green (as Fig. 2), H white, O red (as the box snapshot in panel d); the two atoms of the pair are opaque, ringed in black and
 joined by a black bar; all other atoms and bonds are ghosted.   Usage: [POVRAY=/path/to/povray] python make_glyphs.py [dcm|aco ...]"""
 import json, os, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
 import numpy as np
 HERE = Path(__file__).resolve().parent
 POV = os.environ.get("POVRAY") or shutil.which("povray") or "povray"
-COL = {1: (1.0, 1.0, 1.0), 6: (0.56, 0.56, 0.56), 8: (0.94, 0.10, 0.10), 17: (0.12, 0.94, 0.12)}
+COL = {1: (1.0, 1.0, 1.0), 6: (0.56, 0.56, 0.56), 8: (0.94, 0.10, 0.10), 17: (0.53, 0.58, 0.377)}
 RAD = {1: 0.30, 6: 0.55, 8: 0.50, 17: 0.80}      # drawn radii (A), ~0.5 covalent so the dimer stays open
 W, H = 480, 300
 
