@@ -430,10 +430,8 @@ def fig2():
     d.text(5.25, 0.25, 'switch', fontsize=7, ha='center', va='bottom', color='0.35')
     # holes: DCM ML (and hybrid = ML below 4.5 A) fall back to ~0 at R = 3.0-3.2 A while the reference rises to 39-75 kcal/mol
     ro, emo, k_ = holes['DCM']
-    for x0, y0 in ((3.045, 1.3), (3.012, 1.95)):
-        d.annotate('', xy=(x0, y0), xytext=(4.0, 2.4), arrowprops=dict(arrowstyle='->', lw=0.7, color=ML, shrinkA=0, shrinkB=1.5), zorder=7)
-    _ctext(d, 4.03, 2.4, 'holes (DCM ML, hybrid),\nsee DMC figure; reference 39\nand 75 kcal mol$^{-1}$ at 3.2, 3.0 Å',
-           ML, ha='left', va='center', fontsize=7, linespacing=1.0, zorder=7)
+    d.annotate('hole (Fig. 2)', xy=(3.06, 1.0), xytext=(4.1, 1.45), color=ML, fontsize=6.5, ha='left', va='center',
+               arrowprops=dict(arrowstyle='->', lw=0.6, color=ML, shrinkA=1, shrinkB=1), zorder=7)
     h = [Line2D([], [], color=REF, lw=1.2), Line2D([], [], color=ML, lw=1.0), Line2D([], [], color=MM, lw=1.0), Line2D([], [], color=HY, lw=1.0)]
     leg = d.legend(h, ['PET-OMol-L', 'ML', 'CGenFF', 'hybrid'], ncol=2, loc='lower right', frameon=False,
                    handlelength=1.6, columnspacing=1.0, handletextpad=0.5, borderaxespad=0.2, fontsize=7)
