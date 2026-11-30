@@ -1,6 +1,7 @@
 # QM many-body energy per molecule (kcal/mol) of liquid 20-mers, supermolecule minus monomers and all pairs, no counterpoise correction; clusters_20mer.npz indices; pilot of 30 Nov 2026
 mol,idx,level,Emb_per_mol_kcal
 DCM,0,DLPNO-MP2,-0.04793914472920184
+DCM,0,wB97M-V,-0.105201042837717
 DCM,26,DLPNO-MP2,-0.05910216991341749
 DCM,50,DLPNO-MP2,-0.053613771005677754
 DCM,66,DLPNO-MP2,-0.12000408673727259
