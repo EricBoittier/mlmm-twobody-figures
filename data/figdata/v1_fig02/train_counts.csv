@@ -1,0 +1,11 @@
+mol,source,n_train_source,n_train_total
+dcm,nm,9055,51491
+dcm,r1sel,8422,51491
+dcm,r1rand,1408,51491
+dcm,r2dense,23160,51491
+dcm,stretch,9445,51491
+aco,nm,7848,49505
+aco,r1sel,8384,49505
+aco,r1rand,1399,49505
+aco,r2dense,21706,49505
+aco,stretch,10167,49505
