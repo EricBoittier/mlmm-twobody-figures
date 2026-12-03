@@ -1,0 +1,8 @@
+liquid,cell,run,n_atoms,n_mol,file
+DCM,32/1/2,prod_final_dcm_f32l1t2_s0_lr5e-4_600k,1540,308,gate_nve_prod_final_dcm_f32l1t2_s0_lr5e-4_600k.csv
+DCM,32/1/2,prod_final_dcm_f32l1t2_s1_lr5e-4_600k,1540,308,gate_nve_prod_final_dcm_f32l1t2_s1_lr5e-4_600k.csv
+DCM,32/1/2,prod_final_dcm_f32l1t2_s2_lr5e-4_600k,1540,308,gate_nve_prod_final_dcm_f32l1t2_s2_lr5e-4_600k.csv
+DCM,32/2/2,prod_final_dcm_f32l2t2_s0_lr5e-4_600k,1540,308,gate_nve_prod_final_dcm_f32l2t2_s0_lr5e-4_600k.csv
+DCM,32/2/2,prod_final_dcm_f32l2t2_s1_lr5e-4_600k,1540,308,gate_nve_prod_final_dcm_f32l2t2_s1_lr5e-4_600k.csv
+DCM,32/2/2,prod_final_dcm_f32l2t2_s2_lr5e-4_600k,1540,308,gate_nve_prod_final_dcm_f32l2t2_s2_lr5e-4_600k.csv
+acetone,32/1/2,r1_aco_f32l1t2_nr1all_s0_lr5e-4_600k,2660,266,gate_nve_r1_aco_f32l1t2_nr1all_s0_lr5e-4_600k.csv
