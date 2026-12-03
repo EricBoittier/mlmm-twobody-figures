@@ -1,0 +1,25 @@
+<simulation verbosity='low'>
+  <!-- Gas-phase DCM monomer TRPMD (P=@P@) / classical (P=1) at 300 K for C-H/C-D stretch spectra.
+       TRPMD: pile_l, pile_lambda 0.5 on the internal ring-polymer modes; local Langevin (tau 1 ps) on the centroid (v2: global SVR cannot equilibrate rotation of an isolated molecule).
+       All bead positions every @TS@ steps (dipoles are computed afterwards with acodcm/dipole_e3x/mp2clean). -->
+  <output prefix='sim'>
+    <properties stride='40' filename='out' flush='40'> [ step, time{picosecond}, conserved, potential{electronvolt}, kinetic_cv{electronvolt}, temperature{kelvin} ] </properties>
+    <trajectory filename='pos' stride='@TS@' format='xyz' cell_units='angstrom' flush='400'> positions{angstrom} </trajectory>
+    <trajectory filename='vc' stride='@TS@' format='xyz' flush='400'> v_centroid </trajectory>
+    <checkpoint stride='4000' overwrite='true'/>
+  </output>
+  <total_steps>@STEPS@</total_steps>
+  <prng><seed>@SEED@</seed></prng>
+  <ffsocket name='gas' mode='unix' pbc='false'><address>@SOCKET@</address><latency>1e-4</latency><timeout>600</timeout></ffsocket>
+  <system>
+    <initialize nbeads='@P@'><file mode='xyz'>start.xyz</file><velocities mode='thermal' units='kelvin'>300</velocities></initialize>
+    <forces><force forcefield='gas'/></forces>
+    <ensemble><temperature units='kelvin'>300</temperature></ensemble>
+    <motion mode='dynamics'><fixcom>True</fixcom>
+      <dynamics mode='nvt'>
+        <timestep units='femtosecond'>@DT@</timestep>
+        <thermostat mode="pile_l"><tau units='femtosecond'>1000</tau><pile_lambda>0.5</pile_lambda></thermostat>
+      </dynamics>
+    </motion>
+  </system>
+</simulation>

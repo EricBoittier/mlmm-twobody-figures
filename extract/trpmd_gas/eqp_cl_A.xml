@@ -1,0 +1,36 @@
+<simulation verbosity='medium'>
+  <output prefix='sim'>
+    <properties stride='20' filename='out' flush='20'> [ step, time{picosecond}, conserved, potential{electronvolt}, kinetic_md{electronvolt}, temperature{kelvin}, pressure_md{atmosphere}, volume{angstrom3}, cell_h{angstrom} ] </properties>
+    <trajectory filename='xc' stride='2000' format='xyz' cell_units='angstrom'> x_centroid{angstrom} </trajectory>
+    <trajectory filename="v" stride="40" format="xyz" flush="50"> velocities </trajectory>
+    <trajectory filename="x" stride="40" format="xyz" cell_units="angstrom" flush="50"> positions{angstrom} </trajectory>
+    <checkpoint stride='2000' overwrite='true'/>
+  </output>
+  <total_steps>100000</total_steps>
+  <prng><seed>41</seed></prng>
+  <ffsocket name='@SOCKET@' mode='unix' pbc='false'>
+    <address>@SOCKET@</address>
+    <latency>0.0002</latency>
+    <timeout>3600</timeout>
+  </ffsocket>
+  <system>
+    <initialize nbeads='1'>
+      <file mode='xyz'>start.xyz</file>
+      <velocities mode='thermal' units='kelvin'>300</velocities>
+    </initialize>
+    <forces><force forcefield='@SOCKET@'/></forces>
+    <ensemble>
+      <temperature units='kelvin'>300</temperature>
+      <pressure units='atmosphere'>1</pressure>
+    </ensemble>
+    <motion mode='dynamics'>
+      <dynamics mode='npt'>
+        <thermostat mode='svr'><tau units='femtosecond'>100</tau></thermostat>
+        <barostat mode='isotropic'><tau units='femtosecond'>1000</tau>
+          <thermostat mode='langevin'><tau units='femtosecond'>100</tau></thermostat></barostat>
+        <timestep units='femtosecond'>0.5</timestep>
+      </dynamics>
+      <fixcom>True</fixcom>
+    </motion>
+  </system>
+</simulation>

@@ -1,0 +1,8 @@
+v2_trpmd_H_P32_s1	1001	H	32	cpu
+v2_trpmd_H_P32_s2	1002	H	32	cpu
+v2_trpmd_H_P32_s3	1003	H	32	cpu
+v2_trpmd_H_P32_s4	1004	H	32	cpu
+v2_trpmd_H_P32_s5	1005	H	32	cpu
+v2_trpmd_H_P32_s6	1006	H	32	cpu
+v2_cl_H_P1_s1	2001	H	1	cpu
+v2_cl_H_P1_s2	2002	H	1	cpu

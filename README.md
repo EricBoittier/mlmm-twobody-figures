@@ -60,6 +60,7 @@ All outputs are `out/<file>.pdf`.
 | S15 | si:fig:irwindow | figS09_ir_window | `make_figs_si.py S09` | handoff/pbc_mlmm/figs/s2/fig_s2_window_data.npz | real |
 | S16 | si:fig:manybody | figS12_manybody | `make_figs_si.py S12` | analysis/figure_uq_audit/data/manybody_clusters.csv | real |
 
+| S-TRPMD (3 Dec 2026; number to be assigned) | (new) | figS_trpmd_gas, figS_equipartition | `make_figS_trpmd_gas.py` | figdata/trpmd_gas/{spec_v2_*.npz,model_harmonic.json,reference_lines.json,eqp_gas.csv,eqp_liquid_*.csv} (see its MANIFEST.csv; provenance `extract/trpmd_gas/`) | real. (a-d) gas-phase CH2Cl2/CD2Cl2 IR and H/D velocity spectra, TRPMD P=32 (6 runs) vs classical (2 runs), local Langevin centroid thermostat; experiment, RI-MP2 harmonic and model harmonic lines; peak table with bootstrap-over-runs 95% CIs written to out/figS_trpmd_gas_peaks.csv. Equipartition: (a) gas runs, discarded global-SVR v1 vs local-Langevin v2; (b) liquid start-up gap for the M6 classical (SVR) and PIGLET runs |
 Not in the manuscript but written/available: `figS11_defects` (made by `make_figs_si.py S11`, panel b is a DUMMY; the section it belongs to was removed from `v0.tex`);
 `fig01_partitioning`, `fig04_validation` and `figures/unused/*` of the manuscript repo (superseded, not reproduced here).
 

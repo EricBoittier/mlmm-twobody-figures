@@ -1,0 +1,31 @@
+"""Provenance (not run by reproduce_all.py): build data/figdata/trpmd_gas/ from the Lyra run directories of 3 Dec 2026.
+usage: python build_figdata.py GASDIR M6RUNS OUTDIR
+  GASDIR = $LYRA_SCRATCH/m6_dcm_pimd/trpmd_gas   (spec_v2_*.npz from spectra.py, model_harmonic.json, <run>/eqp.npz from eqp.py)
+  M6RUNS = $LYRA_SCRATCH/m6_dcm_pimd/runs        (eqp_cl_A, eqp_cl_B, eqp_pg6_A with eqp.npz)"""
+import sys, os, json, glob, csv, shutil
+import numpy as np
+G, R, O = sys.argv[1:4]; os.makedirs(O, exist_ok=True)
+for g in ("v2_trpmd_H_P32", "v2_trpmd_D_P32", "v2_cl_H_P1", "v2_cl_D_P1"):
+    z = np.load(f"{G}/spec_{g}.npz"); np.savez(f"{O}/spec_{g}.npz", w_cm=z["w_cm"], ir=z["ir"], vdos_H=z["vdos_H"], runs=np.array([os.path.basename(str(r).rstrip("/")) for r in z["runs"]]), length_ps=z["length_ps"])
+shutil.copy(f"{G}/model_harmonic.json", O)
+with open(f"{O}/eqp_gas.csv", "w", newline="") as f:
+    w = csv.writer(f); w.writerow(["run", "thermostat", "method", "iso", "T_rot_K", "T_vib_K", "window_ps"])
+    for p in sorted(glob.glob(f"{G}/*_s[0-9]/eqp.npz")):
+        run = os.path.basename(os.path.dirname(p)); z = np.load(p); k = z["t_ps"] > 5
+        w.writerow([run, "local Langevin (pile_l, tau 1 ps)" if run.startswith("v2_") else "global SVR (pile_g, tau 1 ps)",
+                    "TRPMD" if "trpmd" in run else "classical", "D" if "_D_" in run else "H",
+                    f"{z['T_rot'][k].mean():.1f}", f"{z['T_vib'][k].mean():.1f}", "5-50"])
+LAB = {"eqp_cl_A": "liquid, classical (SVR), start A", "eqp_cl_B": "liquid, classical (SVR), start B", "eqp_pg6_A": "liquid, PIGLET P = 6 centroid, start A"}
+for r, lab in LAB.items():
+    p = f"{R}/{r}/eqp.npz"
+    if not os.path.exists(p): continue
+    z = np.load(p); t = z["t_ps"]; nw = int(round(1.0 / (t[1] - t[0]))); nb = len(t) // nw
+    blk = lambda y: y[:nb * nw].reshape(nb, nw).mean(1)
+    with open(f"{O}/eqp_liquid_{r[4:]}.csv", "w", newline="") as f:
+        w = csv.writer(f); w.writerow(["t_ps", "T_com", "T_rot", "T_vib", "label"])
+        for i in range(nb): w.writerow([f"{(i + 0.5):.1f}", f"{blk(z['T_com'])[i]:.2f}", f"{blk(z['T_rot'])[i]:.2f}", f"{blk(z['T_vib'])[i]:.2f}", lab])
+json.dump({"experiment": {"H": [[2999, "ν1"], [3040, "ν6"]], "D": [[2205, "ν1"], [2304, "ν6"]]},
+           "experiment_source": "Shimanouchi, Tables of Molecular Vibrational Frequencies Consolidated Vol. I (NSRDS-NBS 39, 1972), via NIST WebBook (CH2Cl2 C75092, CD2Cl2 C1665005): CH2Cl2 nu1 2999 (IR, gas), nu6 3040 (Raman, gas); CD2Cl2 nu1 2205 (IR, gas), nu6 2304 (liquid only)",
+           "rimp2_harmonic": {"H": [3143.8, 3226.2]},
+           "rimp2_harmonic_source": "RI-MP2 harmonic C-H stretches of CH2Cl2 (values from the manuscript workspace, 3 Dec 2026; calculation not in this repo); CD2Cl2 not supplied"},
+          open(f"{O}/reference_lines.json", "w"), indent=1, ensure_ascii=False)

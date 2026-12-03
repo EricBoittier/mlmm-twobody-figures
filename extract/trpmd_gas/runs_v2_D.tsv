@@ -1,0 +1,8 @@
+v2_trpmd_D_P32_s1	1101	D	32	cpu
+v2_trpmd_D_P32_s2	1102	D	32	cpu
+v2_trpmd_D_P32_s3	1103	D	32	cpu
+v2_trpmd_D_P32_s4	1104	D	32	cpu
+v2_trpmd_D_P32_s5	1105	D	32	cpu
+v2_trpmd_D_P32_s6	1106	D	32	cpu
+v2_cl_D_P1_s1	2101	D	1	cpu
+v2_cl_D_P1_s2	2102	D	1	cpu

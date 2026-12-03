@@ -1,0 +1,29 @@
+{
+ "model_harmonic_cm-1": {
+  "H": [
+   290.8,
+   740.0,
+   791.7,
+   920.1,
+   1209.1,
+   1315.2,
+   1492.1,
+   3144.3,
+   3227.6
+  ],
+  "D": [
+   288.3,
+   710.8,
+   728.5,
+   756.5,
+   859.9,
+   997.0,
+   1094.5,
+   2279.5,
+   2403.2
+  ]
+ },
+ "max_grad_eV_A": 0.0009577879444992998,
+ "rmsd_from_mp2_min_A": 0.0017417105307886895,
+ "note": "PhysNet dcm_prod_final_s2_best (float64), BFGS from inputs/starts/gas_H.xyz, 12C/1H/2H/35Cl masses, 6 lowest dropped"
+}
