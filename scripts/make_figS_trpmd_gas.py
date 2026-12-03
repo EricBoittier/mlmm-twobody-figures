@@ -12,7 +12,7 @@ import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
-from figstyle import apply_plot_style, apply_scientific, ROLE, repeats_band, repeats_legend_handles
+from figstyle import apply_plot_style, apply_scientific, ROLE, repeats_band, repeats_legend_handles, equil_span
 apply_plot_style("nature"); apply_scientific()
 plt.rcParams.update({"font.size": 7, "axes.labelsize": 7.5, "xtick.labelsize": 6.5, "ytick.labelsize": 6.5, "legend.fontsize": 6.0,
                      "axes.titlesize": 8, "axes.titlelocation": "left", "pdf.fonttype": 42})
@@ -22,6 +22,7 @@ META = json.loads((D / "reference_lines.json").read_text())
 EXP, MP2H = META["experiment"], META["rimp2_harmonic"]
 HARM = {k: v[-2:] for k, v in json.loads((D / "model_harmonic.json").read_text())["model_harmonic_cm-1"].items()}
 WIN = {"H": (2850, 3350), "D": (2100, 2500)}
+MASS_ISO = {"H": 84.93, "D": 86.946}   # g/mol, CH2Cl2 and CD2Cl2
 rng = np.random.default_rng(0)
 
 
@@ -124,3 +125,32 @@ ax.axhspan(-3, 3, color="0.85", lw=0, zorder=0); ax.axhline(0, color="0.5", lw=0
 ax.set_xlabel("time from start frame (ps)"); ax.set_ylabel("$T_\\mathrm{vib} - (T_\\mathrm{trans} + T_\\mathrm{rot})/2$ (K)")
 ax.set_title("(b) liquid, 308 molecules, 5 ps blocks"); ax.legend(loc="lower right"); ax.set_ylim(-25, 15)
 fig.savefig(OUTD / "figS_equipartition.pdf", dpi=200, bbox_inches="tight"); plt.close(fig)
+
+# ---------------- liquid density (M6 runs) ----------------
+rows_d = list(csv.DictReader(open(D / "liquid_density.csv")))
+runs = list(dict.fromkeys(r["run"] for r in rows_d)); T0, NB = 20.0, 5
+STY = {"classical": (ROLE["cgenff"], ":"), "PIGLET P=6": (ROLE["ipi"], "-"), "PIGLET P=8": (ROLE["mp2"], "-.")}
+fig, axs = plt.subplots(1, 2, figsize=(183 * MM, 66 * MM), gridspec_kw={"width_ratios": [1.35, 1], "wspace": 0.75})
+ax = axs[0]; dens = []
+for r in runs:
+    rr = [x for x in rows_d if x["run"] == r]; t = np.array([float(x["t_ps"]) for x in rr]); y = np.array([float(x["rho_g_cm3"]) for x in rr])
+    meth, iso, st = rr[0]["method"], rr[0]["iso"], rr[0]["start"]; col, ls = STY[meth]
+    ys = np.convolve(y, np.ones(5) / 5, mode="same"); ys[:2] = ys[-2:] = np.nan
+    ax.plot(t, ys, color=col, ls=ls, lw=1.0, alpha=1.0 if iso == "H" else 0.55, label=f"{meth}, {'CH' if iso == 'H' else 'CD'}$_2$Cl$_2$, start {st}")
+    k = t > T0; yb = y[k][:len(y[k]) // NB * NB].reshape(NB, -1).mean(1)
+    dens.append((r, meth, iso, st, y[k].mean(), yb.std(ddof=1) / np.sqrt(NB), t[-1]))
+equil_span(ax, 0, T0)
+ax.set_xlabel("time (ps)"); ax.set_ylabel("density, 5 ps running mean (g cm$^{-3}$)"); ax.set_title("(a) liquid DCM, 308 molecules, NpT, 300 K")
+ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=2, fontsize=5.6)
+ax = axs[1]
+for i, (r, meth, iso, st, m, se, tend) in enumerate(dens):
+    col, _ = STY[meth]; Vm = MASS_ISO[iso] / m
+    ax.errorbar(Vm, -i, xerr=2.776 * Vm * se / m, fmt="o" if iso == "H" else "s", color=col, mfc=col if iso == "H" else "white", ms=3.5, capsize=1.5, lw=0.9)
+ax.set_yticks([-i for i in range(len(dens))], [f"{d[1].replace('PIGLET ', '').replace('classical', 'P=1')}, {'CH' if d[2] == 'H' else 'CD'}$_2$Cl$_2$, {d[3]}" + ("" if d[6] > 100 else f" ({d[6]:.0f} ps)") for d in dens], fontsize=6)
+ax.set_xlabel("molar volume (cm$^3$ mol$^{-1}$)"); ax.set_title("(b) mean after 20 ps; 95% t-CI, 5 blocks")
+ax.grid(axis="y", visible=False)
+fig.savefig(OUTD / "figS_liquid_density.pdf", dpi=200, bbox_inches="tight"); plt.close(fig)
+with open(OUTD / "figS_liquid_density.csv", "w", newline="") as f:
+    wr = csv.writer(f); wr.writerow(["run", "method", "iso", "start", "rho_g_cm3", "se_5blocks", "molar_volume_cm3_mol", "t_end_ps"])
+    for r, meth, iso, st, m, se, tend in dens: wr.writerow([r, meth, iso, st, f"{m:.4f}", f"{se:.4f}", f"{MASS_ISO[iso] / m:.3f}", f"{tend:.0f}"])
+for d in dens: print(f"{d[0]:7s} rho {d[4]:.4f} ± {d[5]:.4f} (SE, 5 blocks)  Vm {MASS_ISO[d[2]] / d[4]:.2f}")

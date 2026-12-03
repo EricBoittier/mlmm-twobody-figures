@@ -29,3 +29,16 @@ json.dump({"experiment": {"H": [[2999, "ν1"], [3040, "ν6"]], "D": [[2205, "ν1
            "rimp2_harmonic": {"H": [3143.8, 3226.2]},
            "rimp2_harmonic_source": "RI-MP2 harmonic C-H stretches of CH2Cl2 (values from the manuscript workspace, 3 Dec 2026; calculation not in this repo); CD2Cl2 not supplied"},
           open(f"{O}/reference_lines.json", "w"), indent=1, ensure_ascii=False)
+# liquid densities of the M6 runs (1 ps block means of the cell volume; sim.out column 8 = volume in A^3)
+MASS = {"H": 84.93, "D": 86.946}; NA = 6.02214076e23
+RUNS = {"cl_A": ("H", "classical", "A"), "cl_B": ("H", "classical", "B"), "pg6_A": ("H", "PIGLET P=6", "A"), "pg6_B": ("H", "PIGLET P=6", "B"),
+        "pg6D_A": ("D", "PIGLET P=6", "A"), "pg6D_B": ("D", "PIGLET P=6", "B"), "pg8_A": ("H", "PIGLET P=8", "A")}
+with open(f"{O}/liquid_density.csv", "w", newline="") as f:
+    w = csv.writer(f); w.writerow(["run", "iso", "method", "start", "t_ps", "rho_g_cm3"])
+    for r, (iso, meth, st) in RUNS.items():
+        p = f"{R}/{r}/sim.out"
+        if not os.path.exists(p): continue
+        d = np.loadtxt(p, comments="#"); t, V = d[:, 1], d[:, 7]
+        for b in range(int(t[-1])):
+            k = (t >= b) & (t < b + 1)
+            if k.any(): w.writerow([r, iso, meth, st, f"{b + 0.5:.1f}", f"{308 * MASS[iso] / NA / (V[k].mean() * 1e-24):.5f}"])

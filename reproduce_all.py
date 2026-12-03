@@ -18,7 +18,7 @@ EXPECTED = """fig01_pbc_validation fig02_data fig03_engines fig05_dcm fig06_acet
 fig07_kow_lj fig09_dcmnet figS01_cost_cutoff figS02_force_parity figS03_rotation_maps figS04_stress_fd figS05_virial_guard
 figS06_msd figS07_site_rdfs figS08_ir_full figS09_ir_window figS10_mp2_transfer figS12_manybody figS13_lj_tuning
 figS14_conservation_aco figS14_conservation_dcm figS15_ir_ordering figS16_ir_budget
-fig03_dmc figS_fq_overlay figS_embedded_shell fig10_limits figS_structure figS_trpmd_gas figS_equipartition""".split()   # figS11_defects is also written but is not in the manuscript
+fig03_dmc figS_fq_overlay figS_embedded_shell fig10_limits figS_structure figS_trpmd_gas figS_equipartition figS_liquid_density""".split()   # figS11_defects is also written but is not in the manuscript
 
 # Extras (NOT manuscript figures): the virial study (atomic vs molecular strain derivative of the ML/MM energy), drawn from extras/virial_study/data/ only.
 EXTRAS = [("extras/virial_study/plot_virial.py", [])]
