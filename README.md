@@ -15,7 +15,7 @@ python tests/smoke_test.py     # or: make smoke  -> clean venv + fresh clone + f
 - `scripts/` figure scripts (the manuscript repo's `make_fig*.py`, with data paths rewritten to `data/` and output to `out/`),
   plus small vendored helpers (`acodcm_helpers.py`, `acodcm_exp_ir.py`); `figstyle.py` is the plotting-style module of the mmml package
   (only matplotlib/numpy are needed); `esp_boot.py` the conformer-bootstrap helper.
-- `data/` minimal saved inputs (about 83 MB). `data/figdata/*` are the small per-panel csv tables (with `MANIFEST.csv` stating the source of each);
+- `data/` minimal saved inputs (about 107 MB tracked, of which the v1 figures add 1.5 MB; see "Manuscript v1 figures"). `data/figdata/*` are the small per-panel csv tables (with `MANIFEST.csv` stating the source of each);
   `data/analysis/...`, `data/handoff/...`, `data/training/...` mirror the original analysis directories but contain **only the arrays the plots read**
   (npz keys not used by any figure were dropped; float64 kept; no downsampling except where noted below); `data/renders/` are the POV-Ray renderings (raster).
 - `extract/build_data.py` how `data/` was made from the original (cluster-side) directories. Provenance only: it needs those directories and is **not** run by `reproduce_all.py`.
@@ -62,6 +62,21 @@ All outputs are `out/<file>.pdf`.
 
 Not in the manuscript but written/available: `figS11_defects` (made by `make_figs_si.py S11`, panel b is a DUMMY; the section it belongs to was removed from `v0.tex`);
 `fig01_partitioning`, `fig04_validation` and `figures/unused/*` of the manuscript repo (superseded, not reproduced here).
+
+## Manuscript v1 figures (3 Dec 2026)
+Added alongside the v0 figures above (which are unchanged); every v1 output carries a `_v1` suffix and is listed in `reproduce_all.py` (`JOBS_V1`).
+`make v1` builds only these. Their inputs are in `data/figdata/v1_*/` (one `MANIFEST.csv` per directory, same columns as the v0 manifests) and
+`data/renders/v1_fig02/`; how they were cut from the cluster-side directories is in `extract/v1/*_build_figdata.py` (provenance only, needs
+`MLMM_ROOT`; not run by `reproduce_all.py`). `extract/v1/compute/` keeps the two cluster-side scripts that computed model energies for Figs. 1c and 3b/c
+(karml + checkpoints; provenance only). Reference copies: `figures/main/*_v1.pdf` and `figures/si/figS_ncut_*_v1.pdf` of the manuscript repo (commit 135b573).
+
+| v1 Fig. | label | file | script | data (under `data/`) | status |
+|---|---|---|---|---|---|
+| 1 | fig:pbc | fig01_pbc_validation_v1 | `make_fig01_pbc_validation_v1.py` | v0 tables of Fig. 2 (figdata/pbc_charges_ir, analysis/conservation_fp64_v2) + figdata/v1_fig01/{gate_nve_*.csv, gate_nve_index.csv, scan_rimp2_min.csv, scan_ml_hybrid_dcm.csv} | real; (a) schematic drawn in code; third NVE row = RI-MP2-model stability gates (10 ps NVE, all samples); (c) RI-MP2 scan with the final DCM model's ML/CGenFF/hybrid; acetone ML/hybrid not computed yet (red "[TBD]" label kept as in the manuscript). Pixel-identical (0.000%, 100 dpi) |
+| 2 | fig:data | fig02_data_v1 | `make_fig02_data_v1.py` | figdata/v1_fig02/{dimer_rcom_hist,rch_hist,train_counts}.csv; renders/v1_fig02/{dcm,aco}_box_md.png | real; histograms stored as counts on the figure's bin edges (the label npz files are not shipped); (a, d) raster renders. Pixel-identical (0.000%) |
+| 3 | fig:holes | fig03_holes_v1 | `make_fig03_holes_v1.py` | figdata/v1_fig03/{stretch_CH,aco_bend_HCHsym,dcm_zpe,pimd_rch_density,pimd_rch_stats,pimd_dissociation}.csv | real; PIMD trajectories reduced to the plotted bead r_CH densities and per-replica centroid maxima. Data identical to the manuscript copy (0.000% differing pixels before the layout fix); right margin 0.985 -> 0.980 so that the last ZPE tick label of (c) ("6600") is no longer clipped at the canvas edge (text-overlap check error), hence 5.7% differing pixels (uniform shift) |
+| S (si:fig:ncut) | si:fig:ncut | figS_ncut_1d_v1 | `make_figS_ncut_v1.py` | figdata/v1_figS_ncut/ncut_1d_f32l1t2.csv | real; angle-minimised scan curves (the (R, angle) grids are not shipped). Pixel-identical (0.000%) |
+| S (si:fig:ncut) | si:fig:ncut | figS_ncut_bands_v1 | `make_figS_ncut_v1.py` | figdata/v1_figS_ncut/ncut_liquid_bands.csv | real. Pixel-identical (0.000%) |
 
 ## Extras (not manuscript figures)
 `extras/virial_study/` (private-repo extra, not part of the 23 manuscript figures): the term-by-term atomic vs molecular (centroid) strain-virial study of the ML/MM hybrid energy, acetone and DCM,
