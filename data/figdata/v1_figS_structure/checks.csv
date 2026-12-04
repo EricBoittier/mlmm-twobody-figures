@@ -1,0 +1,12 @@
+quantity,value_dir,computed
+dcm_com_r1,4.95,4.95
+dcm_com_g1,1.5408146801009095,1.5408146801009093
+dcm_com_rmin,6.85,6.85
+dcm_com_CN(values dir 12.3),12.3,12.31915584415584
+dcm_ML_max_SE_g_r>=3A_com,,0.010810803745502246
+dcm_ML_max_SE_g_r>=3A_sites,,0.03005793832914397
+aco_com_r1,5.050000000000001,5.050000000000001
+aco_com_g1,1.5846629085421773,1.5846629085421773
+aco_com_rmin,7.15,7.15
+aco_com_CN,11.990710108604844,11.990710108604844
+aco_ML_max_SE_g_r>=3A (sites+COM; vRdfSE=0.02 shared with DCM),0.02,0.015868813689429936
