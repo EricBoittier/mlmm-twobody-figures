@@ -240,17 +240,14 @@ def fig2():
     # (b) image-invariance strip plot removed (review round 2, 20 Nov): numbers stay in SI Table si:tab:pbc
 
     # ---------------- (b) NVE: top = the 1 ns runs (n = 1 per liquid); bottom = 64-bit replicas of both engines (repeats_band)
-    sc = GridSpecFromSubplotSpec(3, 2, subplot_spec=bot[1], height_ratios=[1.35, 1.0, 1.0], hspace=0.95, wspace=0.08)
-    st_ = GridSpecFromSubplotSpec(1, 3, subplot_spec=sc[0, :], width_ratios=[0.70, 1.50, 0.90], wspace=0.38)
-    c = fig.add_subplot(st_[0]); c2 = fig.add_subplot(st_[1]); c3 = fig.add_subplot(st_[2])
-    # Top row: 1 ns NVE runs, one fitted trace per run (each referenced to its own fit intercept), no pooling across runs/engines.
-    #   c  (left):  the original run per liquid (r0, pbc_c_nve_drift.csv; CHARMM/MLpot), old scale and numbers unchanged (rng3);
-    #   c2 (right): the independent repeats pbc_c_nve_drift_rep_<mol>_<rk>.csv (header '# engine=...; run=...'), own y-range,
-    #               colour = engine (as the 64-bit replica row), line style = liquid; per-run slope +- moving-block bootstrap SE.
-    # Repeat CSVs written at a finer stride than r0 (JAX-MD: 0.25 ps) are taken at r0's 0.75 ps stride, so the 60-sample bootstrap
-    # blocks (45 ps) and 40-sample display bins (30 ps) are the same in time for every run.
+    # ---------------- (d) NVE, simplified 4 Dec (2 x 2): every run of the earlier layout is still drawn.
+    #   top:    1 ns runs, one binned trace + fitted slope (+-SE) per run; left = CHARMM/MLpot and float64 ML, right = float32 ML (own scale)
+    #           colour = engine (CHARMM red, JAX-MD green, JAX-MD with the final RI-MP2 models orange), line style = liquid, dotted = partial
+    #   bottom: short-time fluctuations per liquid: 64-bit replicas of both engines (50/40 ps) and the RI-MP2 stability gates (10 ps) on one axis
+    sc = GridSpecFromSubplotSpec(2, 2, subplot_spec=bot[1], height_ratios=[1.25, 1.0], hspace=0.62, wspace=0.30)
+    c = fig.add_subplot(sc[0, 0]); c3 = fig.add_subplot(sc[0, 1])
     import glob, re
-    ENGC = {'CHARMM/MLpot': ROLE['charmm'], 'JAX-MD': ROLE['jaxmd']}
+    ENGC = {'CHARMM/MLpot': ROLE['charmm'], 'JAX-MD': ROLE['jaxmd'], 'JAX-MD RI-MP2': ROLE['mlmm']}
     N = load('pbc_c_nve_drift.csv')
     RUNS = {'DCM': [], 'acetone': []}
     for liq in RUNS:
@@ -259,9 +256,9 @@ def fig2():
                               T=col(N, 'T_K', sel=lambda r: r['liquid'] == liq)))
     dt0 = np.median(np.diff(RUNS['DCM'][0]['t']))
     EXCL = {('dcm', 'r1')}   # start defect (post-nudge contact 1.083 A): never plotted
-    for f in sorted(glob.glob(FD + 'pbc_c_nve_drift_rep_*.csv')):
+    for f in sorted(glob.glob(FD + 'pbc_c_nve_drift_rep_*.csv')) + sorted(glob.glob(DATA + 'figdata/v1_fig01/nve_mp2_*.csv')):
         hdr = open(f).readline(); eng = re.search(r'engine=([^;]+)', hdr); rid = re.search(r'run=([^;]+)', hdr); cpl = re.search(r'complete=(\d)', hdr)
-        R_ = load(os.path.basename(f))
+        R_ = list(csv.DictReader(l for l in open(f) if not l.startswith('#')))
         if not R_:
             continue
         liq = R_[0]['liquid']; t_ = col(R_, 't_ns'); y_ = col(R_, 'dE_per_mol_kcal'); T_ = col(R_, 'T_K')
@@ -273,7 +270,7 @@ def fig2():
         rk_ = rid.group(1).strip() if rid else ''
         if (R_[0]['liquid'] == 'DCM' and ('dcm', rk_) in EXCL) or ('r1' == rk_ and R_[0]['liquid'] == 'DCM' and ('dcm', 'r1') in EXCL):
             print(f'  NVE {os.path.basename(f)}: excluded in the manifest -- not plotted'); continue
-        prec = 'f64' if re.search(r'x64', rk_) else 'f32' if e_ == 'JAX-MD' else 'ml'   # ML precision of the JAX-MD fast-path runs
+        prec = 'f64' if re.search(r'x64', rk_) else 'f32' if e_.startswith('JAX-MD') else 'ml'   # ML precision of the JAX-MD fast-path runs
         RUNS[liq].append(dict(rid=rid.group(1).strip() if rid else os.path.basename(f), engine=e_, src=os.path.basename(f), stride=k_,
                               t=t_, y=y_, T=T_, prec=prec, complete=(t_[-1] >= 0.999) if cpl is None else cpl.group(1) == '1'))
 
@@ -307,87 +304,53 @@ def fig2():
     partial = [f"{liq} {r['rid']} to {r['t'][-1]:.3f} ns" for liq, RL in RUNS.items() for r in RL if not r.get('complete', True)]
     if partial:   # runs still in progress (or crashed): dotted lines in the figure
         print('  NVE 1 ns panel: PARTIAL -- ' + ', '.join(partial))
-    # colour = engine/precision; float32 fast-path runs are drawn faint (alpha 0.4) behind the float64 and CHARMM runs; dotted = partial trace
-    ALPHA_F32 = 0.4
 
     def _style(liq, r):
-        cc = ENGC.get(r['engine'], '0.3'); al = ALPHA_F32 if r.get('prec') == 'f32' else 1.0
-        if 'crashed' in r['rid']:
-            al = 0.6
-        ls = LS[liq] if r.get('complete', True) else ':'
-        return cc, al, ls
+        cc = ENGC.get(r['engine'], '0.3')
+        return cc, 1.0, (LS[liq] if r.get('complete', True) else ':')
 
-    def _panel(ax, runs, title, ncol, ytxt0, dy, fs, title_kw=dict(loc='right')):
+    def _panel(ax, runs):
         lo, hi = 0, 0
         for liq, r in runs:
             cc, al, ls = _style(liq, r); tt, p, se = r['tt'], r['p'], r['se']
             tf = np.linspace(0.05, tt[-1], 50)
-            ax.plot(r['tb'], r['yb'], ls=ls, color=cc, lw=0.8 if al == 1 else 0.7, alpha=al, zorder=3 if al == 1 else 2)
+            top_ = r['engine'] == 'JAX-MD RI-MP2'
+            ax.plot(r['tb'], r['yb'], ls=ls, color=cc, lw=1.1 if top_ else 0.8, zorder=6 if top_ else 3)
             ax.fill_between(tf, (p[0] - se) * (tf - tt.mean()) * 1e3 + (p[0] * tt.mean()) * 1e3, (p[0] + se) * (tf - tt.mean()) * 1e3 + (p[0] * tt.mean()) * 1e3,
-                            color='k', alpha=0.12 * (1 if al == 1 else 0.7), lw=0, zorder=4)   # slope +-SE pivoting about the window centre
-            ax.plot(tt, (np.polyval(p, tt) - p[1]) * 1e3, ls=ls, color='k', lw=0.7, alpha=max(al, 0.5), zorder=5)
+                            color='k', alpha=0.10, lw=0, zorder=4)   # slope +-SE pivoting about the window centre
+            ax.plot(tt, (np.polyval(p, tt) - p[1]) * 1e3, ls=ls, color='k', lw=0.6, alpha=0.6, zorder=5)
             lo = min(lo, r['yb'].min()); hi = max(hi, r['yb'].max())
         span = hi - lo
-        nrow = int(np.ceil(len(runs) / ncol))
         equil_span(ax, 0, 0.05)
-        ax.set_xlim(0, 1.0); ax.set_ylim(lo - 0.1 * span, hi + 0.1 * span)
+        ax.set_xlim(0, 1.0); ax.set_ylim(lo - 0.08 * span, hi + 0.08 * span)
         ax.set_xticks([0, 0.5, 1.0]); ax.set_xticklabels(['0', '0.5', '1'])
         ax.set_xlabel('t (ns)', labelpad=1)
-        ax.text(0.97, 0.02, title, transform=ax.transAxes, fontsize=5.8, color='0.35', ha='right', va='bottom')
         from matplotlib.ticker import MaxNLocator
-        ax.set_yticks([v for v in MaxNLocator(3, steps=[1, 2, 5, 10]).tick_values(lo, hi) if max(lo, -0.1 * span) <= v <= hi + 0.1 * span])   # ticks over the data range only
-        for n_, (liq, r) in enumerate(runs):
-            cc, al, ls = _style(liq, r)
-            col_, row_ = divmod(n_, nrow) if ncol > 1 else (0, n_)
-            x0_ = 0.02 + col_ * (0.49 if ncol > 1 else 0.0); yy_ = ytxt0 - dy * row_
+        ax.yaxis.set_major_locator(MaxNLocator(4, steps=[1, 2, 2.5, 5, 10]))
 
-    first = [(liq, RUNS[liq][0]) for liq in RUNS]
-    rest = [(liq, r) for liq in RUNS for r in RUNS[liq][1:]]
-    mid = [(liq, r) for liq, r in rest if r.get('prec') != 'f32']      # CHARMM/MLpot repeats and float64 JAX-MD
-    f32 = [(liq, r) for liq, r in rest if r.get('prec') == 'f32']     # float32 fast-path JAX-MD
-    mid.sort(key=lambda lr: (lr[0] != 'DCM', lr[1]['engine'] != 'CHARMM/MLpot'))   # DCM column first, then acetone
-    _panel(c, first, '', 1, 0.90, 0.12, 5.2)
-    _panel(c2, mid, '', 2, 0.90, 0.105, 5.2)
-    _panel(c3, f32, '', 1, 0.90, 0.12, 5.0)
-    for ax_, t__ in ((c, 'first runs'), (c2, 'repeats'), (c3, 'float32')):
-        ax_.set_title(t__, fontsize=6.5, pad=2, color='0.25')
+    allr = [(liq, r) for liq in RUNS for r in RUNS[liq]]
+    hi64 = [(liq, r) for liq, r in allr if r.get('prec', 'ml') != 'f32']    # CHARMM/MLpot (first runs and repeats) and float64 ML
+    f32 = [(liq, r) for liq, r in allr if r.get('prec') == 'f32']           # float32 ML fast path
+    _panel(c, hi64); _panel(c3, f32)
+    c3.text(0.04, 0.96, '— DCM\n- - acetone\n··· partial', transform=c3.transAxes, ha='left', va='top', fontsize=6.0, color='0.3', linespacing=1.1)
+    c.set_title(f'1 ns, CHARMM and float64 ML (n = {len(hi64)})', fontsize=6.4, pad=2)
+    c3.set_title(f'1 ns, float32 ML (n = {len(f32)})', fontsize=6.4, pad=2)
     print('  NVE 1 ns panel engines: ' + ', '.join(f"{liq} {r['rid']}:{r['engine']}:{r.get('prec', 'ml')}" for liq in RUNS for r in RUNS[liq]))
-    # header across the top row: quantity of the numbers + colour key of the engines/precisions (as the 64-bit replica row)
+    # header: (d) + colour key (engine / model) + line-style key (liquid)
     rr0 = fig.canvas.get_renderer()
-    x00 = c.get_position().x0 - 0.028; yh0 = c.get_position().y1 + 0.038
+    x00 = c.get_position().x0 - 0.028; yh0 = c.get_position().y1 + 0.034
     xh0 = x00 + 0.035
-    for s_, c_ in (('CHARMM/MLpot', ROLE['charmm']), ('JAX-MD float64', ROLE['jaxmd']), ('JAX-MD float32', ROLE['jaxmd'])):
-        t_ = fig.text(xh0, yh0, s_, ha='left', va='bottom', fontsize=6.6, color=c_, alpha=1.0 if '32' not in s_ else 0.5)
-        xh0 += t_.get_window_extent(rr0).width / fig.bbox.width + 0.007
+    for s_, c_ in (('CHARMM/MLpot', ROLE['charmm']), ('JAX-MD', ROLE['jaxmd']), ('RI-MP2 models', ROLE['mlmm'])):
+        t_ = fig.text(xh0, yh0, s_, ha='left', va='bottom', fontsize=6.6, color=c_)
+        xh0 += t_.get_window_extent(rr0).width / fig.bbox.width + 0.010
     fig.text(x00, yh0, '(d)', ha='left', va='bottom', fontsize=8, fontweight='bold')
-    # replicas
-    ENG = (('CHARMM/MLpot', ROLE['charmm'], 'CHARMM'), ('JAX-MD', ROLE['jaxmd'], 'JAX-MD'))
-    axr = []
-    for j, (mol, name, tmax) in enumerate((('DCM', 'DCM', 50), ('ACO', 'acetone', 40))):
-        ax = fig.add_subplot(sc[1, j], sharey=axr[0] if axr else None); axr.append(ax)
-        R = nve_replicas(mol)
-        for k, (eng, cc, short) in enumerate(ENG):
-            ser = [(t, y) for t, y, _ in R[eng]]
-            st = repeats_band(ax, ser, cc, smooth=8, mean_lw=1.1)   # 2 ps running mean (8 x 0.25 ps)
-            sl = np.array([np.polyfit(t / 1000, y * 1e-3, 1)[0] for t, y in ser]); rsd = np.array([np.std(y) for t, y in ser])
-            print(f'  NVE replicas {mol} {eng}: n={len(ser)} ({", ".join(i for _, _, i in R[eng])}); slope mean {sl.mean():+.2e} +- {sl.std(ddof=1)/np.sqrt(len(sl)):.1e} (SE) '
-                  f'kcal/mol/ns/molecule; per-run sd of E/N {rsd.mean():.2f}e-3 kcal/mol (0.25 ps samples)')
-        ax.set_xlim(0, tmax); ax.set_xticks([0, 20, 40])
-        ax.set_title(f'{name}, 64-bit replicas, n = {len(R[ENG[0][0]])}', fontsize=6.6, pad=2)
-        ax.set_xlabel('t (ps)', labelpad=1)
-        if j:
-            ax.tick_params(labelleft=False)
-        else:
-            pass
-    axr[0].set_ylim(-1.25, 2.0); axr[0].set_yticks([-1, 0, 1])
 
-    # ---- third row (3 Dec): RI-MP2-trained models (current checkpoints), 10 ps NVE after 20 ps NVT at 300 K from fresh Packmol starts
-    #      (stability gates, JAX-MD fast path, float32 ML, 0.5 fs, 32 A box); every run drawn, mean +- SD / +- SE across checkpoints.
-    #      Gate series: data/figdata/v1_fig01/gate_nve_<run>.csv (time_ps, total_energy_eV), runs and n_mol in gate_nve_index.csv
-    #      (extract/v1/fig01_build_figdata.py, from the gate pbc_nve_jaxmd_nve.h5 files).
+    # bottom: short-time fluctuations, one axis per liquid
+    ENG = (('CHARMM/MLpot', ROLE['charmm'], 'CHARMM'), ('JAX-MD', ROLE['jaxmd'], 'JAX-MD'))
     G1 = DATA + 'figdata/v1_fig01/'
     EVK = 23.060548
     GIDX = list(csv.DictReader(open(G1 + 'gate_nve_index.csv')))
+
     def _gate(liq, cell):
         out = []
         for r_ in GIDX:
@@ -397,36 +360,39 @@ def fig2():
             e_ = g_[:, 1] * EVK / int(r_['n_mol']); out.append((t_, (e_ - e_.mean()) * 1e3, r_['run']))
         return out
     C112, C122 = ROLE['mlmm'], ROLE['q_ft3']
-    GROWS = (('DCM', [('32/1/2', C112, _gate('DCM', '32/1/2')), ('32/2/2', C122, _gate('DCM', '32/2/2'))]),
-             ('acetone', [('32/1/2', C112, _gate('acetone', '32/1/2'))]))
-    axg = []
-    for j, (name, sets) in enumerate(GROWS):
-        ax = fig.add_subplot(sc[2, j], sharey=axr[0]); axg.append(ax)
-        ntot = 0
-        for lab_, cc, ser in sets:
-            ser2 = [(t, y) for t, y, _ in ser]; ntot += len(ser2)
+    GSETS = {'DCM': [('32/1/2', C112, _gate('DCM', '32/1/2')), ('32/2/2', C122, _gate('DCM', '32/2/2'))],
+             'acetone': [('32/1/2', C112, _gate('acetone', '32/1/2'))]}
+    axr = []
+    for j, (mol, name, tmax) in enumerate((('DCM', 'DCM', 50), ('ACO', 'acetone', 40))):
+        ax = fig.add_subplot(sc[1, j], sharey=axr[0] if axr else None); axr.append(ax)
+        R = nve_replicas(mol); nrep = 0
+        for k, (eng, cc, short) in enumerate(ENG):
+            ser = [(t, y) for t, y, _ in R[eng]]; nrep += len(ser)
+            repeats_band(ax, ser, cc, smooth=8, mean_lw=1.0)   # 2 ps running mean (8 x 0.25 ps)
+            sl = np.array([np.polyfit(t / 1000, y * 1e-3, 1)[0] for t, y in ser]); rsd = np.array([np.std(y) for t, y in ser])
+            print(f'  NVE replicas {mol} {eng}: n={len(ser)} ({", ".join(i for _, _, i in R[eng])}); slope mean {sl.mean():+.2e} +- {sl.std(ddof=1)/np.sqrt(len(sl)):.1e} (SE) '
+                  f'kcal/mol/ns/molecule; per-run sd of E/N {rsd.mean():.2f}e-3 kcal/mol (0.25 ps samples)')
+        ng = 0
+        for lab_, cc, ser in GSETS[name]:
+            ser2 = [(t, y) for t, y, _ in ser]; ng += len(ser2)
             if len(ser2) >= 2:
-                repeats_band(ax, ser2, cc, smooth=10, mean_lw=1.1)   # 1 ps running mean (10 x 0.1 ps)
+                repeats_band(ax, ser2, cc, smooth=10, mean_lw=1.0)   # 1 ps running mean (10 x 0.1 ps)
             else:
                 k_ = np.ones(10) / 10
                 for t, y in ser2:
-                    ax.plot(t[4:4 + len(y) - 9], np.convolve(y, k_, mode='valid'), color=cc, lw=1.1)
+                    ax.plot(t[4:4 + len(y) - 9], np.convolve(y, k_, mode='valid'), color=cc, lw=1.0)
             for t, y, i in ser:
                 print(f'  NVE RI-MP2 {name} {lab_} {i}: sd(E/N) {np.std(y):.2f}e-3 kcal/mol, slope {np.polyfit(t / 1000, y * 1e-3, 1)[0]:+.2e} kcal/mol/ns/molecule')
-        ax.set_xlim(0, 10); ax.set_xticks([0, 5, 10]); ax.set_xlabel('t (ps)', labelpad=1)
-        ax.set_title(f'{name}, RI-MP2 models, n = {ntot}', fontsize=6.6, pad=2)
+        ax.set_xlim(0, tmax); ax.set_xticks([0, 20, 40]); ax.set_xlabel('t (ps)', labelpad=1)
+        ax.set_title(f'{name}, {nrep} + {ng} runs', fontsize=6.4, pad=2)
         if j:
             ax.tick_params(labelleft=False)
-    axg[0].text(0.03, 0.95, '32/1/2', transform=axg[0].transAxes, ha='left', va='top', fontsize=6.4, color=C112)
-    axg[0].text(0.30, 0.95, '32/2/2', transform=axg[0].transAxes, ha='left', va='top', fontsize=6.4, color=C122)
-    # one y label for the whole column (same quantity and unit in all rows)
-    y0_, y1_ = axg[0].get_position().y0, c.get_position().y1
+    axr[0].set_ylim(-1.25, 2.0); axr[0].set_yticks([-1, 0, 1])
+    axr[0].text(0.50, 0.95, '32/1/2', transform=axr[0].transAxes, ha='left', va='top', fontsize=6.2, color=C112)
+    axr[0].text(0.74, 0.95, '32/2/2', transform=axr[0].transAxes, ha='left', va='top', fontsize=6.2, color=C122)
+    axg = axr
+    y0_, y1_ = axr[0].get_position().y0, c.get_position().y1
     fig.text(c.get_position().x0 - 0.052, 0.5 * (y0_ + y1_), r'$\Delta E/N$ ($10^{-3}$ kcal mol$^{-1}$)', rotation=90, ha='center', va='center', fontsize=7.5)
-    xh, yh = axr[0].get_position().x0 - 0.028, axr[0].get_position().y1 + 0.038
-    rr = fig.canvas.get_renderer()
-    for s_, c_ in ():
-        t_ = fig.text(xh, yh, s_, ha='left', va='bottom', fontsize=7, color=c_)
-        xh += t_.get_window_extent(rr).width / fig.bbox.width + 0.008
 
     # ---------------- (c) dimer scan
     d = fig.add_subplot(bot[0])
@@ -458,8 +424,6 @@ def fig2():
                    handlelength=1.6, columnspacing=1.0, handletextpad=0.5, borderaxespad=0.2, fontsize=7)
     _colour_legend_text(leg, [REF, ML, MM, HY])
     d.text(0.97, 0.95, '[TBD] acetone ML, hybrid', transform=d.transAxes, ha='right', va='top', fontsize=6.5, color='red')
-    for ax_ in (c, c2, c3, axr[0]):
-        pass
     # molecule identity by line style, labelled directly on the curves
     fig.text(0.005, yh0, '(c)', ha='left', va='bottom', fontsize=8, fontweight='bold')
     finish(fig, 'fig01_pbc_validation_v1', None)

@@ -48,6 +48,18 @@ def lab(ax, s, title='', dx=-0.13):
         ax.text(0.0, 1.03, title, transform=ax.transAxes, fontsize=7.5, ha='left', va='bottom')
 
 
+OVL = REPO / 'figures/main/fig03_overlays'     # POV-Ray renders (extract/v1/compute/povray/render_fig03_overlays.py)
+
+
+def overlay(ax, png, box, text=None, color='0.25'):
+    """Place a transparent render in axes-fraction box (x0, y0, w, h); optional caption under it."""
+    import matplotlib.image as mpimg
+    ia = ax.inset_axes(box, zorder=6)
+    ia.imshow(mpimg.imread(OVL / png), interpolation='lanczos'); ia.set_axis_off()
+    if text:
+        ax.text(box[0] + box[2] / 2, box[1] - 0.01, text, transform=ax.transAxes, ha='center', va='top', fontsize=6.5, color=color, zorder=7)
+
+
 def band(ax, x, ys, c, label=None):
     Y = np.array(ys)
     for y in Y:
@@ -73,15 +85,14 @@ band(a, r, [cur[k][1] for k in fin], NEW)
 a.plot(r, cur['r1 s0'][1], color=OLD2, lw=1.0, ls='--', zorder=3)
 a.plot(r, cur['old prod s1 (July)'][1], color=OLD, lw=1.2, zorder=3)
 a.plot(r, ref, 'o', color=REF, ms=2.2, zorder=5)
-a.set_xlim(0.85, 2.4); a.set_ylim(-3, 110); a.set_yticks([0, 20, 40, 60, 80, 100])
+a.set_xlim(0.85, 2.4); a.set_ylim(-14, 110); a.set_yticks([0, 20, 40, 60, 80, 100])
 a.set_xlabel(r'$r_{\rm CH}$ (Å)', labelpad=1); a.set_ylabel(r'$\Delta E$ (kcal mol$^{-1}$)')
-h = [Line2D([], [], color=REF, marker='o', ms=2.2, ls='none'), Line2D([], [], color=NEW, lw=1.4),
-     Line2D([], [], color=OLD, lw=1.2), Line2D([], [], color=OLD2, lw=1.0, ls='--')]
-leg = a.legend(h, ['RI-MP2', 'final models (6)', 'normal-mode model', 'round-1 model'], loc='upper left', frameon=False, handlelength=1.5,
-               borderaxespad=0.2, labelspacing=0.25)
-for t_, c_ in zip(leg.get_texts(), [REF, NEW, OLD, '0.35']):
-    t_.set_color(c_)
+for x_, y_, t_, c_, ha_ in ((1.98, 100, 'RI-MP2', REF, 'right'), (1.98, 91, 'final models (6)', NEW, 'right'),
+                           (1.80, -8.5, 'normal-mode model', OLD, 'center'), (2.38, 45, 'round-1 model', '0.35', 'right')):
+    a.text(x_, y_, t_, color=c_, ha=ha_, va='center', fontsize=7)        # direct labels next to each curve
 lab(a, '(a)', 'DCM, rigid C–H stretch')
+overlay(a, 'dcm_eq.png', (0.02, 0.48, 0.19, 0.31), '1.09 Å')
+overlay(a, 'dcm_well.png', (0.22, 0.48, 0.19, 0.29), '1.78 Å', OLD)
 old = np.array(cur['old prod s1 (July)'][1]); i_b = np.argmax(old[(r > 1.2) & (r < 1.9)]); rb = r[(r > 1.2) & (r < 1.9)][i_b]
 print(f'(a) prod s1 barrier {old[(r > 1.2) & (r < 1.9)][i_b]:.1f} kcal/mol at {rb:.2f} A; final MAE vs RI-MP2 (<100): ',
       [round(float(np.abs(np.array(cur[k][1]) - ref)[ref < 100].mean()), 3) for k in fin])
@@ -106,6 +117,8 @@ leg = b.legend(h, ['normal-mode models, 32/1/2', 'normal-mode models, 32/2/2'], 
 for t_, c_ in zip(leg.get_texts(), [OLD, OLD]):
     t_.set_color(c_)
 lab(b, '(b)', 'acetone, methyl H–C–H bend')
+overlay(b, 'aco_46.png', (0.43, 0.475, 0.25, 0.29), '46°')
+overlay(b, 'aco_106.png', (0.72, 0.475, 0.25, 0.29), '106°')
 print('(b) earlier minima:', {k.split('aco_')[1][:14]: round(min(v), 1) for k, v in mods.items() if k.startswith('prod_aco')},
       ' final MAE vs RI-MP2:', [round(float(np.mean(np.abs(np.array(v) - np.array(B['mp2'])))), 2) for k, v in mods.items() if k.startswith('prod_final')])
 
@@ -149,6 +162,8 @@ h = [Line2D([], [], color=OLD, lw=1.3), Line2D([], [], color=NEW, lw=1.3), Line2
 c.legend(h, ['normal-mode model', 'final model', 'ring polymer ($P$ = 32)', 'classical', 'normal-mode training range'],
          loc='upper right', frameon=False, handlelength=1.8, borderaxespad=0.3, labelspacing=0.3)
 lab(c, '(d)', 'DCM, gas phase, 300 K', dx=-0.065)
+overlay(c, 'rp_nm.png', (0.70, 0.10, 0.13, 0.30), 'normal-mode', OLD)
+overlay(c, 'rp_final.png', (0.85, 0.10, 0.13, 0.30), 'final', NEW)
 print('(c) frac beyond July max, max r_CH:', {f'{k[0]} {k[1]}': (round(v[0] * 100, 2), round(v[1], 3)) for k, v in stats.items()})
 
 # ---------------- (d) replicas with a dissociated hydrogen
@@ -175,6 +190,8 @@ dd.set_yticks(yy); dd.set_yticklabels([r[0] for r in runs]); dd.set_xlim(0, 1.45
 dd.set_ylim(-0.6, len(runs) - 0.4)
 dd.set_xlabel('fraction of replicas', labelpad=1); dd.grid(axis='y', visible=False)
 lab(dd, '(e)', 'H dissociation', dx=-0.50)
+overlay(dd, 'rp_nm600.png', (0.50, 0.76, 0.40, 0.22))
+dd.annotate('', xy=(0.80, yy[1] + 0.34), xytext=(0.80, yy[0] - 0.05), arrowprops=dict(arrowstyle='->', color=OLD, lw=0.8))   # snapshot belongs to the 600 K row
 
 fig.savefig(OUT + 'fig03_holes_v1.pdf')
 print('[fig03_holes_v1] overlapping text pairs:', find_overlapping_text(fig))
