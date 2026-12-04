@@ -1,0 +1,16 @@
+series,pair,r1_A,g1
+mlmm_nvt,g_CC,4.51,1.4731156424597307
+mlmm_nvt,g_ClCl,3.7700000000000005,1.4559749543830875
+mlmm_nvt,g_HCl,3.01,1.0353465920267586
+mlmm_npt,g_CC,4.49,1.4666567233318655
+mlmm_npt,g_ClCl,3.79,1.4405007405365327
+mlmm_npt,g_HCl,3.01,1.0275123494567613
+cgenff_nvt,g_CC,4.91,1.5410420000000002
+cgenff_nvt,g_ClCl,3.69,1.432144
+cgenff_nvt,g_HCl,3.07,1.003516
+cgenff_npt,g_CC,5.21,1.55648
+cgenff_npt,g_ClCl,3.73,1.328662
+cgenff_npt,g_HCl,3.15,0.931004
+rmc,g_CC,4.663,1.67
+rmc,g_ClCl,3.651,1.526
+rmc,g_HCl,3.057,0.975

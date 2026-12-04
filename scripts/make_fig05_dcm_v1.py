@@ -1,0 +1,193 @@
+"""Fig. 5 (liquid DCM) and Fig. 6 (liquid acetone), v1: final RI-MP2 ML/MM models.  Run via make_fig05_dcm_v1.py or make_fig06_acetone_v1.py.
+(a) NpT density vs time (replicas thin, mean, +-1 SD and +-SE bands, hatched discarded equilibration) vs CGenFF and experiment
+(b) intermolecular RDFs vs RMC (DCM) / EPSR (acetone) fits, labels = first-maximum position and height
+(c) B2(T): ML/MM, with the untruncated LJ tail (dotted), CGenFF, experiment.  The lambda_eps-scaled series of the final models are NOT drawn (refit running).
+(d) periodic box of the final-model NpT run (POV-Ray render, scale bar).
+Reads ONLY data/figdata/v1_fig05/ (DCM) and v1_fig06/ (acetone), cut by extract/v1/fig05_06_build_figdata.py (+ compute/povray/render_fig05_06_boxes.py);
+glyph pictograms from data/glyphs.  Output: out/fig05_dcm_v1.pdf, out/fig06_acetone_v1.pdf."""
+import csv, json, os, re, sys
+from pathlib import Path
+import numpy as np, matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt, matplotlib.image as mpimg
+from matplotlib.gridspec import GridSpec
+from matplotlib.lines import Line2D
+from matplotlib.patches import Patch
+REPO = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO))
+from figstyle import apply_plot_style, find_overlapping_text, ROLE, apply_palette, repeats_band, equil_span, repeats_legend_handles
+import figstyle as _fst
+apply_plot_style("nature"); apply_palette()
+plt.rcParams.update({'font.size': 7, 'axes.labelsize': 7.5, 'xtick.labelsize': 6.6, 'ytick.labelsize': 6.6, 'legend.fontsize': 6.8,
+                     'lines.linewidth': 0.8, 'axes.linewidth': 0.6, 'pdf.fonttype': 42})
+_fst.apply_scientific()
+ML, MM, LAM, K = ROLE['mlmm'], ROLE['cgenff'], ROLE['lam'], ROLE['ref']
+OUT = str(REPO / 'out') + '/'; os.makedirs(OUT, exist_ok=True)
+FS_BLK = 6.8
+
+
+def load(fd, name):
+    return list(csv.DictReader(l for l in open(fd / name) if not l.startswith('#')))
+
+
+def col(R, k, sel=lambda r: True):
+    return np.array([float(r[k]) if r[k] != '' else np.nan for r in R if sel(r)])
+
+
+def smooth_full(y, w):
+    y = np.asarray(y, float); n = len(y); h = w // 2; c = np.concatenate([[0.0], np.cumsum(y)]); out = np.empty(n)
+    for i in range(n):
+        k = min(h, i, n - 1 - i); out[i] = (c[i + k + 1] - c[i - k]) / (2 * k + 1)
+    return out
+
+
+def grid(ax): ax.grid(True, alpha=0.2, lw=0.4)
+def tag(ax, s): ax.text(-0.13, 1.04, s, transform=ax.transAxes, fontsize=8, fontweight='bold', ha='right', va='bottom')
+
+
+def block(ax, x, y, lines, ha='left', va='top', coords='data', fs=FS_BLK, lh=1.25, box=False, in_layout=True):
+    n = len(lines); step = fs * lh; y0 = {'top': 0.0, 'center': (n - 1) * step / 2, 'bottom': (n - 1) * step}[va]
+    bb = dict(fc='white', ec='none', alpha=0.92, pad=0.2) if box else None
+    xyc = ax.transAxes if coords == 'axes' else 'data'
+    return [ax.annotate(re.sub(r'(?<![0-9A-Za-z])-(?=[0-9])', '−', t), (x, y), xycoords=xyc, xytext=(0, y0 - i * step), textcoords='offset points',
+                        ha=ha, va='center', fontsize=fs, color=c, bbox=bb, zorder=6, annotation_clip=False, in_layout=in_layout) for i, (t, c) in enumerate(lines)]
+
+
+CFG = {
+    'dcm': dict(fd=REPO / 'data/figdata/v1_fig05', name='fig05_dcm_v1', box='dcm439_box', ylim=None, ylo=1.05, yhi=0.03,
+                pairs=[('g_CC', 'C–C', 0.0, 'rmc_g_CC'), ('g_ClCl', 'Cl–Cl', 2.4, 'rmc_g_ClCl'), ('g_HCl', 'H–Cl', 4.8, 'rmc_g_HCl')],
+                glyph={'g_CC': 'dcm_gCC.png', 'g_ClCl': 'dcm_gClCl.png', 'g_HCl': 'dcm_gHCl.png'}, xlim=(2, 12), ref='RMC fit (Pusztai 2010)', refshort='RMC'),
+    'aco': dict(fd=REPO / 'data/figdata/v1_fig06', name='fig06_acetone_v1', box='aco379_box', ylim=None, ylo=0.64, yhi=0.03,
+                pairs=[('CC', 'C(O)–C(O)', 0.0, 'epsr_CC'), ('OH', 'O–H(methyl)', 2.4, 'epsr_OH'), ('OO', 'O–O', 4.8, 'epsr_OO')],
+                glyph={'CC': 'aco_COCO.png', 'OH': 'aco_OHmethyl.png', 'OO': 'aco_OO.png'}, xlim=(1.5, 12), ref='EPSR fit (McLain 2006)', refshort='EPSR'),
+}
+
+
+def panel_a(ax, c):
+    fd = c['fd']; meta = {r['key']: float(r['value']) for r in load(fd, 'density_meta.csv')}; exp = meta['exp_g_cm3']; disc = meta['discard_ps']
+    R = load(fd, 'density_ml.csv'); reps = sorted(set(r['replica'] for r in R)); ser = []; means = []
+    for rep in reps:
+        sel = lambda r, rep=rep: r['replica'] == rep
+        t = col(R, 't_ps', sel); y = col(R, 'rho_g_cm3', sel); o = np.argsort(t); t, y = t[o], y[o]
+        ser.append((t, smooth_full(y, max(3, int(round(0.025 * t[-1])) | 1)))); means.append(y[t > disc].mean())
+    tmax = min(t[-1] for t, _ in ser)
+    repeats_band(ax, ser, ML, label=None, smooth=1)
+    equil_span(ax, 0, disc)
+    G = load(fd, 'density_cgenff.csv'); t = col(G, 't_ps'); y = col(G, 'rho_g_cm3'); sy = smooth_full(y, 15)
+    ax.plot(t, sy, color=MM, ls='--', lw=0.8)
+    ax.axhline(exp, color=K, lw=0.8)
+    m = np.mean(means); se = np.std(means, ddof=1) / np.sqrt(len(means)); d = lambda v: 100 * (v - exp) / exp
+    mc = y.mean(); bl = [b.mean() for b in np.array_split(y, 5)]; sc = np.std(bl, ddof=1) / np.sqrt(5)
+    ax.axhspan(mc - sc, mc + sc, xmin=0, xmax=min(1, t[-1] / tmax), color=MM, alpha=0.25, lw=0)
+    lo = min(np.nanmin(sy), min(s.min() for _, s in ser)); ax.set_xlim(0, tmax)
+    ax.set_ylim(c['ylo'] if c['ylo'] < lo else lo - 0.03, max(exp, max(s.max() for _, s in ser)) + c['yhi'])
+    ax.set_xlabel('t (ps)'); ax.set_ylabel(r'$\rho$ (g cm$^{-3}$)'); grid(ax)
+    block(ax, 0.97, 0.03, [(f'ML/MM ({d(m):+.1f}%)', ML), (f'{m:.3f} $\\pm$ {se:.4f}', ML), (f'CGenFF ({d(mc):+.1f}%)', MM), (f'{mc:.4f} $\\pm$ {sc:.4f}', MM),
+                           (f'expt {exp:.4f}', K)], ha='right', va='bottom', coords='axes', box=True, lh=1.2, in_layout=False)
+    print('density', c['name'], 'replica means', np.round(means, 4), 'ML/MM', round(m, 4), round(se, 4), 'CGenFF', round(mc, 4), round(sc, 4), 'expt', exp)
+
+
+def panel_b(ax, c, kind):
+    fd = c['fd']; R = load(fd, 'rdf.csv'); P = load(fd, 'peaks.csv'); REF = load(fd, 'rdf_ref.csv')
+    pk = {(r['series'], r['pair']): (float(r['r1_A']) if r['r1_A'] != '' else None, float(r['g1']) if r['g1'] != '' else None) for r in P}
+    for k, nm, o, rk in c['pairs']:
+        for mdl, cl, ls, lw in (('mlmm_nvt', ML, '-', 0.7), ('cgenff_nvt', MM, '--', 0.7)):
+            sel = lambda x, mdl=mdl: x['model'] == mdl; r = col(R, 'r_A', sel); y = col(R, k, sel); e = col(R, 'se_' + k.replace('g_', ''), sel)
+            ax.plot(r, y + o, color=cl, ls=ls, lw=lw); ax.fill_between(r, y + o - e, y + o + e, color=cl, alpha=0.25, lw=0)
+            p = pk[(mdl, k)]; ax.plot([p[0]], [p[1] + o], 'v', color=cl, ms=2.5, mew=0)
+        if kind == 'dcm':
+            for mdl, cl in (('mlmm_npt', ML), ('cgenff_npt', MM)):
+                sel = lambda x, mdl=mdl: x['model'] == mdl; ax.plot(col(R, 'r_A', sel), col(R, k, sel) + o, color=cl, ls=(0, (1, 1.2)), lw=0.6, alpha=0.85, zorder=1)
+        ax.axhline(1 + o, color='0.7', lw=0.4)
+        rr = np.array([float(x['r_A']) for x in REF if x['series'] == rk]); gg = np.array([float(x['g']) for x in REF if x['series'] == rk])
+        ax.plot(rr, gg + o, color=K, ls=(0, (1.5, 1.5)), lw=0.9, zorder=5)
+        rp = pk[(('rmc' if kind == 'dcm' else 'epsr'), k)]
+        if rp[0] is not None: ax.plot([rp[0]], [rp[1] + o], 'v', color=K, ms=2.5, mew=0, zorder=6)
+        if kind == 'dcm':
+            pass
+    from matplotlib.offsetbox import OffsetImage, AnnotationBbox
+    for k, nm, o, rk in c['pairs']:
+        fn = REPO / 'data/glyphs' / c['glyph'][k]
+        if fn.is_file():
+            im = mpimg.imread(fn); ab = AnnotationBbox(OffsetImage(im, zoom=20.0 / im.shape[1], interpolation='lanczos'), (10.6, o + 1.78), xycoords='data',
+                                                       box_alignment=(0.5, 0.5), frameon=False, pad=0.0, zorder=7); ax.add_artist(ab)
+    ax.set_xlim(*c['xlim']); ax.set_ylim(-0.1, 4.8 + 3.4 if kind == 'aco' else 7.6); ax.set_xlabel('r (Å)'); ax.set_ylabel('g(r) + offset'); grid(ax)
+    for k, nm, o, rk in c['pairs']:
+        pm = pk[('mlmm_nvt', k)]; pc = pk[('cgenff_nvt', k)]; rp = pk[(('rmc' if kind == 'dcm' else 'epsr'), k)]
+        refl = (f"{c['refshort']} {rp[0]:.2f} \u00c5, {rp[1]:.2f}" if rp[0] is not None else f"{c['refshort']} shoulder only")
+        block(ax, 12.2, o + 1.0, [(nm, '0.1'), (f'ML/MM {pm[0]:.2f} Å, {pm[1]:.2f}', ML), (f'CGenFF {pc[0]:.2f} Å, {pc[1]:.2f}', MM), (refl, K)], va='center', fs=6.0, lh=1.42)
+    print('rdf peaks', {k: v for k, v in pk.items()})
+
+
+def panel_c(ax, c, kind):
+    fd = c['fd']; R = load(fd, 'b2.csv'); st = [('mlmm', ML, '-', 'ML/MM'), ('mlmm_untrunc', ML, ':', 'ML/MM + LJ tail'), ('cgenff', MM, '--', 'CGenFF')]
+    ylo, yhi = np.inf, -np.inf; vals = {}
+    for s, cl, ls, lab in st:
+        sel = lambda r, s=s: r['series'] == s; T = col(R, 'T_K', sel); y = col(R, 'B2_cm3mol', sel); e = col(R, 'B2_se', sel); o = np.argsort(T)
+        ax.plot(T[o], y[o], color=cl, ls=ls); ax.fill_between(T[o], (y - e)[o], (y + e)[o], color=cl, alpha=0.25, lw=0)
+        ylo, yhi = min(ylo, np.nanmin(y - e)), max(yhi, np.nanmax(y + e)); vals[s] = y[T == 300][0]
+    ex = [('exp_NagahamaHirata1970_corr', '-')] if kind == 'dcm' else [('exp_LemmonSpan2006_EOS', '-'), ('exp_NagahamaHirata1970_corr', (0, (4, 1.5)))]
+    for s, ls in ex:
+        sel = lambda r, s=s: r['series'] == s; T = col(R, 'T_K', sel); y = col(R, 'B2_cm3mol', sel); o = np.argsort(T)
+        ax.plot(T[o], y[o], color=K, lw=0.8, ls=ls); ylo, yhi = min(ylo, np.nanmin(y)), max(yhi, np.nanmax(y)); vals[s] = y[T == 300][0]
+    ax.axvline(300, color='0.6', lw=0.4, ls=':'); span = yhi - ylo
+    ax.set_xlim(250, 500); ax.set_ylim(ylo - 0.03 * span, yhi + 0.05 * span); ax.set_xlabel('T (K)'); ax.set_ylabel(r'$B_2$ (cm$^3$ mol$^{-1}$)'); grid(ax)
+    print('B2(300 K)', {k: round(v, 1) for k, v in vals.items()})
+
+
+def render_panel(ax, fd, name):
+    im = mpimg.imread(fd / (name + '.png')); ax.imshow(im); ax.set_axis_off()
+    L = json.load(open(fd / (name + '.json')))['box_length_A']
+    opaque = (im[..., 3] > 0.5) if im.shape[2] == 4 else (im[..., :3].min(2) < 0.95)
+    xs = np.where(opaque.any(0))[0]; ys = np.where(opaque.any(1))[0]
+    pxA = (xs[-1] - xs[0]) / (L * (np.cos(np.radians(10)) + np.sin(np.radians(10)))); h, w = im.shape[:2]; bar = 10 * pxA
+    y0 = float(ys[-1]) + 0.028 * h
+    if y0 > h * 0.955: y0 = float(ys[0]) - 0.035 * h
+    ax.set_ylim(max(float(ys[-1]), y0) + 0.045 * h, min(float(ys[0]), y0) - 0.045 * h); ax.set_xlim(float(xs[0]) - 0.02 * w, float(xs[-1]) + 0.02 * w)
+    x0 = float(xs[0]); ax.plot([x0, x0 + bar], [y0, y0], color='k', lw=1.6, solid_capstyle='butt', zorder=5)
+    ax.text(x0 + bar + 0.012 * w, y0, '10 Å', ha='left', va='center', fontsize=FS_BLK, color='k', zorder=5)
+
+
+def hide_offview_ticklabels(f):
+    for ax in f.axes:
+        for axis in (ax.xaxis, ax.yaxis):
+            lo, hi = sorted(axis.get_view_interval()); tol = 1e-9 * max(abs(hi - lo), 1e-12)
+            for tk in axis.get_major_ticks() + axis.get_minor_ticks():
+                if tk.get_loc() is None or not (lo - tol <= tk.get_loc() <= hi + tol):
+                    tk.label1.set_visible(False); tk.label2.set_visible(False)
+
+
+def build(kind):
+    c = CFG[kind]; fd = c['fd']
+    f = plt.figure(figsize=(7, 4.5), constrained_layout=True); f.get_layout_engine().set(w_pad=0.02, h_pad=0.02, wspace=0.01, hspace=0.02)
+    g = GridSpec(2, 1, figure=f, height_ratios=[1.2, 0.95]); top = g[0].subgridspec(1, 2, width_ratios=[1.35, 1]); bot = g[1].subgridspec(1, 3, width_ratios=[1.15, 1.05, 0.95])
+    a = f.add_subplot(top[0, 0]); b = f.add_subplot(top[0, 1]); cc = f.add_subplot(bot[0, 0]); d = f.add_subplot(bot[0, 1]); lg = f.add_subplot(bot[0, 2])
+    panel_a(a, c); panel_b(b, c, kind); panel_c(cc, c, kind); render_panel(d, fd, c['box']); d.set_anchor('W')
+    for ax, s in zip((a, b, cc, d), 'abcd'): tag(ax, '(' + s + ')')
+    refl = {'dcm': 'RMC fit (Pusztai 2010)', 'aco': 'EPSR fit (McLain 2006)'}[kind]
+    hh = [Line2D([], [], color=ML, lw=1.4), Line2D([], [], color=MM, lw=0.9, ls='--'), Line2D([], [], color=K, lw=0.9),
+          Line2D([], [], color=K, lw=0.9, ls=(0, (1.5, 1.5))), Line2D([], [], color=ML, lw=0.9, ls=':')]
+    ll = ['ML/MM', 'CGenFF', 'experiment', refl.replace(' (', '\n('), 'ML/MM + LJ tail']
+    if kind == 'dcm': hh.append(Line2D([], [], color='0.45', lw=0.9, ls=(0, (1, 1.2)))); ll.append('NpT (b)')
+    if kind == 'aco': hh.insert(4, Line2D([], [], color=K, lw=0.8, ls=(0, (4, 1.5)))); ll.insert(4, 'Nagahama–Hirata')
+    rh, rl = repeats_legend_handles(ROLE['ink2']); hh += rh; ll += ['replica', 'replica mean', r'$\pm$1 SD', r'$\pm$SE of mean', 'equilibration']
+    if len(ll) % 2: hh.append(Patch(fc='none', ec='none', lw=0)); ll.append('')
+    lg.set_axis_off()
+    leg = lg.legend(hh, ll, loc='center', ncol=2, frameon=False, handlelength=1.8, columnspacing=0.8, handletextpad=0.5, labelspacing=0.55, borderaxespad=0.0, fontsize=7.0)
+    for hd, tx in zip(leg.legend_handles, leg.get_texts()):
+        try: cl = hd.get_color() if hasattr(hd, 'get_color') else hd.get_facecolor()
+        except Exception: cl = K
+        if hasattr(hd, 'get_hatch') and hd.get_hatch(): cl = '0.4'
+        if not isinstance(cl, str): cl = tuple(cl[:3]) if len(cl) else K
+        tx.set_color(cl)
+    return f
+
+
+def main(kind):
+    f = build(kind); name = CFG[kind]['name']
+    f.canvas.draw(); hide_offview_ticklabels(f); ov = find_overlapping_text(f); print(name, 'overlaps:', ov)
+    f.savefig(OUT + name + '.pdf'); plt.close(f); return ov
+
+
+if __name__ == '__main__':
+    main('dcm')
