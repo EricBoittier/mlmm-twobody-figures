@@ -94,10 +94,12 @@ def panel_b(ax, c, kind):
         for mdl, cl, ls, lw in (('mlmm_nvt', ML, '-', 0.7), ('cgenff_nvt', MM, '--', 0.7)):
             sel = lambda x, mdl=mdl: x['model'] == mdl; r = col(R, 'r_A', sel); y = col(R, k, sel); e = col(R, 'se_' + k.replace('g_', ''), sel)
             ax.plot(r, y + o, color=cl, ls=ls, lw=lw); ax.fill_between(r, y + o - e, y + o + e, color=cl, alpha=0.25, lw=0)
-            p = pk[(mdl, k)]; ax.plot([p[0]], [p[1] + o], 'v', color=cl, ms=2.5, mew=0)
+            if kind != 'dcm':
+                p = pk[(mdl, k)]; ax.plot([p[0]], [p[1] + o], 'v', color=cl, ms=2.5, mew=0)
         if kind == 'dcm':
             for mdl, cl in (('mlmm_npt', ML), ('cgenff_npt', MM)):
                 sel = lambda x, mdl=mdl: x['model'] == mdl; ax.plot(col(R, 'r_A', sel), col(R, k, sel) + o, color=cl, ls=(0, (1, 1.2)), lw=0.6, alpha=0.85, zorder=1)
+                p = pk[(mdl, k)]; ax.plot([p[0]], [p[1] + o], 'v', color=cl, ms=2.5, mew=0, zorder=6)   # DCM labels/markers: NpT (as the text)
         ax.axhline(1 + o, color='0.7', lw=0.4)
         rr = np.array([float(x['r_A']) for x in REF if x['series'] == rk]); gg = np.array([float(x['g']) for x in REF if x['series'] == rk])
         ax.plot(rr, gg + o, color=K, ls=(0, (1.5, 1.5)), lw=0.9, zorder=5)
@@ -113,7 +115,7 @@ def panel_b(ax, c, kind):
                                                        box_alignment=(0.5, 0.5), frameon=False, pad=0.0, zorder=7); ax.add_artist(ab)
     ax.set_xlim(*c['xlim']); ax.set_ylim(-0.1, 4.8 + 3.4 if kind == 'aco' else 7.6); ax.set_xlabel('r (Å)'); ax.set_ylabel('g(r) + offset'); grid(ax)
     for k, nm, o, rk in c['pairs']:
-        pm = pk[('mlmm_nvt', k)]; pc = pk[('cgenff_nvt', k)]; rp = pk[(('rmc' if kind == 'dcm' else 'epsr'), k)]
+        ens = 'npt' if kind == 'dcm' else 'nvt'; pm = pk[('mlmm_' + ens, k)]; pc = pk[('cgenff_' + ens, k)]; rp = pk[(('rmc' if kind == 'dcm' else 'epsr'), k)]
         refl = (f"{c['refshort']} {rp[0]:.2f} \u00c5, {rp[1]:.2f}" if rp[0] is not None else f"{c['refshort']} shoulder only")
         block(ax, 12.2, o + 1.0, [(nm, '0.1'), (f'ML/MM {pm[0]:.2f} Å, {pm[1]:.2f}', ML), (f'CGenFF {pc[0]:.2f} Å, {pc[1]:.2f}', MM), (refl, K)], va='center', fs=6.0, lh=1.42)
     print('rdf peaks', {k: v for k, v in pk.items()})
