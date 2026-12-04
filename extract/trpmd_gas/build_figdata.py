@@ -24,8 +24,8 @@ for r, lab in LAB.items():
     with open(f"{O}/eqp_liquid_{r[4:]}.csv", "w", newline="") as f:
         w = csv.writer(f); w.writerow(["t_ps", "T_com", "T_rot", "T_vib", "label"])
         for i in range(nb): w.writerow([f"{(i + 0.5):.1f}", f"{blk(z['T_com'])[i]:.2f}", f"{blk(z['T_rot'])[i]:.2f}", f"{blk(z['T_vib'])[i]:.2f}", lab])
-json.dump({"experiment": {"H": [[2999, "ν1"], [3040, "ν6"]], "D": [[2205, "ν1"], [2304, "ν6"]]},
-           "experiment_source": "Shimanouchi, Tables of Molecular Vibrational Frequencies Consolidated Vol. I (NSRDS-NBS 39, 1972), via NIST WebBook (CH2Cl2 C75092, CD2Cl2 C1665005): CH2Cl2 nu1 2999 (IR, gas), nu6 3040 (Raman, gas); CD2Cl2 nu1 2205 (IR, gas), nu6 2304 (liquid only)",
+json.dump({"experiment": {"H": [[2999, "ν1"], [3055, "ν6"]], "D": [[2205, "ν1"], [2304, "ν6"]]},
+           "experiment_source": "Gas-phase fundamentals: Shimanouchi, Tables of Molecular Vibrational Frequencies Consolidated Vol. I (NSRDS-NBS 39, 1972), via NIST WebBook (CH2Cl2 C75092, CD2Cl2 C1665005): CH2Cl2 nu1 2999 (IR, gas); CD2Cl2 nu1 2205 (IR, gas), nu6 2304 (liquid only; no gas value found). CH2Cl2 nu6 3055 (gas): Duncan, Nivellini, Tullini, J. Mol. Spectrosc. 118, 145 (1986), as quoted for the vapour by Jancso et al., Fluid Phase Equilib. 55, 147 (1990), doi:10.1016/0378-3812(90)85009-Y (replaces Shimanouchi's Raman 3040, 4 Dec 2026)",
            "rimp2_harmonic": {"H": [3143.8, 3226.2]},
            "rimp2_harmonic_source": "RI-MP2 harmonic C-H stretches of CH2Cl2 (values from the manuscript workspace, 3 Dec 2026; calculation not in this repo); CD2Cl2 not supplied"},
           open(f"{O}/reference_lines.json", "w"), indent=1, ensure_ascii=False)
