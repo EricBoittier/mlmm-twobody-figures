@@ -45,3 +45,12 @@ with open(f"{O}/liquid_density.csv", "w", newline="") as f:
         for b in range(int(t[-1])):
             k = (t >= b) & (t < b + 1)
             if k.any(): w.writerow([r, iso, meth, st, f"{b + 0.5:.1f}", f"{308 * MASS[iso] / NA / (V[k].mean() * 1e-24):.5f}"])
+# liquid TRPMD spectra (4 Dec 2026): liqspec.py output, <M6RUNS>/../liqspec/spec_trliq_<start>_<iso>.npz -> one file per isotopologue
+for iso in "HD":
+    zs = [np.load(p) for p in sorted(glob.glob(f"{R}/../liqspec/spec_trliq_[AB]_{iso}.npz"))]
+    if not zs: continue
+    np.savez(f"{O}/spec_liq_trpmd_{iso}_P16.npz", w_cm=zs[0]["w_cm"], w_vdos_cm=zs[0]["w_vdos_cm"],
+             ir_self=np.stack([z["ir_self"] for z in zs]), ir_tot=np.stack([z["ir_tot"] for z in zs]),
+             ir_mol=np.concatenate([z["ir_mol"] for z in zs]).astype(np.float32), vdos_H=np.stack([z["vdos_H"] for z in zs]),
+             runs=np.array([str(z["run"]) for z in zs]), length_ps=np.array([float(z["length_ps"]) for z in zs]),
+             mu_mean_D=np.array([float(z["mu_mean_D"]) for z in zs]))
