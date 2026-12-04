@@ -28,7 +28,10 @@ json.dump({"experiment": {"H": [[2999, "ν1"], [3055, "ν6"]], "D": [[2205, "ν1
            "experiment_source": "Gas-phase fundamentals: Shimanouchi, Tables of Molecular Vibrational Frequencies Consolidated Vol. I (NSRDS-NBS 39, 1972), via NIST WebBook (CH2Cl2 C75092, CD2Cl2 C1665005): CH2Cl2 nu1 2999 (IR, gas); CD2Cl2 nu1 2205 (IR, gas), nu6 2304 (liquid only; no gas value found). CH2Cl2 nu6 3055 (gas): Duncan, Nivellini, Tullini, J. Mol. Spectrosc. 118, 145 (1986), as quoted for the vapour by Jancso et al., Fluid Phase Equilib. 55, 147 (1990), doi:10.1016/0378-3812(90)85009-Y (replaces Shimanouchi's Raman 3040, 4 Dec 2026)",
            "rimp2_harmonic": {"H": [3143.8, 3226.2]},
            "rimp2_harmonic_source": "RI-MP2 harmonic C-H stretches of CH2Cl2 (values from the manuscript workspace, 3 Dec 2026; calculation not in this repo); CD2Cl2 not supplied"},
+# (4 Dec 2026) experimental liquid densities at 300 K, added to reference_lines.json:
           open(f"{O}/reference_lines.json", "w"), indent=1, ensure_ascii=False)
+_j = json.load(open(f"{O}/reference_lines.json")); _j["liquid_density_300K"] = {"H": {"T_K": 300.0, "rho_g_cm3": 1.31335, "Vm_cm3_mol": 64.667, "source": "CH2Cl2: linear interpolation to 300 K of Sun et al., J. Chem. Thermodyn. 41, 1154 (2009) and Su & Wang, J. Chem. Thermodyn. 41, 315 (2009) (298.15/303.15 K; via NIST ThermoML)"}, "D": {"T_K": 300.0, "rho_g_cm3": 1.346, "Vm_cm3_mol": 64.596, "source": "CD2Cl2: linear interpolation to 300 K of Killian et al., J. Chem. Eng. Data (2022): 1.3495 g/cm3 at 298.15 K, 1.3401 at 303.15 K, expanded U = 0.0004 g/cm3"}}
+json.dump(_j, open(f"{O}/reference_lines.json", "w"), indent=1, ensure_ascii=False)
 # liquid densities of the M6 runs (1 ps block means of the cell volume; sim.out column 8 = volume in A^3)
 MASS = {"H": 84.93, "D": 86.946}; NA = 6.02214076e23
 # classical runs: cl3_* (80 ps, local Langevin tau 100 fs, 4 Dec 2026 analysis); the earlier cl_A/cl_B (global SVR) are superseded

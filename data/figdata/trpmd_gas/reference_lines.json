@@ -28,5 +28,19 @@
    3226.2
   ]
  },
- "rimp2_harmonic_source": "RI-MP2 harmonic C-H stretches of CH2Cl2 (values from the manuscript workspace, 3 Dec 2026; calculation not in this repo); CD2Cl2 not supplied"
+ "rimp2_harmonic_source": "RI-MP2 harmonic C-H stretches of CH2Cl2 (values from the manuscript workspace, 3 Dec 2026; calculation not in this repo); CD2Cl2 not supplied",
+ "liquid_density_300K": {
+  "H": {
+   "T_K": 300.0,
+   "rho_g_cm3": 1.31335,
+   "Vm_cm3_mol": 64.667,
+   "source": "CH2Cl2: linear interpolation to 300 K of Sun et al., J. Chem. Thermodyn. 41, 1154 (2009) and Su & Wang, J. Chem. Thermodyn. 41, 315 (2009) (298.15/303.15 K; via NIST ThermoML)"
+  },
+  "D": {
+   "T_K": 300.0,
+   "rho_g_cm3": 1.346,
+   "Vm_cm3_mol": 64.596,
+   "source": "CD2Cl2: linear interpolation to 300 K of Killian et al., J. Chem. Eng. Data (2022): 1.3495 g/cm3 at 298.15 K, 1.3401 at 303.15 K, expanded U = 0.0004 g/cm3"
+  }
+ }
 }

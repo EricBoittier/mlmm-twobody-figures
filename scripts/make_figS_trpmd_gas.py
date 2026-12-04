@@ -147,7 +147,11 @@ for i, (r, meth, iso, st, m, se, tend) in enumerate(dens):
     col, _ = STY[meth]; Vm = MASS_ISO[iso] / m
     ax.errorbar(Vm, -i, xerr=2.776 * Vm * se / m, fmt="o" if iso == "H" else "s", color=col, mfc=col if iso == "H" else "white", ms=3.5, capsize=1.5, lw=0.9)
 ax.set_yticks([-i for i in range(len(dens))], [f"{d[1].replace('PIGLET ', '').replace('classical', 'P=1')}, {'CH' if d[2] == 'H' else 'CD'}$_2$Cl$_2$, {d[3]}" + ("" if d[6] > 100 else f" ({d[6]:.0f} ps)") for d in dens], fontsize=6)
+for iso, lsx in (("H", "-"), ("D", (0, (3, 2)))):
+    ref = META.get("liquid_density_300K", {}).get(iso)
+    if ref: ax.axvline(ref["Vm_cm3_mol"], color=C_REF, lw=0.8, ls=lsx, zorder=1)
 ax.set_xlabel("molar volume (cm$^3$ mol$^{-1}$)"); ax.set_title("(b) mean after 20 ps; 95% t-CI, 5 blocks")
+ax.legend([Line2D([], [], color=C_REF, lw=0.8), Line2D([], [], color=C_REF, lw=0.8, ls=(0, (3, 2)))], ["expt. CH$_2$Cl$_2$, 300 K", "expt. CD$_2$Cl$_2$, 300 K"], loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=2, fontsize=5.6)
 ax.grid(axis="y", visible=False)
 fig.savefig(OUTD / "figS_liquid_density.pdf", dpi=200, bbox_inches="tight"); plt.close(fig)
 with open(OUTD / "figS_liquid_density.csv", "w", newline="") as f:
