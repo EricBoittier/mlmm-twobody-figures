@@ -31,8 +31,11 @@ json.dump({"experiment": {"H": [[2999, "ν1"], [3040, "ν6"]], "D": [[2205, "ν1
           open(f"{O}/reference_lines.json", "w"), indent=1, ensure_ascii=False)
 # liquid densities of the M6 runs (1 ps block means of the cell volume; sim.out column 8 = volume in A^3)
 MASS = {"H": 84.93, "D": 86.946}; NA = 6.02214076e23
-RUNS = {"cl_A": ("H", "classical", "A"), "cl_B": ("H", "classical", "B"), "pg6_A": ("H", "PIGLET P=6", "A"), "pg6_B": ("H", "PIGLET P=6", "B"),
-        "pg6D_A": ("D", "PIGLET P=6", "A"), "pg6D_B": ("D", "PIGLET P=6", "B"), "pg8_A": ("H", "PIGLET P=8", "A")}
+# classical runs: cl3_* (80 ps, local Langevin tau 100 fs, 4 Dec 2026 analysis); the earlier cl_A/cl_B (global SVR) are superseded
+# because their vibrational temperature lagged by 11 +- 4 K (Fig. S-equipartition). Start C = final frame of cl_A (32.29 A box).
+RUNS = {"cl3_A": ("H", "classical", "A"), "cl3_B": ("H", "classical", "B"), "cl3_C": ("H", "classical", "C"),
+        "pg6_A": ("H", "PIGLET P=6", "A"), "pg6_B": ("H", "PIGLET P=6", "B"),
+        "pg6D_A": ("D", "PIGLET P=6", "A"), "pg6D_B": ("D", "PIGLET P=6", "B"), "pg6D_C": ("D", "PIGLET P=6", "C"), "pg8_A": ("H", "PIGLET P=8", "A")}
 with open(f"{O}/liquid_density.csv", "w", newline="") as f:
     w = csv.writer(f); w.writerow(["run", "iso", "method", "start", "t_ps", "rho_g_cm3"])
     for r, (iso, meth, st) in RUNS.items():

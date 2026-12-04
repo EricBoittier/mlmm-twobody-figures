@@ -1,244 +1,244 @@
 run,iso,method,start,t_ps,rho_g_cm3
-cl_A,H,classical,A,0.5,1.33632
-cl_A,H,classical,A,1.5,1.32720
-cl_A,H,classical,A,2.5,1.32929
-cl_A,H,classical,A,3.5,1.31607
-cl_A,H,classical,A,4.5,1.31268
-cl_A,H,classical,A,5.5,1.29896
-cl_A,H,classical,A,6.5,1.31058
-cl_A,H,classical,A,7.5,1.32275
-cl_A,H,classical,A,8.5,1.30657
-cl_A,H,classical,A,9.5,1.29980
-cl_A,H,classical,A,10.5,1.31375
-cl_A,H,classical,A,11.5,1.32937
-cl_A,H,classical,A,12.5,1.33198
-cl_A,H,classical,A,13.5,1.30734
-cl_A,H,classical,A,14.5,1.31052
-cl_A,H,classical,A,15.5,1.31454
-cl_A,H,classical,A,16.5,1.30189
-cl_A,H,classical,A,17.5,1.31193
-cl_A,H,classical,A,18.5,1.28869
-cl_A,H,classical,A,19.5,1.26678
-cl_A,H,classical,A,20.5,1.30205
-cl_A,H,classical,A,21.5,1.29706
-cl_A,H,classical,A,22.5,1.30835
-cl_A,H,classical,A,23.5,1.28957
-cl_A,H,classical,A,24.5,1.29302
-cl_A,H,classical,A,25.5,1.30089
-cl_A,H,classical,A,26.5,1.30618
-cl_A,H,classical,A,27.5,1.31038
-cl_A,H,classical,A,28.5,1.30982
-cl_A,H,classical,A,29.5,1.30071
-cl_A,H,classical,A,30.5,1.29570
-cl_A,H,classical,A,31.5,1.30493
-cl_A,H,classical,A,32.5,1.30588
-cl_A,H,classical,A,33.5,1.31105
-cl_A,H,classical,A,34.5,1.29686
-cl_A,H,classical,A,35.5,1.29153
-cl_A,H,classical,A,36.5,1.28263
-cl_A,H,classical,A,37.5,1.29113
-cl_A,H,classical,A,38.5,1.29315
-cl_A,H,classical,A,39.5,1.29466
-cl_A,H,classical,A,40.5,1.30278
-cl_A,H,classical,A,41.5,1.29406
-cl_A,H,classical,A,42.5,1.30209
-cl_A,H,classical,A,43.5,1.28698
-cl_A,H,classical,A,44.5,1.28068
-cl_A,H,classical,A,45.5,1.29113
-cl_A,H,classical,A,46.5,1.29152
-cl_A,H,classical,A,47.5,1.29603
-cl_A,H,classical,A,48.5,1.29431
-cl_A,H,classical,A,49.5,1.29259
-cl_A,H,classical,A,50.5,1.28383
-cl_A,H,classical,A,51.5,1.29173
-cl_A,H,classical,A,52.5,1.31279
-cl_A,H,classical,A,53.5,1.28869
-cl_A,H,classical,A,54.5,1.28905
-cl_A,H,classical,A,55.5,1.30088
-cl_A,H,classical,A,56.5,1.30323
-cl_A,H,classical,A,57.5,1.29551
-cl_A,H,classical,A,58.5,1.28600
-cl_A,H,classical,A,59.5,1.28469
-cl_A,H,classical,A,60.5,1.31429
-cl_A,H,classical,A,61.5,1.31744
-cl_A,H,classical,A,62.5,1.30729
-cl_A,H,classical,A,63.5,1.31038
-cl_A,H,classical,A,64.5,1.32281
-cl_A,H,classical,A,65.5,1.31132
-cl_A,H,classical,A,66.5,1.30297
-cl_A,H,classical,A,67.5,1.29977
-cl_A,H,classical,A,68.5,1.29952
-cl_A,H,classical,A,69.5,1.29249
-cl_A,H,classical,A,70.5,1.30519
-cl_A,H,classical,A,71.5,1.30541
-cl_A,H,classical,A,72.5,1.30597
-cl_A,H,classical,A,73.5,1.30570
-cl_A,H,classical,A,74.5,1.30595
-cl_A,H,classical,A,75.5,1.30039
-cl_A,H,classical,A,76.5,1.30319
-cl_A,H,classical,A,77.5,1.29916
-cl_A,H,classical,A,78.5,1.30910
-cl_A,H,classical,A,79.5,1.29471
-cl_A,H,classical,A,80.5,1.30099
-cl_A,H,classical,A,81.5,1.30081
-cl_A,H,classical,A,82.5,1.30919
-cl_A,H,classical,A,83.5,1.28562
-cl_A,H,classical,A,84.5,1.28108
-cl_A,H,classical,A,85.5,1.28449
-cl_A,H,classical,A,86.5,1.28992
-cl_A,H,classical,A,87.5,1.29208
-cl_A,H,classical,A,88.5,1.29798
-cl_A,H,classical,A,89.5,1.32126
-cl_A,H,classical,A,90.5,1.31580
-cl_A,H,classical,A,91.5,1.29557
-cl_A,H,classical,A,92.5,1.28899
-cl_A,H,classical,A,93.5,1.29721
-cl_A,H,classical,A,94.5,1.29447
-cl_A,H,classical,A,95.5,1.30061
-cl_A,H,classical,A,96.5,1.29633
-cl_A,H,classical,A,97.5,1.30098
-cl_A,H,classical,A,98.5,1.30320
-cl_A,H,classical,A,99.5,1.28853
-cl_A,H,classical,A,100.5,1.28046
-cl_A,H,classical,A,101.5,1.29373
-cl_A,H,classical,A,102.5,1.30164
-cl_A,H,classical,A,103.5,1.31521
-cl_A,H,classical,A,104.5,1.30404
-cl_A,H,classical,A,105.5,1.30439
-cl_A,H,classical,A,106.5,1.29627
-cl_A,H,classical,A,107.5,1.30121
-cl_A,H,classical,A,108.5,1.30248
-cl_A,H,classical,A,109.5,1.30501
-cl_A,H,classical,A,110.5,1.29737
-cl_A,H,classical,A,111.5,1.28823
-cl_A,H,classical,A,112.5,1.27569
-cl_A,H,classical,A,113.5,1.28911
-cl_A,H,classical,A,114.5,1.32201
-cl_A,H,classical,A,115.5,1.29516
-cl_A,H,classical,A,116.5,1.28919
-cl_A,H,classical,A,117.5,1.28481
-cl_A,H,classical,A,118.5,1.27839
-cl_A,H,classical,A,119.5,1.29440
-cl_B,H,classical,B,0.5,1.32039
-cl_B,H,classical,B,1.5,1.30911
-cl_B,H,classical,B,2.5,1.30605
-cl_B,H,classical,B,3.5,1.30122
-cl_B,H,classical,B,4.5,1.29623
-cl_B,H,classical,B,5.5,1.30163
-cl_B,H,classical,B,6.5,1.30746
-cl_B,H,classical,B,7.5,1.30570
-cl_B,H,classical,B,8.5,1.30237
-cl_B,H,classical,B,9.5,1.30655
-cl_B,H,classical,B,10.5,1.29416
-cl_B,H,classical,B,11.5,1.32321
-cl_B,H,classical,B,12.5,1.32451
-cl_B,H,classical,B,13.5,1.33047
-cl_B,H,classical,B,14.5,1.31833
-cl_B,H,classical,B,15.5,1.30901
-cl_B,H,classical,B,16.5,1.30335
-cl_B,H,classical,B,17.5,1.29791
-cl_B,H,classical,B,18.5,1.29212
-cl_B,H,classical,B,19.5,1.28900
-cl_B,H,classical,B,20.5,1.28943
-cl_B,H,classical,B,21.5,1.28150
-cl_B,H,classical,B,22.5,1.29124
-cl_B,H,classical,B,23.5,1.30620
-cl_B,H,classical,B,24.5,1.30448
-cl_B,H,classical,B,25.5,1.30331
-cl_B,H,classical,B,26.5,1.29909
-cl_B,H,classical,B,27.5,1.31043
-cl_B,H,classical,B,28.5,1.30062
-cl_B,H,classical,B,29.5,1.27903
-cl_B,H,classical,B,30.5,1.29185
-cl_B,H,classical,B,31.5,1.30536
-cl_B,H,classical,B,32.5,1.30103
-cl_B,H,classical,B,33.5,1.28910
-cl_B,H,classical,B,34.5,1.30024
-cl_B,H,classical,B,35.5,1.32495
-cl_B,H,classical,B,36.5,1.31832
-cl_B,H,classical,B,37.5,1.32866
-cl_B,H,classical,B,38.5,1.33431
-cl_B,H,classical,B,39.5,1.33464
-cl_B,H,classical,B,40.5,1.32621
-cl_B,H,classical,B,41.5,1.31676
-cl_B,H,classical,B,42.5,1.29906
-cl_B,H,classical,B,43.5,1.31015
-cl_B,H,classical,B,44.5,1.31962
-cl_B,H,classical,B,45.5,1.32028
-cl_B,H,classical,B,46.5,1.30559
-cl_B,H,classical,B,47.5,1.28236
-cl_B,H,classical,B,48.5,1.30282
-cl_B,H,classical,B,49.5,1.29603
-cl_B,H,classical,B,50.5,1.30277
-cl_B,H,classical,B,51.5,1.28936
-cl_B,H,classical,B,52.5,1.28907
-cl_B,H,classical,B,53.5,1.29658
-cl_B,H,classical,B,54.5,1.29456
-cl_B,H,classical,B,55.5,1.28770
-cl_B,H,classical,B,56.5,1.29152
-cl_B,H,classical,B,57.5,1.29437
-cl_B,H,classical,B,58.5,1.31671
-cl_B,H,classical,B,59.5,1.32668
-cl_B,H,classical,B,60.5,1.32204
-cl_B,H,classical,B,61.5,1.31082
-cl_B,H,classical,B,62.5,1.31622
-cl_B,H,classical,B,63.5,1.32232
-cl_B,H,classical,B,64.5,1.32383
-cl_B,H,classical,B,65.5,1.32680
-cl_B,H,classical,B,66.5,1.30890
-cl_B,H,classical,B,67.5,1.30148
-cl_B,H,classical,B,68.5,1.30144
-cl_B,H,classical,B,69.5,1.31982
-cl_B,H,classical,B,70.5,1.32703
-cl_B,H,classical,B,71.5,1.32825
-cl_B,H,classical,B,72.5,1.31432
-cl_B,H,classical,B,73.5,1.31101
-cl_B,H,classical,B,74.5,1.30876
-cl_B,H,classical,B,75.5,1.31406
-cl_B,H,classical,B,76.5,1.31800
-cl_B,H,classical,B,77.5,1.32344
-cl_B,H,classical,B,78.5,1.31168
-cl_B,H,classical,B,79.5,1.31689
-cl_B,H,classical,B,80.5,1.33898
-cl_B,H,classical,B,81.5,1.32356
-cl_B,H,classical,B,82.5,1.31035
-cl_B,H,classical,B,83.5,1.31123
-cl_B,H,classical,B,84.5,1.29386
-cl_B,H,classical,B,85.5,1.28128
-cl_B,H,classical,B,86.5,1.31081
-cl_B,H,classical,B,87.5,1.31361
-cl_B,H,classical,B,88.5,1.30239
-cl_B,H,classical,B,89.5,1.31220
-cl_B,H,classical,B,90.5,1.30433
-cl_B,H,classical,B,91.5,1.31834
-cl_B,H,classical,B,92.5,1.31196
-cl_B,H,classical,B,93.5,1.31149
-cl_B,H,classical,B,94.5,1.29880
-cl_B,H,classical,B,95.5,1.31661
-cl_B,H,classical,B,96.5,1.32725
-cl_B,H,classical,B,97.5,1.32315
-cl_B,H,classical,B,98.5,1.31288
-cl_B,H,classical,B,99.5,1.34504
-cl_B,H,classical,B,100.5,1.33032
-cl_B,H,classical,B,101.5,1.31731
-cl_B,H,classical,B,102.5,1.31760
-cl_B,H,classical,B,103.5,1.32052
-cl_B,H,classical,B,104.5,1.31840
-cl_B,H,classical,B,105.5,1.31076
-cl_B,H,classical,B,106.5,1.30670
-cl_B,H,classical,B,107.5,1.30673
-cl_B,H,classical,B,108.5,1.30018
-cl_B,H,classical,B,109.5,1.30857
-cl_B,H,classical,B,110.5,1.33154
-cl_B,H,classical,B,111.5,1.31740
-cl_B,H,classical,B,112.5,1.32693
-cl_B,H,classical,B,113.5,1.32033
-cl_B,H,classical,B,114.5,1.31688
-cl_B,H,classical,B,115.5,1.31622
-cl_B,H,classical,B,116.5,1.29397
-cl_B,H,classical,B,117.5,1.30178
-cl_B,H,classical,B,118.5,1.32087
-cl_B,H,classical,B,119.5,1.31888
+cl3_A,H,classical,A,0.5,1.32507
+cl3_A,H,classical,A,1.5,1.31700
+cl3_A,H,classical,A,2.5,1.33039
+cl3_A,H,classical,A,3.5,1.32353
+cl3_A,H,classical,A,4.5,1.31038
+cl3_A,H,classical,A,5.5,1.30940
+cl3_A,H,classical,A,6.5,1.31380
+cl3_A,H,classical,A,7.5,1.32350
+cl3_A,H,classical,A,8.5,1.32260
+cl3_A,H,classical,A,9.5,1.32174
+cl3_A,H,classical,A,10.5,1.31713
+cl3_A,H,classical,A,11.5,1.31270
+cl3_A,H,classical,A,12.5,1.33023
+cl3_A,H,classical,A,13.5,1.31467
+cl3_A,H,classical,A,14.5,1.30402
+cl3_A,H,classical,A,15.5,1.29854
+cl3_A,H,classical,A,16.5,1.30662
+cl3_A,H,classical,A,17.5,1.32389
+cl3_A,H,classical,A,18.5,1.33414
+cl3_A,H,classical,A,19.5,1.33132
+cl3_A,H,classical,A,20.5,1.33222
+cl3_A,H,classical,A,21.5,1.33802
+cl3_A,H,classical,A,22.5,1.31808
+cl3_A,H,classical,A,23.5,1.32758
+cl3_A,H,classical,A,24.5,1.32252
+cl3_A,H,classical,A,25.5,1.31552
+cl3_A,H,classical,A,26.5,1.31789
+cl3_A,H,classical,A,27.5,1.30650
+cl3_A,H,classical,A,28.5,1.32335
+cl3_A,H,classical,A,29.5,1.34192
+cl3_A,H,classical,A,30.5,1.31795
+cl3_A,H,classical,A,31.5,1.30384
+cl3_A,H,classical,A,32.5,1.30693
+cl3_A,H,classical,A,33.5,1.28390
+cl3_A,H,classical,A,34.5,1.30632
+cl3_A,H,classical,A,35.5,1.30964
+cl3_A,H,classical,A,36.5,1.28234
+cl3_A,H,classical,A,37.5,1.29441
+cl3_A,H,classical,A,38.5,1.30259
+cl3_A,H,classical,A,39.5,1.28244
+cl3_A,H,classical,A,40.5,1.28756
+cl3_A,H,classical,A,41.5,1.30167
+cl3_A,H,classical,A,42.5,1.33004
+cl3_A,H,classical,A,43.5,1.32515
+cl3_A,H,classical,A,44.5,1.32528
+cl3_A,H,classical,A,45.5,1.30714
+cl3_A,H,classical,A,46.5,1.32333
+cl3_A,H,classical,A,47.5,1.31045
+cl3_A,H,classical,A,48.5,1.30665
+cl3_A,H,classical,A,49.5,1.30013
+cl3_A,H,classical,A,50.5,1.30555
+cl3_A,H,classical,A,51.5,1.29942
+cl3_A,H,classical,A,52.5,1.31205
+cl3_A,H,classical,A,53.5,1.32742
+cl3_A,H,classical,A,54.5,1.31562
+cl3_A,H,classical,A,55.5,1.29922
+cl3_A,H,classical,A,56.5,1.29846
+cl3_A,H,classical,A,57.5,1.30068
+cl3_A,H,classical,A,58.5,1.29391
+cl3_A,H,classical,A,59.5,1.28424
+cl3_A,H,classical,A,60.5,1.28571
+cl3_A,H,classical,A,61.5,1.28838
+cl3_A,H,classical,A,62.5,1.29877
+cl3_A,H,classical,A,63.5,1.29256
+cl3_A,H,classical,A,64.5,1.29150
+cl3_A,H,classical,A,65.5,1.28570
+cl3_A,H,classical,A,66.5,1.29228
+cl3_A,H,classical,A,67.5,1.28741
+cl3_A,H,classical,A,68.5,1.29325
+cl3_A,H,classical,A,69.5,1.30030
+cl3_A,H,classical,A,70.5,1.30535
+cl3_A,H,classical,A,71.5,1.30383
+cl3_A,H,classical,A,72.5,1.28644
+cl3_A,H,classical,A,73.5,1.28979
+cl3_A,H,classical,A,74.5,1.30080
+cl3_A,H,classical,A,75.5,1.30635
+cl3_A,H,classical,A,76.5,1.30070
+cl3_A,H,classical,A,77.5,1.31418
+cl3_A,H,classical,A,78.5,1.30883
+cl3_A,H,classical,A,79.5,1.31426
+cl3_B,H,classical,B,0.5,1.32163
+cl3_B,H,classical,B,1.5,1.31403
+cl3_B,H,classical,B,2.5,1.31727
+cl3_B,H,classical,B,3.5,1.29941
+cl3_B,H,classical,B,4.5,1.32097
+cl3_B,H,classical,B,5.5,1.31777
+cl3_B,H,classical,B,6.5,1.31435
+cl3_B,H,classical,B,7.5,1.30728
+cl3_B,H,classical,B,8.5,1.33847
+cl3_B,H,classical,B,9.5,1.33808
+cl3_B,H,classical,B,10.5,1.32442
+cl3_B,H,classical,B,11.5,1.32483
+cl3_B,H,classical,B,12.5,1.33685
+cl3_B,H,classical,B,13.5,1.33355
+cl3_B,H,classical,B,14.5,1.30878
+cl3_B,H,classical,B,15.5,1.29445
+cl3_B,H,classical,B,16.5,1.30733
+cl3_B,H,classical,B,17.5,1.31355
+cl3_B,H,classical,B,18.5,1.31824
+cl3_B,H,classical,B,19.5,1.31045
+cl3_B,H,classical,B,20.5,1.32369
+cl3_B,H,classical,B,21.5,1.32959
+cl3_B,H,classical,B,22.5,1.31864
+cl3_B,H,classical,B,23.5,1.30925
+cl3_B,H,classical,B,24.5,1.31926
+cl3_B,H,classical,B,25.5,1.31492
+cl3_B,H,classical,B,26.5,1.31647
+cl3_B,H,classical,B,27.5,1.31766
+cl3_B,H,classical,B,28.5,1.31314
+cl3_B,H,classical,B,29.5,1.31758
+cl3_B,H,classical,B,30.5,1.31567
+cl3_B,H,classical,B,31.5,1.31052
+cl3_B,H,classical,B,32.5,1.31665
+cl3_B,H,classical,B,33.5,1.30210
+cl3_B,H,classical,B,34.5,1.29323
+cl3_B,H,classical,B,35.5,1.29172
+cl3_B,H,classical,B,36.5,1.30110
+cl3_B,H,classical,B,37.5,1.31418
+cl3_B,H,classical,B,38.5,1.29933
+cl3_B,H,classical,B,39.5,1.29950
+cl3_B,H,classical,B,40.5,1.31788
+cl3_B,H,classical,B,41.5,1.32477
+cl3_B,H,classical,B,42.5,1.32551
+cl3_B,H,classical,B,43.5,1.31899
+cl3_B,H,classical,B,44.5,1.34491
+cl3_B,H,classical,B,45.5,1.33199
+cl3_B,H,classical,B,46.5,1.30843
+cl3_B,H,classical,B,47.5,1.29571
+cl3_B,H,classical,B,48.5,1.32157
+cl3_B,H,classical,B,49.5,1.32793
+cl3_B,H,classical,B,50.5,1.32233
+cl3_B,H,classical,B,51.5,1.30756
+cl3_B,H,classical,B,52.5,1.30619
+cl3_B,H,classical,B,53.5,1.30918
+cl3_B,H,classical,B,54.5,1.30614
+cl3_B,H,classical,B,55.5,1.30987
+cl3_B,H,classical,B,56.5,1.30025
+cl3_B,H,classical,B,57.5,1.29551
+cl3_B,H,classical,B,58.5,1.30511
+cl3_B,H,classical,B,59.5,1.30381
+cl3_B,H,classical,B,60.5,1.29839
+cl3_B,H,classical,B,61.5,1.31131
+cl3_B,H,classical,B,62.5,1.30846
+cl3_B,H,classical,B,63.5,1.30748
+cl3_B,H,classical,B,64.5,1.31499
+cl3_B,H,classical,B,65.5,1.31293
+cl3_B,H,classical,B,66.5,1.32700
+cl3_B,H,classical,B,67.5,1.30887
+cl3_B,H,classical,B,68.5,1.30603
+cl3_B,H,classical,B,69.5,1.31757
+cl3_B,H,classical,B,70.5,1.32285
+cl3_B,H,classical,B,71.5,1.30846
+cl3_B,H,classical,B,72.5,1.28213
+cl3_B,H,classical,B,73.5,1.27034
+cl3_B,H,classical,B,74.5,1.28050
+cl3_B,H,classical,B,75.5,1.28653
+cl3_B,H,classical,B,76.5,1.29692
+cl3_B,H,classical,B,77.5,1.28602
+cl3_B,H,classical,B,78.5,1.29752
+cl3_B,H,classical,B,79.5,1.30069
+cl3_C,H,classical,C,0.5,1.29807
+cl3_C,H,classical,C,1.5,1.29328
+cl3_C,H,classical,C,2.5,1.30889
+cl3_C,H,classical,C,3.5,1.30509
+cl3_C,H,classical,C,4.5,1.29594
+cl3_C,H,classical,C,5.5,1.29824
+cl3_C,H,classical,C,6.5,1.28481
+cl3_C,H,classical,C,7.5,1.28387
+cl3_C,H,classical,C,8.5,1.30964
+cl3_C,H,classical,C,9.5,1.31009
+cl3_C,H,classical,C,10.5,1.29016
+cl3_C,H,classical,C,11.5,1.28989
+cl3_C,H,classical,C,12.5,1.30269
+cl3_C,H,classical,C,13.5,1.32008
+cl3_C,H,classical,C,14.5,1.32418
+cl3_C,H,classical,C,15.5,1.32672
+cl3_C,H,classical,C,16.5,1.34296
+cl3_C,H,classical,C,17.5,1.31243
+cl3_C,H,classical,C,18.5,1.32639
+cl3_C,H,classical,C,19.5,1.31814
+cl3_C,H,classical,C,20.5,1.30761
+cl3_C,H,classical,C,21.5,1.31336
+cl3_C,H,classical,C,22.5,1.31830
+cl3_C,H,classical,C,23.5,1.31421
+cl3_C,H,classical,C,24.5,1.30804
+cl3_C,H,classical,C,25.5,1.30670
+cl3_C,H,classical,C,26.5,1.29474
+cl3_C,H,classical,C,27.5,1.30184
+cl3_C,H,classical,C,28.5,1.30170
+cl3_C,H,classical,C,29.5,1.30123
+cl3_C,H,classical,C,30.5,1.29639
+cl3_C,H,classical,C,31.5,1.27792
+cl3_C,H,classical,C,32.5,1.28851
+cl3_C,H,classical,C,33.5,1.28920
+cl3_C,H,classical,C,34.5,1.29379
+cl3_C,H,classical,C,35.5,1.28127
+cl3_C,H,classical,C,36.5,1.30399
+cl3_C,H,classical,C,37.5,1.29034
+cl3_C,H,classical,C,38.5,1.30102
+cl3_C,H,classical,C,39.5,1.28278
+cl3_C,H,classical,C,40.5,1.30135
+cl3_C,H,classical,C,41.5,1.30822
+cl3_C,H,classical,C,42.5,1.30674
+cl3_C,H,classical,C,43.5,1.31418
+cl3_C,H,classical,C,44.5,1.32555
+cl3_C,H,classical,C,45.5,1.32451
+cl3_C,H,classical,C,46.5,1.33814
+cl3_C,H,classical,C,47.5,1.33799
+cl3_C,H,classical,C,48.5,1.31849
+cl3_C,H,classical,C,49.5,1.32158
+cl3_C,H,classical,C,50.5,1.32265
+cl3_C,H,classical,C,51.5,1.33329
+cl3_C,H,classical,C,52.5,1.31182
+cl3_C,H,classical,C,53.5,1.30775
+cl3_C,H,classical,C,54.5,1.29978
+cl3_C,H,classical,C,55.5,1.29790
+cl3_C,H,classical,C,56.5,1.29916
+cl3_C,H,classical,C,57.5,1.29031
+cl3_C,H,classical,C,58.5,1.29653
+cl3_C,H,classical,C,59.5,1.29258
+cl3_C,H,classical,C,60.5,1.28401
+cl3_C,H,classical,C,61.5,1.28941
+cl3_C,H,classical,C,62.5,1.28913
+cl3_C,H,classical,C,63.5,1.28948
+cl3_C,H,classical,C,64.5,1.27660
+cl3_C,H,classical,C,65.5,1.28938
+cl3_C,H,classical,C,66.5,1.28103
+cl3_C,H,classical,C,67.5,1.30405
+cl3_C,H,classical,C,68.5,1.29281
+cl3_C,H,classical,C,69.5,1.28347
+cl3_C,H,classical,C,70.5,1.27290
+cl3_C,H,classical,C,71.5,1.27936
+cl3_C,H,classical,C,72.5,1.28336
+cl3_C,H,classical,C,73.5,1.28569
+cl3_C,H,classical,C,74.5,1.27008
+cl3_C,H,classical,C,75.5,1.27484
+cl3_C,H,classical,C,76.5,1.29005
+cl3_C,H,classical,C,77.5,1.31046
+cl3_C,H,classical,C,78.5,1.29934
+cl3_C,H,classical,C,79.5,1.30142
 pg6_A,H,PIGLET P=6,A,0.5,1.30320
 pg6_A,H,PIGLET P=6,A,1.5,1.30585
 pg6_A,H,PIGLET P=6,A,2.5,1.33855
@@ -719,6 +719,126 @@ pg6D_B,D,PIGLET P=6,B,116.5,1.30592
 pg6D_B,D,PIGLET P=6,B,117.5,1.32816
 pg6D_B,D,PIGLET P=6,B,118.5,1.35264
 pg6D_B,D,PIGLET P=6,B,119.5,1.35743
+pg6D_C,D,PIGLET P=6,C,0.5,1.32194
+pg6D_C,D,PIGLET P=6,C,1.5,1.33643
+pg6D_C,D,PIGLET P=6,C,2.5,1.33994
+pg6D_C,D,PIGLET P=6,C,3.5,1.35415
+pg6D_C,D,PIGLET P=6,C,4.5,1.37055
+pg6D_C,D,PIGLET P=6,C,5.5,1.34764
+pg6D_C,D,PIGLET P=6,C,6.5,1.32425
+pg6D_C,D,PIGLET P=6,C,7.5,1.31939
+pg6D_C,D,PIGLET P=6,C,8.5,1.33163
+pg6D_C,D,PIGLET P=6,C,9.5,1.34403
+pg6D_C,D,PIGLET P=6,C,10.5,1.34811
+pg6D_C,D,PIGLET P=6,C,11.5,1.34673
+pg6D_C,D,PIGLET P=6,C,12.5,1.34017
+pg6D_C,D,PIGLET P=6,C,13.5,1.33229
+pg6D_C,D,PIGLET P=6,C,14.5,1.31435
+pg6D_C,D,PIGLET P=6,C,15.5,1.32573
+pg6D_C,D,PIGLET P=6,C,16.5,1.33760
+pg6D_C,D,PIGLET P=6,C,17.5,1.32819
+pg6D_C,D,PIGLET P=6,C,18.5,1.32974
+pg6D_C,D,PIGLET P=6,C,19.5,1.35165
+pg6D_C,D,PIGLET P=6,C,20.5,1.34491
+pg6D_C,D,PIGLET P=6,C,21.5,1.34859
+pg6D_C,D,PIGLET P=6,C,22.5,1.32658
+pg6D_C,D,PIGLET P=6,C,23.5,1.33490
+pg6D_C,D,PIGLET P=6,C,24.5,1.34039
+pg6D_C,D,PIGLET P=6,C,25.5,1.34024
+pg6D_C,D,PIGLET P=6,C,26.5,1.34281
+pg6D_C,D,PIGLET P=6,C,27.5,1.33716
+pg6D_C,D,PIGLET P=6,C,28.5,1.31313
+pg6D_C,D,PIGLET P=6,C,29.5,1.33908
+pg6D_C,D,PIGLET P=6,C,30.5,1.33190
+pg6D_C,D,PIGLET P=6,C,31.5,1.32279
+pg6D_C,D,PIGLET P=6,C,32.5,1.34096
+pg6D_C,D,PIGLET P=6,C,33.5,1.33914
+pg6D_C,D,PIGLET P=6,C,34.5,1.34385
+pg6D_C,D,PIGLET P=6,C,35.5,1.35105
+pg6D_C,D,PIGLET P=6,C,36.5,1.34991
+pg6D_C,D,PIGLET P=6,C,37.5,1.34675
+pg6D_C,D,PIGLET P=6,C,38.5,1.33576
+pg6D_C,D,PIGLET P=6,C,39.5,1.34176
+pg6D_C,D,PIGLET P=6,C,40.5,1.33960
+pg6D_C,D,PIGLET P=6,C,41.5,1.34556
+pg6D_C,D,PIGLET P=6,C,42.5,1.33794
+pg6D_C,D,PIGLET P=6,C,43.5,1.31766
+pg6D_C,D,PIGLET P=6,C,44.5,1.34050
+pg6D_C,D,PIGLET P=6,C,45.5,1.35494
+pg6D_C,D,PIGLET P=6,C,46.5,1.35576
+pg6D_C,D,PIGLET P=6,C,47.5,1.35491
+pg6D_C,D,PIGLET P=6,C,48.5,1.34473
+pg6D_C,D,PIGLET P=6,C,49.5,1.34813
+pg6D_C,D,PIGLET P=6,C,50.5,1.35293
+pg6D_C,D,PIGLET P=6,C,51.5,1.34713
+pg6D_C,D,PIGLET P=6,C,52.5,1.34150
+pg6D_C,D,PIGLET P=6,C,53.5,1.34299
+pg6D_C,D,PIGLET P=6,C,54.5,1.35544
+pg6D_C,D,PIGLET P=6,C,55.5,1.33674
+pg6D_C,D,PIGLET P=6,C,56.5,1.35083
+pg6D_C,D,PIGLET P=6,C,57.5,1.35769
+pg6D_C,D,PIGLET P=6,C,58.5,1.35869
+pg6D_C,D,PIGLET P=6,C,59.5,1.35085
+pg6D_C,D,PIGLET P=6,C,60.5,1.33919
+pg6D_C,D,PIGLET P=6,C,61.5,1.33405
+pg6D_C,D,PIGLET P=6,C,62.5,1.32051
+pg6D_C,D,PIGLET P=6,C,63.5,1.34204
+pg6D_C,D,PIGLET P=6,C,64.5,1.33977
+pg6D_C,D,PIGLET P=6,C,65.5,1.35791
+pg6D_C,D,PIGLET P=6,C,66.5,1.38518
+pg6D_C,D,PIGLET P=6,C,67.5,1.36968
+pg6D_C,D,PIGLET P=6,C,68.5,1.34604
+pg6D_C,D,PIGLET P=6,C,69.5,1.35122
+pg6D_C,D,PIGLET P=6,C,70.5,1.35239
+pg6D_C,D,PIGLET P=6,C,71.5,1.35096
+pg6D_C,D,PIGLET P=6,C,72.5,1.33058
+pg6D_C,D,PIGLET P=6,C,73.5,1.32808
+pg6D_C,D,PIGLET P=6,C,74.5,1.32887
+pg6D_C,D,PIGLET P=6,C,75.5,1.35321
+pg6D_C,D,PIGLET P=6,C,76.5,1.37119
+pg6D_C,D,PIGLET P=6,C,77.5,1.37595
+pg6D_C,D,PIGLET P=6,C,78.5,1.36775
+pg6D_C,D,PIGLET P=6,C,79.5,1.35029
+pg6D_C,D,PIGLET P=6,C,80.5,1.36704
+pg6D_C,D,PIGLET P=6,C,81.5,1.36220
+pg6D_C,D,PIGLET P=6,C,82.5,1.35755
+pg6D_C,D,PIGLET P=6,C,83.5,1.35643
+pg6D_C,D,PIGLET P=6,C,84.5,1.36052
+pg6D_C,D,PIGLET P=6,C,85.5,1.37491
+pg6D_C,D,PIGLET P=6,C,86.5,1.37662
+pg6D_C,D,PIGLET P=6,C,87.5,1.36407
+pg6D_C,D,PIGLET P=6,C,88.5,1.34610
+pg6D_C,D,PIGLET P=6,C,89.5,1.35558
+pg6D_C,D,PIGLET P=6,C,90.5,1.36480
+pg6D_C,D,PIGLET P=6,C,91.5,1.34479
+pg6D_C,D,PIGLET P=6,C,92.5,1.32996
+pg6D_C,D,PIGLET P=6,C,93.5,1.34940
+pg6D_C,D,PIGLET P=6,C,94.5,1.36542
+pg6D_C,D,PIGLET P=6,C,95.5,1.34926
+pg6D_C,D,PIGLET P=6,C,96.5,1.34079
+pg6D_C,D,PIGLET P=6,C,97.5,1.34028
+pg6D_C,D,PIGLET P=6,C,98.5,1.35400
+pg6D_C,D,PIGLET P=6,C,99.5,1.34546
+pg6D_C,D,PIGLET P=6,C,100.5,1.35971
+pg6D_C,D,PIGLET P=6,C,101.5,1.35655
+pg6D_C,D,PIGLET P=6,C,102.5,1.35268
+pg6D_C,D,PIGLET P=6,C,103.5,1.35449
+pg6D_C,D,PIGLET P=6,C,104.5,1.36330
+pg6D_C,D,PIGLET P=6,C,105.5,1.33620
+pg6D_C,D,PIGLET P=6,C,106.5,1.30005
+pg6D_C,D,PIGLET P=6,C,107.5,1.31064
+pg6D_C,D,PIGLET P=6,C,108.5,1.32222
+pg6D_C,D,PIGLET P=6,C,109.5,1.32986
+pg6D_C,D,PIGLET P=6,C,110.5,1.33732
+pg6D_C,D,PIGLET P=6,C,111.5,1.34893
+pg6D_C,D,PIGLET P=6,C,112.5,1.36253
+pg6D_C,D,PIGLET P=6,C,113.5,1.35842
+pg6D_C,D,PIGLET P=6,C,114.5,1.34572
+pg6D_C,D,PIGLET P=6,C,115.5,1.31896
+pg6D_C,D,PIGLET P=6,C,116.5,1.32476
+pg6D_C,D,PIGLET P=6,C,117.5,1.33401
+pg6D_C,D,PIGLET P=6,C,118.5,1.34027
+pg6D_C,D,PIGLET P=6,C,119.5,1.36109
 pg8_A,H,PIGLET P=8,A,0.5,1.32112
 pg8_A,H,PIGLET P=8,A,1.5,1.31692
 pg8_A,H,PIGLET P=8,A,2.5,1.30985
