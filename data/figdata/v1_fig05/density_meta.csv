@@ -2,3 +2,6 @@ key,value
 exp_g_cm3,1.316
 discard_ps,700
 n_mol,439
+label_mlmm_rho,1.310
+label_mlmm_rho_se,0.001
+label_mlmm_dev,-0.4

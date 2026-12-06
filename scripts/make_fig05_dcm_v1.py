@@ -95,6 +95,7 @@ def panel_a(ax, c, ax2, axt):
     ax.axhline(exp, color=K, lw=0.8)
     d = lambda v: 100 * (v - exp) / exp
     m = np.mean(means); se = np.std(means, ddof=1) / np.sqrt(len(means))
+    if 'label_mlmm_rho' in meta: m, se = meta['label_mlmm_rho'], meta['label_mlmm_rho_se']   # table value (values_v1.tex: segment means corrected to zero kinetic-temperature difference; traces are uncorrected)
     mc = y.mean(); sc = np.std([b.mean() for b in np.array_split(y, 5)], ddof=1) / np.sqrt(5)
     omeans = [yo[to > odisc].mean() for to, yo in oser]; mo = np.mean(omeans); so = np.std(omeans, ddof=1) / np.sqrt(len(omeans))
     fmeans = [yf[tf > odisc].mean() for tf, yf in fser]
@@ -112,12 +113,12 @@ def panel_a(ax, c, ax2, axt):
     ax2.set_ylim(np.percentile(vals, 0.5) - pad, np.percentile(vals, 99.5) + pad)
     ax2.set_xlabel('t (ps)'); ax2.set_ylabel(r'$\rho$ (g cm$^{-3}$)'); grid(ax2)
     # text column
-    axt.set_axis_off(); ent = [('ML/MM', ML, m, se), ('CGenFF OpenMM', OM, mo, so)]
-    if fser: ent.append(('OpenMM force sw.', FS, np.mean(fmeans), np.std(fmeans, ddof=1) / np.sqrt(len(fmeans))))
-    ent.append(('CGenFF CHARMM', CH, mc, sc))
+    axt.set_axis_off(); ent = [('ML/MM', ML, m, se, meta.get('label_mlmm_dev')), ('CGenFF OpenMM', OM, mo, so, None)]
+    if fser: ent.append(('OpenMM force sw.', FS, np.mean(fmeans), np.std(fmeans, ddof=1) / np.sqrt(len(fmeans)), None))
+    ent.append(('CGenFF CHARMM', CH, mc, sc, None))
     y0 = 0.97
-    for nm, cl, v, e in ent:
-        axt.text(0.0, y0, nm, color=cl, fontsize=6.3, va='top', transform=axt.transAxes); axt.text(0.0, y0 - 0.085, f'{v:.4f} $\\pm$ {e:.4f} ({d(v):+.1f}%)', color=cl, fontsize=6.0, va='top', transform=axt.transAxes); y0 -= 0.2
+    for nm, cl, v, e, dv in ent:
+        axt.text(0.0, y0, nm, color=cl, fontsize=6.3, va='top', transform=axt.transAxes); axt.text(0.0, y0 - 0.085, f'{v:.4f} $\\pm$ {e:.4f} ({(d(v) if dv is None else dv):+.1f}%)', color=cl, fontsize=6.0, va='top', transform=axt.transAxes); y0 -= 0.2
     axt.text(0.0, y0, f'expt {exp:.4f}', color=K, fontsize=6.3, va='top', transform=axt.transAxes)
     print('density', c['name'], 'ML/MM', round(m, 4), round(se, 4), 'CHARMM', round(mc, 4), round(sc, 4), 'OpenMM', np.round(omeans, 4), round(mo, 4), round(so, 4), 'fsw', np.round(fmeans, 4), 'expt', exp)
 
