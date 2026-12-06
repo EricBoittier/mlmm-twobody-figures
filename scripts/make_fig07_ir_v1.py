@@ -1,7 +1,6 @@
 """Fig. 7 (acetone IR, main text) and SI Figs. D8 / D9, v1: FINAL RI-MP2 models.  Reads ONLY data/figdata/v1_fig07_ir/ (cut by extract/v1/fig07_ir_build_figdata.py)
 plus the schematic pictograms in data/renders/ir.  Output: out/fig07_ir_v1.{pdf,png}, out/figD8_ir_full_v1.{pdf,png}, out/figD9_ir_budget_v1.{pdf,png}.
-Main figure: (a) spectra, (a') C=O window relative to the mean gas peak, (b) local C=O shift vs cohesive energy h=-E_i/2 (final-model local force constants, 480 molecules; OLS line + frame-bootstrap band), (c) shift vs dHvap,
-(d) cumulative Kirkwood factor from the final-model NVT liquid.  D8: normalised IR spectra of DCM and acetone.  D9: (a) estimators, (b) gas peak vs T_vib, (c) budget.
+Main figure: (a) spectra, (a') C=O window relative to the mean gas peak, (b)-(d) removed 6 Dec 2026 (user); the local-k data stay in data/figdata/v1_fig07_ir/.  D8: normalised IR spectra of DCM and acetone.  D9: (a) estimators, (b) gas peak vs T_vib, (c) budget.
 Not drawn on purpose: learned-dipole (E3x) spectra/shifts of the ML/MM models (not recomputed for the final models).
 D9(c) model-seed bar: SD of the bond-coordinate shift over 3 independently trained models (d9_seed.json), whisker = 95% CI of the SD (chi-square, n=3)."""
 import csv, json, sys
@@ -72,9 +71,8 @@ def nrm_win(wn, I, lo, hi): return I / I[(wn >= lo) & (wn <= hi)].max()
 
 # =====================================================================================================
 def main_fig():
-    fig = plt.figure(figsize=(7.1, 4.75))
-    top = GridSpec(1, 2, figure=fig, width_ratios=[1.5, 1.0], left=0.075, right=0.990, top=0.955, bottom=0.575, wspace=0.17)
-    bot = GridSpec(1, 3, figure=fig, width_ratios=[1.75, 0.80, 1.20], left=0.085, right=0.990, top=0.420, bottom=0.095, wspace=0.31)
+    fig = plt.figure(figsize=(7.1, 2.65))
+    top = GridSpec(1, 2, figure=fig, width_ratios=[1.5, 1.0], left=0.075, right=0.990, top=0.92, bottom=0.165, wspace=0.17)
     a = fig.add_subplot(top[0]); ia = fig.add_subplot(top[1]); OFF = 3.45
     cw, cwi = CG['aco_liquid'][0], CG['aco_liquid'][1]
     curves = (('liq', WN, A['liquid'], WIN_ML, OFF, ML, '-'), ('gas', WN, A['gas_pooled'], WIN_ML, OFF, ML, '--'),
@@ -124,37 +122,6 @@ def main_fig():
     ia.text(-20, 2.24, 'liquid', fontsize=7, color=INK2, ha='left', va='center'); ia.text(33, 1.88, 'gas', fontsize=7, color=INK2, ha='left', va='center')
     ticks_inside(ia); lab(ia, "(a′)", dx=-0.18)
     print(f'  a: mean gas peak (9 runs) {REF_ML:.2f} (SD {RUNS_DIP.std(ddof=1):.2f}); liquid peak {LIQ_PK:.2f}; shift {SH_ML:+.2f}; CGenFF gas {ref_cg:.1f} liquid {pk_cg_liq:.1f} shift {sh_cg:+.2f}')
-    # ---- (b) local C=O shift of single molecules vs CGenFF-form cohesive energy (final-model local force constants, 30 frames x 16 molecules; extract/v1/fig07b_localk_build_figdata.py)
-    b = fig.add_subplot(bot[0]); T7 = table('fig7b_localk_energy_table.csv')[1]; S7 = json.load(open(FD / 'fig7b_summary.json'))
-    fr7 = np.array([int(r[0]) for r in T7]); h7 = -np.array([float(r[2]) for r in T7]) / 2; d7 = np.array([float(r[5]) for r in T7]) - S7['nu_gas_local']
-    b.scatter(h7, d7, s=4.5, color=ML, alpha=0.6, lw=0, zorder=2, rasterized=True)
-    xx = np.linspace(h7.min(), h7.max(), 60); rng = np.random.default_rng(20261206); uf = np.unique(fr7); idxs = {u: np.flatnonzero(fr7 == u) for u in uf}; bl = []; bs = []
-    for _ in range(2000):
-        ix = np.concatenate([idxs[u] for u in rng.choice(uf, len(uf))]); pp = np.polyfit(h7[ix], d7[ix], 1); bs.append(pp[0]); bl.append(np.polyval(pp, xx))
-    lo7, hi7 = np.percentile(bl, [2.5, 97.5], axis=0); p7 = np.polyfit(h7, d7, 1)
-    b.fill_between(xx, lo7, hi7, color=INK2, alpha=0.35, lw=0, zorder=3); b.plot(xx, np.polyval(p7, xx), color=INK, lw=0.9, zorder=4)
-    b.axhline(0, color=INK2, lw=0.4, ls=':', zorder=0)
-    b.set_xlim(-0.5, 10.6); b.set_ylim(-330, 310); b.set_xticks([0, 2, 4, 6, 8, 10]); b.set_yticks([-300, -200, -100, 0, 100, 200])
-    b.set_xlabel(r'cohesive energy $h=-E_i/2$ (kcal mol$^{-1}$)'); b.set_ylabel(r'C=O shift $\Delta\tilde\nu_i$ (cm$^{-1}$)', labelpad=2); lab(b, '(b)', dx=-0.15)
-    print(f'  b: n {len(h7)} slope {p7[0]:.2f} (json {S7["slope_cm1_per_kcal"]:.2f}); frame-bootstrap CI here {np.percentile(bs, [2.5, 97.5]).round(1)} (json {np.round(S7["slope_ci95"], 1)}); r(h,dnu) {np.corrcoef(h7, d7)[0, 1]:.3f}')
-    # ---- (c)
-    c = fig.add_subplot(bot[1]); dh = D9['dhvap']
-    for name, col, mk, (x, ex), (y, ey) in (('ML/MM', ML, 'o', dh['mlmm'], D9['mlmm']['bond']), ('CGenFF', MM, 's', dh['cgenff'], D9['cgenff']['bond coordinate'])):
-        c.errorbar(x, y, ey, ex, fmt=mk, color=col, ms=5, capsize=1.8, lw=0.8, zorder=4); print(f'  c {name}: dHvap {x:.3f}+-{ex:.3f}  bond shift {y:.2f}+-{ey:.2f}')
-    c.plot(dh['expt'], -19.0, 'D', color=INK, ms=4.6, zorder=5); c.axhline(0, color=INK2, lw=0.4, ls=':', zorder=0)
-    c.set_xlim(7.33, 7.88); c.set_ylim(-26, 8); c.set_xticks([7.4, 7.6, 7.8])
-    c.set_xlabel(r'$\Delta H_{\rm vap}$ (kcal mol$^{-1}$)'); c.set_ylabel(r'bond-coordinate shift (cm$^{-1}$)'); lab(c, '(c)', dx=-0.40)
-    # ---- (d)
-    d = fig.add_subplot(bot[2]); r = GK['r_A']; d.set_xlim(0, 15); d.set_ylim(-1.2, 2.3)
-    dmax = max(np.abs(GK['GK_mlmm'] - 1).max(), np.abs(GK['GK_cgenff'] - 1).max())
-    for key, col in (('cgenff', MM), ('mlmm', ML)): _gradient_fill(d, np.r_[0.0, r], np.r_[1.0, GK[f'GK_{key}']], 1.0, col, 0.45, dmax)
-    for key, col in (('mlmm', ML), ('cgenff', MM)):
-        m, e = GK[f'GK_{key}'], GK[f'GK_{key}_se']; d.fill_between(r, m - e, m + e, color=col, alpha=0.5, lw=0, zorder=2); d.plot(r, m, color=col, lw=1.1, ls='-' if key == 'mlmm' else (0, (3.5, 1.5)), zorder=3)
-    d.axhline(1.0, color=INK2, lw=0.5, ls=':', zorder=1); d.axhline(0.0, color=INK2, lw=0.4, zorder=1)
-    d.set_yticks([-1, 0, 1, 2]); d.set_xlabel(r'$r$ (Å)'); d.set_ylabel(r'cumulative Kirkwood $G_{\rm K}(r)$')
-    d.text(8.8, 2.2, 'CGenFF', fontsize=7, color=MM, ha='left', va='top', fontweight='bold'); d.text(6.6, 1.95, 'ML/MM', fontsize=7, color=ML, ha='left', va='top', fontweight='bold')
-    d.text(0.3, 1.85, '↑↑ parallel', fontsize=6.8, color=INK2, ha='left', va='bottom'); d.text(0.3, 0.80, '↑↓ antiparallel', fontsize=6.8, color=INK2, ha='left', va='top')
-    lab(d, '(d)', dx=-0.22); print('  d', GKN)
     finish(fig, 'fig07_ir_v1')
 
 
