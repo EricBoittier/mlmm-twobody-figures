@@ -1,57 +1,36 @@
-"""SI figure: DMC walker-population convergence of the dimer D0 (ACO and DCM), out/figS_dmc_convergence.pdf.
-Data: data/figdata/dmc/conv_table_final.csv (training/acodcm_mp2/dmc/RESTART_2026-11-18/scripts/conv_table.py; provenance in data/figdata/dmc/README.md).
-D0 = De - (E0_dimer - 2 E0_mono)/349.755 (De ACO 5.6435, DCM 3.5621 kcal/mol). Open markers: unfinished runs (checkpoint read).
-Panel (a): D0 vs N (log), dt = 5 au, all finished runs. Panel (b): ACO warm-start ladder, D0 vs 1/N with the two 1/N fits of E0.
-"""
-import sys, os, csv
+"""SI figure si:fig:dmc-conv (v1, FINAL RI-MP2 acetone model): D0 of the acetone dimer against 1/N (N = walkers), two seeds, with the two-point 1/N extrapolation of E0 per seed.
+Reads ONLY data/figdata/dmc/dmc_summary_final_aco.json (copy of metatomic-runs/analysis/analysis_small_results_2026-12-06/out/dmc_summary.json; dt = 5 au, 0 holes).
+D0 = 2 E0(mono) + D_e - E0(dimer); D_e = 4.784 kcal/mol (final model), harmonic D0 4.18.  Populations: 20 000 (cold) and 50 000 (warm, from the 20 000 ensembles).
+The earlier two-panel version (D0 vs N for acetone and DCM, older model with D_e = 5.64) is superseded; no final-model DCM ladder exists.
+Output: out/figS_dmc_convergence_v1.{pdf,png}."""
+import sys, json
 from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 import numpy as np, matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from figstyle import apply_plot_style, ROLE, apply_palette
+from figstyle import apply_plot_style, ROLE, apply_palette, find_overlapping_text
 apply_plot_style("nature"); apply_palette()
-plt.rcParams.update({'pdf.fonttype': 42, 'font.size': 7, 'axes.labelsize': 7, 'xtick.labelsize': 6.5, 'ytick.labelsize': 6.5,
-                     'legend.fontsize': 6.2, 'legend.frameon': False})
+plt.rcParams.update({'pdf.fonttype': 42, 'font.size': 7, 'axes.labelsize': 7.5, 'xtick.labelsize': 7, 'ytick.labelsize': 7, 'legend.fontsize': 6.5, 'legend.frameon': False, 'axes.unicode_minus': True})
 import figstyle as _fst; _fst.apply_scientific()
-CM = 349.755
-DE = {'aco': 5.6435, 'dcm': 3.5621}; HARM = {'aco': 4.40, 'dcm': 3.09}
-COL = {'aco': ROLE['mp2_light'], 'dcm': ROLE['mp2_dark']}; NAME = {'aco': 'acetone', 'dcm': 'DCM'}
-rows = list(csv.DictReader(open(REPO / 'data/figdata/dmc/conv_table_final.csv')))
-for r in rows:
-    for k in ('D0', 'D0_se', 'E0', 'N', 'dt', 'se'):
-        r[k] = float(r[k]) if r[k] not in ('', None) else np.nan
-    r['done'] = r['done'] == 'True'
-def sel(mol, dt=5.0):
-    return [r for r in rows if r['mol'] == mol and r['system'] == 'dimer' and r['dt'] == dt and not np.isnan(r['D0'])]
-fig, ax = plt.subplots(1, 2, figsize=(6.6, 2.6), gridspec_kw={'width_ratios': [1.25, 1]})
-a = ax[0]
-for mol in ('aco', 'dcm'):
-    rs = sel(mol); warm = [r['warm'] == 'True' or 'warm' in r['run'] or 'w1M' in r['run'] for r in rs]
-    for r, w in zip(rs, warm):
-        a.errorbar(r['N'] * (1.04 if w else 0.96), r['D0'], r['D0_se'], fmt='o' if w else 's', ms=3.6, lw=0.8, capsize=1.5,
-                   mfc=COL[mol] if r['done'] else 'none', mec=COL[mol], color=COL[mol])
-    a.axhline(HARM[mol], color=COL[mol], ls=':', lw=0.8); a.axhline(DE[mol], color=COL[mol], ls='--', lw=0.8)
-    a.plot([], [], 'o', color=COL[mol], ms=3.6, label=NAME[mol])
-a.plot([], [], 's', color=ROLE['ink2'], ms=3.6, label='cold start'); a.plot([], [], 'o', color=ROLE['ink2'], ms=3.6, label='warm start')
-a.set_xscale('log'); a.set_xlabel('walkers $N$'); a.set_ylabel(r'$D_0$ (kcal mol$^{-1}$)'); a.set_ylim(2.0, 6.0); a.set_xlim(1.2e4, 1.6e6)
-a.legend(loc='upper center', bbox_to_anchor=(0.5, 1.16), ncol=4, fontsize=6.5, handletextpad=0.2, columnspacing=0.9)
-a.text(-0.17, 1.04, '(a)', transform=a.transAxes, fontsize=8, fontweight='bold')
-b = ax[1]
-rs = [r for r in sel('aco') if ('warm' in r['run'] or 'w1M' in r['run']) and r['done']]
-mono = np.mean([r['E0'] for r in rows if r['mol'] == 'aco' and r['system'] == 'mono' and r['N'] == 20000 and r['dt'] == 5.0 and r['done']])
-Ns = sorted({r['N'] for r in rs}); E = np.array([np.mean([r['E0'] for r in rs if r['N'] == n]) for n in Ns]); Nn = np.array(Ns)
-d0 = lambda e: DE['aco'] - (e - 2 * mono) / CM
-xs = np.linspace(0, 1 / 1.5e4, 50); res = {}
-for lab, m, ls in (('all four', Nn > 0, '-'), (r'$N\geq10^5$', Nn >= 1e5, '--')):
-    p = np.polyfit(1 / Nn[m], E[m], 1); res[lab] = d0(p[1])
-    b.plot(xs * 1e5, d0(np.polyval(p, xs)), ls, color=COL['aco'], lw=0.9, label=f'1/$N$ fit, {lab}: $D_0^\\infty$={d0(p[1]):.1f}')
-for n, e in zip(Nn, E):
-    b.plot(1e5 / n, d0(e), 'o', color=COL['aco'], ms=4)
-    b.annotate(f'{int(n/1000)}k' if n < 1e6 else '1M', (1e5 / n, d0(e)), textcoords='offset points', xytext=(0, 6), ha='center', fontsize=6.5)
-b.set_xlabel(r'$10^5/N$'); b.set_ylabel(r'acetone dimer $D_0$ (kcal mol$^{-1}$)'); b.set_xlim(-0.2, 5.6); b.set_ylim(2.2, 5.3)
-b.legend(loc='lower left', fontsize=6)
-b.text(-0.2, 1.04, '(b)', transform=b.transAxes, fontsize=8, fontweight='bold')
-fig.tight_layout(); os.makedirs(REPO / 'out', exist_ok=True)
-fig.savefig(REPO / 'out/figS_dmc_convergence.pdf'); print(res)
+J = json.load(open(REPO / 'data/figdata/dmc/dmc_summary_final_aco.json'))
+COL, INK2 = ROLE['mlmm'], ROLE['ink2']
+fig, a = plt.subplots(figsize=(3.4, 2.7)); xs = np.array([0, 5.4])
+ext = J['extrap_1_over_N']['nominal']['per_seed']
+for s, mk, dx in ((0, 'o', -0.06), (1, 's', 0.06)):
+    pts = [(1e5 / float(n), r['D0_kcal'], r['D0_se_kcal']) for n, L in J['ladder'].items() for r in L['rows'] if r['seed'] == s]
+    pts.sort(); x = np.array([p[0] for p in pts]); y = np.array([p[1] for p in pts]); e = np.array([p[2] for p in pts]); d_inf = ext[s]['D0_inf_kcal']
+    sl = (y[1] - y[0]) / (x[1] - x[0]); a.plot(xs, y[0] + sl * (xs - x[0]), '--', color=COL, lw=0.8, zorder=2)
+    a.errorbar(x + dx, y, e, fmt=mk, color=COL, ms=4, capsize=1.6, lw=0.8, zorder=4, label=f'seed {s}')
+    a.plot(0, d_inf, mk, mfc='white', mec=COL, ms=4.6, mew=1.0, zorder=5)
+    print(f'seed {s}: x {x} D0 {y} SE {e}; D0(1/N->0) {d_inf:.3f}')
+for n, xp in (('20k', 1e5 / 2e4), ('50k', 1e5 / 5e4)): a.text(xp, 1.95, n, ha='center', va='bottom', fontsize=6.8, color=INK2)
+a.axhline(J['D0_harm_kcal'], color=INK2, ls=':', lw=0.8, zorder=1); a.axhline(J['De_kcal'], color=INK2, ls='-.', lw=0.8, zorder=1)
+a.text(5.4, J['D0_harm_kcal'] - 0.05, 'harmonic $D_0$', ha='right', va='top', fontsize=6.3, color=INK2); a.text(5.4, J['De_kcal'] + 0.05, '$D_e$', ha='right', va='bottom', fontsize=6.3, color=INK2)
+a.plot([], [], '--', color=COL, lw=0.8, label='two-point $1/N$ fit'); a.plot([], [], 'o', mfc='white', mec=COL, ms=4.6, ls='', label=r'$N\to\infty$')
+a.set_xlim(-0.35, 5.6); a.set_ylim(1.9, 5.3); a.set_xlabel(r'$10^5/N$ (walkers$^{-1}$)'); a.set_ylabel(r'acetone dimer $D_0$ (kcal mol$^{-1}$)')
+a.legend(loc='lower left', bbox_to_anchor=(0.0, 0.07), fontsize=6.3, handletextpad=0.3)
+fig.tight_layout(); (REPO / 'out').mkdir(exist_ok=True)
+fig.savefig(REPO / 'out/figS_dmc_convergence_v1.pdf'); fig.savefig(REPO / 'out/figS_dmc_convergence_v1.png', dpi=220)
+print('overlapping text pairs:', find_overlapping_text(fig))

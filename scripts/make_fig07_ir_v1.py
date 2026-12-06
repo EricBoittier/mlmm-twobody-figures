@@ -1,8 +1,9 @@
 """Fig. 7 (acetone IR, main text) and SI Figs. D8 / D9, v1: FINAL RI-MP2 models.  Reads ONLY data/figdata/v1_fig07_ir/ (cut by extract/v1/fig07_ir_build_figdata.py)
 plus the schematic pictograms in data/renders/ir.  Output: out/fig07_ir_v1.{pdf,png}, out/figD8_ir_full_v1.{pdf,png}, out/figD9_ir_budget_v1.{pdf,png}.
-Main figure: (a) spectra, (a') C=O window relative to the mean gas peak, (b) EMPTY: needs final-model local force constants (not computed), (c) shift vs dHvap,
+Main figure: (a) spectra, (a') C=O window relative to the mean gas peak, (b) local C=O shift vs cohesive energy h=-E_i/2 (final-model local force constants, 480 molecules; OLS line + frame-bootstrap band), (c) shift vs dHvap,
 (d) cumulative Kirkwood factor from the final-model NVT liquid.  D8: normalised IR spectra of DCM and acetone.  D9: (a) estimators, (b) gas peak vs T_vib, (c) budget.
-Not drawn on purpose: learned-dipole (E3x) spectra/shifts of the ML/MM models (not recomputed for the final models); seed spread of the C=O shift."""
+Not drawn on purpose: learned-dipole (E3x) spectra/shifts of the ML/MM models (not recomputed for the final models).
+D9(c) model-seed bar: SD of the bond-coordinate shift over 3 independently trained models (d9_seed.json), whisker = 95% CI of the SD (chi-square, n=3)."""
 import csv, json, sys
 from pathlib import Path
 import numpy as np, matplotlib
@@ -123,11 +124,19 @@ def main_fig():
     ia.text(-20, 2.24, 'liquid', fontsize=7, color=INK2, ha='left', va='center'); ia.text(33, 1.88, 'gas', fontsize=7, color=INK2, ha='left', va='center')
     ticks_inside(ia); lab(ia, "(a′)", dx=-0.18)
     print(f'  a: mean gas peak (9 runs) {REF_ML:.2f} (SD {RUNS_DIP.std(ddof=1):.2f}); liquid peak {LIQ_PK:.2f}; shift {SH_ML:+.2f}; CGenFF gas {ref_cg:.1f} liquid {pk_cg_liq:.1f} shift {sh_cg:+.2f}')
-    # ---- (b) not available: keep the slot, no old data
-    b = fig.add_subplot(bot[0]); b.set_xlim(0, 1); b.set_ylim(0, 1); b.set_xticks([]); b.set_yticks([])
-    for s in b.spines.values(): s.set_linestyle((0, (3, 3))); s.set_color(INK2); s.set_linewidth(0.6)
-    b.text(0.5, 0.5, 'local C=O shift against cohesive energy\n(final-model local force constants\nnot yet computed)', ha='center', va='center', fontsize=7, color=INK2, linespacing=1.4)
+    # ---- (b) local C=O shift of single molecules vs CGenFF-form cohesive energy (final-model local force constants, 30 frames x 16 molecules; extract/v1/fig07b_localk_build_figdata.py)
+    b = fig.add_subplot(bot[0]); T7 = table('fig7b_localk_energy_table.csv')[1]; S7 = json.load(open(FD / 'fig7b_summary.json'))
+    fr7 = np.array([int(r[0]) for r in T7]); h7 = -np.array([float(r[2]) for r in T7]) / 2; d7 = np.array([float(r[5]) for r in T7]) - S7['nu_gas_local']
+    b.scatter(h7, d7, s=4.5, color=ML, alpha=0.6, lw=0, zorder=2, rasterized=True)
+    xx = np.linspace(h7.min(), h7.max(), 60); rng = np.random.default_rng(20261206); uf = np.unique(fr7); idxs = {u: np.flatnonzero(fr7 == u) for u in uf}; bl = []; bs = []
+    for _ in range(2000):
+        ix = np.concatenate([idxs[u] for u in rng.choice(uf, len(uf))]); pp = np.polyfit(h7[ix], d7[ix], 1); bs.append(pp[0]); bl.append(np.polyval(pp, xx))
+    lo7, hi7 = np.percentile(bl, [2.5, 97.5], axis=0); p7 = np.polyfit(h7, d7, 1)
+    b.fill_between(xx, lo7, hi7, color=INK2, alpha=0.35, lw=0, zorder=3); b.plot(xx, np.polyval(p7, xx), color=INK, lw=0.9, zorder=4)
+    b.axhline(0, color=INK2, lw=0.4, ls=':', zorder=0)
+    b.set_xlim(-0.5, 10.6); b.set_ylim(-330, 310); b.set_xticks([0, 2, 4, 6, 8, 10]); b.set_yticks([-300, -200, -100, 0, 100, 200])
     b.set_xlabel(r'cohesive energy $h=-E_i/2$ (kcal mol$^{-1}$)'); b.set_ylabel(r'C=O shift $\Delta\tilde\nu_i$ (cm$^{-1}$)', labelpad=2); lab(b, '(b)', dx=-0.15)
+    print(f'  b: n {len(h7)} slope {p7[0]:.2f} (json {S7["slope_cm1_per_kcal"]:.2f}); frame-bootstrap CI here {np.percentile(bs, [2.5, 97.5]).round(1)} (json {np.round(S7["slope_ci95"], 1)}); r(h,dnu) {np.corrcoef(h7, d7)[0, 1]:.3f}')
     # ---- (c)
     c = fig.add_subplot(bot[1]); dh = D9['dhvap']
     for name, col, mk, (x, ex), (y, ey) in (('ML/MM', ML, 'o', dh['mlmm'], D9['mlmm']['bond']), ('CGenFF', MM, 's', dh['cgenff'], D9['cgenff']['bond coordinate'])):
@@ -217,8 +226,12 @@ def figD9():
     c = fig.add_subplot(gs[2]); bd = D9['budget']
     items = [('gas sampling', bd['gas']), ('liquid sampling', bd['liq']), ('estimator', bd['est']), ('gas $T$ offset', bd['temp'])]; ys = np.arange(len(items) + 1)[::-1]
     for y, (nme, v) in zip(ys, items): c.barh(y, v, color=ML, height=0.6); c.text(v + 0.012, y, f'{v:.2f}', fontsize=6, va='center')
-    c.set_ylim(-0.7, len(items) + 0.6); c.text(0.012, 0, 'not yet computed', fontsize=5.8, color=INK2, va='center')
-    c.set_yticks(ys); c.set_yticklabels([n for n, _ in items] + ['model seeds'], fontsize=6); c.set_xlim(0, 0.6); c.set_xlabel(r'contribution (cm$^{-1}$)'); lab(c, '(c)', dx=-0.52)
+    c.set_ylim(-0.7, len(items) + 0.6)
+    sd = json.load(open(FD / 'd9_seed.json'))['D9c_model_seeds']; v, (cl, ch) = sd['value_sd'], sd['ci_sd']; XM = 1.5
+    c.barh(0, v, color=ML, height=0.6); c.plot([cl, XM], [0, 0], color=INK, lw=0.8, zorder=4); c.plot([cl, cl], [-0.15, 0.15], color=INK, lw=0.8, zorder=4)
+    c.annotate('', xy=(XM, 0), xytext=(XM - 0.12, 0), arrowprops=dict(arrowstyle='-|>', color=INK, lw=0.8, mutation_scale=6, shrinkA=0, shrinkB=0), zorder=5, annotation_clip=False)
+    c.text(XM, 0.42, f'{v:.2f}; 95% CI [{cl:.2f}, {ch:.2f}]', fontsize=6, va='bottom', ha='right', color=INK)
+    c.set_yticks(ys); c.set_yticklabels([n for n, _ in items] + ['model seeds\n(SD of 3 models)'], fontsize=6); c.set_xlim(0, XM); c.set_xlabel(r'contribution (cm$^{-1}$)'); lab(c, '(c)', dx=-0.52)
     finish(fig, 'figD9_ir_budget_v1')
 
 
