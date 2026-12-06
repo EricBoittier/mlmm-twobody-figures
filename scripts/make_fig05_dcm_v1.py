@@ -22,6 +22,7 @@ plt.rcParams.update({'font.size': 7, 'axes.labelsize': 7.5, 'xtick.labelsize': 6
                      'lines.linewidth': 0.8, 'axes.linewidth': 0.6, 'pdf.fonttype': 42})
 _fst.apply_scientific()
 ML, MM, LAM, K = ROLE['mlmm'], ROLE['cgenff'], ROLE['lam'], ROLE['ref']
+OM, CH, FS = ROLE['cgenff'], ROLE['q_ft3'], ROLE['lam']   # panel (a): OpenMM (primary) = CGenFF teal, CHARMM = plum, OpenMM + CHARMM force switch = amber
 OUT = str(REPO / 'out') + '/'; os.makedirs(OUT, exist_ok=True)
 FS_BLK = 6.8
 
@@ -63,9 +64,9 @@ CFG = {
 }
 
 
-def panel_a(ax, c, ax2=None):
-    """ax: density vs time over the ML/MM run length (ML/MM replicas, CHARMM CGenFF, OpenMM CGenFF replicas); ax2: full-length OpenMM trace (10 ns) with the
-    same colours/styles, CHARMM and ML/MM drawn at their own (shorter) length."""
+def panel_a(ax, c, ax2, axt):
+    """ax: density vs time over the ML/MM run length (ML/MM replicas, OpenMM stock CGenFF, CHARMM CGenFF, OpenMM force switch); ax2: the full 10 ns OpenMM traces with
+    the CHARMM trace, zoomed to the CGenFF band; axt: text column with the mean +- SE labels (no text on data)."""
     fd = c['fd']; meta = {r['key']: float(r['value']) for r in load(fd, 'density_meta.csv')}; exp = meta['exp_g_cm3']; disc = meta['discard_ps']
     R = load(fd, 'density_ml.csv'); reps = sorted(set(r['replica'] for r in R)); ser = []; means = []
     for rep in reps:
@@ -75,49 +76,50 @@ def panel_a(ax, c, ax2=None):
     tmax = min(t[-1] for t, _ in ser)
     repeats_band(ax, ser, ML, label=None, smooth=1)
     equil_span(ax, 0, disc)
-    G = load(fd, 'density_cgenff.csv'); t = col(G, 't_ps'); y = col(G, 'rho_g_cm3'); sy = smooth_full(y, 15)
-    ax.plot(t, sy, color=MM, ls='--', lw=0.8)
-    # OpenMM stock CGenFF, three independent 10 ns replicas (same role colour as CHARMM CGenFF, solid thin lines)
-    OM = load(fd, 'density_cgenff_openmm.csv'); om_meta = {r['key']: r['value'] for r in load(fd, 'density_openmm_meta.csv')}; odisc = float(om_meta['discard_ps'])
-    oreps = sorted(set(r['replica'] for r in OM)); oser = []; omeans = []
-    for rep in oreps:
-        sel = lambda r, rep=rep: r['replica'] == rep
-        to = col(OM, 't_ps', sel); yo = col(OM, 'rho_g_cm3', sel); oo = np.argsort(to); to, yo = to[oo], yo[oo]
-        oser.append((to, yo)); omeans.append(yo[to > odisc].mean())
-        k = to <= tmax; ax.plot(to[k], smooth_full(yo, max(3, int(round(0.025 * tmax)) | 1))[k], color=MM, ls='-', lw=0.6, alpha=0.75, zorder=2)
-    FS = (fd / 'density_cgenff_openmm_fswitch.csv'); fser = []; fmeans = []
-    if FS.exists():   # same OpenMM runs with the CHARMM force switch for LJ (dash-dot, thin)
-        F = load(fd, 'density_cgenff_openmm_fswitch.csv')
-        for rep in sorted(set(r['replica'] for r in F)):
+    G = load(fd, 'density_cgenff.csv'); t = col(G, 't_ps'); y = col(G, 'rho_g_cm3'); sy = smooth_full(y, 15)   # CHARMM, one replica
+    om_meta = {r['key']: r['value'] for r in load(fd, 'density_openmm_meta.csv')}; odisc = float(om_meta['discard_ps'])
+
+    def traces(fn):
+        Rr = load(fd, fn); out = []
+        for rep in sorted(set(r['replica'] for r in Rr)):
             sel = lambda r, rep=rep: r['replica'] == rep
-            tf = col(F, 't_ps', sel); yf = col(F, 'rho_g_cm3', sel); of = np.argsort(tf); tf, yf = tf[of], yf[of]
-            fser.append((tf, yf)); fmeans.append(yf[tf > odisc].mean())
-            k = tf <= tmax; ax.plot(tf[k], smooth_full(yf, max(3, int(round(0.025 * tmax)) | 1))[k], color=MM, ls=(0, (4, 1, 1, 1)), lw=0.6, alpha=0.75, zorder=2)
+            tt = col(Rr, 't_ps', sel); yy = col(Rr, 'rho_g_cm3', sel); oo = np.argsort(tt); out.append((tt[oo], yy[oo]))
+        return out
+    oser = traces('density_cgenff_openmm.csv'); fser = traces('density_cgenff_openmm_fswitch.csv') if (fd / 'density_cgenff_openmm_fswitch.csv').exists() else []
+    wmain = max(3, int(round(0.025 * tmax)) | 1)
+    ax.plot(t, sy, color=CH, ls='--', lw=0.8, zorder=4)
+    for to, yo in oser:
+        k = to <= tmax; ax.plot(to[k], smooth_full(yo, wmain)[k], color=OM, ls='-', lw=0.7, alpha=0.85, zorder=3)
+    for tf, yf in fser:
+        k = tf <= tmax; ax.plot(tf[k], smooth_full(yf, wmain)[k], color=FS, ls=(0, (4, 1, 1, 1)), lw=0.7, alpha=0.9, zorder=2)
     ax.axhline(exp, color=K, lw=0.8)
-    m = np.mean(means); se = np.std(means, ddof=1) / np.sqrt(len(means)); d = lambda v: 100 * (v - exp) / exp
-    mc = y.mean(); bl = [b.mean() for b in np.array_split(y, 5)]; sc = np.std(bl, ddof=1) / np.sqrt(5)
-    mo = np.mean(omeans); so = np.std(omeans, ddof=1) / np.sqrt(len(omeans))
-    ax.axhspan(mc - sc, mc + sc, xmin=0, xmax=min(1, t[-1] / tmax), color=MM, alpha=0.25, lw=0)
-    lo = min(np.nanmin(sy), min([np.nanmin(smooth_full(yf, max(3, int(round(0.025 * tmax)) | 1))[tf <= tmax]) for tf, yf in fser] + [9]), min(s.min() for _, s in ser), min(np.nanmin(smooth_full(yo, max(3, int(round(0.025 * tmax)) | 1))[to <= tmax]) for to, yo in oser))
-    ax.set_xlim(0, tmax)
-    ax.set_ylim(c['ylo'] if c['ylo'] < lo else lo - 0.03, max(exp, max(s.max() for _, s in ser)) + c['yhi'])
+    d = lambda v: 100 * (v - exp) / exp
+    m = np.mean(means); se = np.std(means, ddof=1) / np.sqrt(len(means))
+    mc = y.mean(); sc = np.std([b.mean() for b in np.array_split(y, 5)], ddof=1) / np.sqrt(5)
+    omeans = [yo[to > odisc].mean() for to, yo in oser]; mo = np.mean(omeans); so = np.std(omeans, ddof=1) / np.sqrt(len(omeans))
+    fmeans = [yf[tf > odisc].mean() for tf, yf in fser]
+    ax.axhspan(mc - sc, mc + sc, xmin=0, xmax=min(1, t[-1] / tmax), color=CH, alpha=0.2, lw=0)
+    lo = min(np.nanmin(sy), min(s.min() for _, s in ser), *[np.nanmin(smooth_full(yy, wmain)[tt <= tmax]) for tt, yy in oser + fser])
+    ax.set_xlim(0, tmax); ax.set_ylim(lo - 0.025, max(exp, max(s.max() for _, s in ser)) + 0.02)
     ax.set_xlabel('t (ps)'); ax.set_ylabel(r'$\rho$ (g cm$^{-3}$)'); grid(ax)
-    block(ax, 0.97, 0.03, [(f'ML/MM ({d(m):+.1f}%)', ML), (f'{m:.3f} $\\pm$ {se:.4f}', ML), (f'CGenFF CHARMM ({d(mc):+.1f}%)', MM), (f'{mc:.4f} $\\pm$ {sc:.4f}', MM),
-                           (f'expt {exp:.4f}', K)], ha='right', va='bottom', coords='axes', box=True, lh=1.2, in_layout=False)
-    print('density', c['name'], 'replica means', np.round(means, 4), 'ML/MM', round(m, 4), round(se, 4), 'CGenFF CHARMM', round(mc, 4), round(sc, 4),
-          'OpenMM', np.round(omeans, 4), round(mo, 4), round(so, 4), 'expt', exp)
-    if ax2 is not None:
-        tend = max(to[-1] for to, _ in oser)
-        equil_span(ax2, 0, odisc)
-        for to, yo in oser: ax2.plot(to, smooth_full(yo, max(3, int(round(0.0125 * tend)) | 1)), color=MM, ls='-', lw=0.6, alpha=0.85)
-        for tf, yf in fser: ax2.plot(tf, smooth_full(yf, max(3, int(round(0.0125 * tend)) | 1)), color=MM, ls=(0, (4, 1, 1, 1)), lw=0.6, alpha=0.85)
-        ax2.plot(t, sy, color=MM, ls='--', lw=0.8)
-        for tt, ss in ser: ax2.plot(tt, ss, color=ML, lw=0.6, alpha=0.9)
-        ax2.axhline(exp, color=K, lw=0.8); ax2.axhline(mo, color=MM, lw=0.4, ls=':')
-        ax2.set_xlim(0, tend); ax2.set_xlabel('t (ps)'); ax2.set_ylabel(r'$\rho$ (g cm$^{-3}$)'); grid(ax2)
-        allv = np.concatenate([yo[to > odisc] for to, yo in oser + fser] + [np.array([exp])] + [ss[tt > disc] for tt, ss in ser]); pad = 0.25 * (allv.max() - allv.min())
-        ax2.set_ylim(allv.min() - 5.0 * pad, allv.max() + pad)
-        block(ax2, 0.97, 0.2, [(f'CGenFF OpenMM ({d(mo):+.1f}%): {mo:.4f} $\\pm$ {so:.4f}', MM)] + ([(f'OpenMM, force switch ({d(np.mean(fmeans)):+.1f}%): {np.mean(fmeans):.4f} $\\pm$ {np.std(fmeans, ddof=1) / np.sqrt(len(fmeans)):.4f}', MM)] if fser else []), ha='right', va='center', coords='axes', box=True, lh=1.2, in_layout=False)
+    # strip: full OpenMM length, zoomed to the CGenFF band (ML/MM and experiment are in the upper axes)
+    tend = max(to[-1] for to, _ in oser); w2 = max(3, int(round(0.0125 * tend)) | 1)
+    equil_span(ax2, 0, odisc)
+    ax2.plot(t, sy, color=CH, ls='--', lw=0.8, zorder=2)
+    for tf, yf in fser: ax2.plot(tf, smooth_full(yf, w2), color=FS, ls=(0, (4, 1, 1, 1)), lw=0.7, alpha=0.95)
+    for to, yo in oser: ax2.plot(to, smooth_full(yo, w2), color=OM, ls='-', lw=0.7, alpha=0.95, zorder=3)
+    vals = np.concatenate([smooth_full(yy, w2) for _, yy in oser + fser] + [sy]); ax2.set_xlim(0, tend); pad = 0.12 * (np.percentile(vals, 99.5) - np.percentile(vals, 0.5))
+    ax2.set_ylim(np.percentile(vals, 0.5) - pad, np.percentile(vals, 99.5) + pad)
+    ax2.set_xlabel('t (ps)'); ax2.set_ylabel(r'$\rho$ (g cm$^{-3}$)'); grid(ax2)
+    # text column
+    axt.set_axis_off(); ent = [('ML/MM', ML, m, se), ('CGenFF OpenMM', OM, mo, so)]
+    if fser: ent.append(('OpenMM force sw.', FS, np.mean(fmeans), np.std(fmeans, ddof=1) / np.sqrt(len(fmeans))))
+    ent.append(('CGenFF CHARMM', CH, mc, sc))
+    y0 = 0.97
+    for nm, cl, v, e in ent:
+        axt.text(0.0, y0, nm, color=cl, fontsize=6.3, va='top', transform=axt.transAxes); axt.text(0.0, y0 - 0.085, f'{v:.4f} $\\pm$ {e:.4f} ({d(v):+.1f}%)', color=cl, fontsize=6.0, va='top', transform=axt.transAxes); y0 -= 0.2
+    axt.text(0.0, y0, f'expt {exp:.4f}', color=K, fontsize=6.3, va='top', transform=axt.transAxes)
+    print('density', c['name'], 'ML/MM', round(m, 4), round(se, 4), 'CHARMM', round(mc, 4), round(sc, 4), 'OpenMM', np.round(omeans, 4), round(mo, 4), round(so, 4), 'fsw', np.round(fmeans, 4), 'expt', exp)
 
 
 def panel_b(ax, c, kind):
@@ -196,16 +198,16 @@ def build(kind):
     c = CFG[kind]; fd = c['fd']
     f = plt.figure(figsize=(7, 4.5), constrained_layout=True); f.get_layout_engine().set(w_pad=0.02, h_pad=0.02, wspace=0.01, hspace=0.02)
     g = GridSpec(2, 1, figure=f, height_ratios=[1.2, 0.95]); top = g[0].subgridspec(1, 2, width_ratios=[1.35, 1]); bot = g[1].subgridspec(1, 3, width_ratios=[1.15, 1.05, 0.95])
-    inner = top[0, 0].subgridspec(2, 1, height_ratios=[2.1, 1.0], hspace=0.08)
-    a = f.add_subplot(inner[0]); a2 = f.add_subplot(inner[1]); b = f.add_subplot(top[0, 1]); cc = f.add_subplot(bot[0, 0]); d = f.add_subplot(bot[0, 1]); lg = f.add_subplot(bot[0, 2])
-    panel_a(a, c, a2); panel_b(b, c, kind); panel_c(cc, c, kind); render_panel(d, fd, c['box']); d.set_anchor('W')
+    inner = top[0, 0].subgridspec(2, 2, height_ratios=[2.1, 1.0], width_ratios=[1.0, 0.36], hspace=0.08, wspace=0.03)
+    a = f.add_subplot(inner[0, 0]); a2 = f.add_subplot(inner[1, 0]); at = f.add_subplot(inner[:, 1]); b = f.add_subplot(top[0, 1]); cc = f.add_subplot(bot[0, 0]); d = f.add_subplot(bot[0, 1]); lg = f.add_subplot(bot[0, 2])
+    panel_a(a, c, a2, at); panel_b(b, c, kind); panel_c(cc, c, kind); render_panel(d, fd, c['box']); d.set_anchor('W')
     for ax, s in zip((a, b, cc, d), 'abcd'): tag(ax, '(' + s + ')')
     refl = {'dcm': 'RMC fit (Pusztai 2010)', 'aco': 'EPSR fit (McLain 2006)'}[kind]
-    hh = [Line2D([], [], color=ML, lw=1.4), Line2D([], [], color=MM, lw=0.9, ls='--'), Line2D([], [], color=MM, lw=0.7, ls='-'), Line2D([], [], color=MM, lw=0.7, ls=(0, (4, 1, 1, 1))), Line2D([], [], color=K, lw=0.9),
+    hh = [Line2D([], [], color=ML, lw=1.4), Line2D([], [], color=MM, lw=0.9, ls='--'), Line2D([], [], color=OM, lw=0.9, ls='-'), Line2D([], [], color=CH, lw=0.9, ls='--'), Line2D([], [], color=FS, lw=0.9, ls=(0, (4, 1, 1, 1))), Line2D([], [], color=K, lw=0.9),
           Line2D([], [], color=K, lw=0.9, ls=(0, (1.5, 1.5))), Line2D([], [], color=ML, lw=0.9, ls=':')]
-    ll = ['ML/MM', 'CGenFF (CHARMM)', 'CGenFF (OpenMM)', 'OpenMM, force switch', 'experiment', refl.replace(' (', '\n('), 'ML/MM + LJ tail']
+    ll = ['ML/MM', 'CGenFF (b, c)', 'OpenMM (a)', 'CHARMM (a)', 'OpenMM force switch (a)', 'experiment', refl.replace(' (', '\n('), 'ML/MM + LJ tail']
     if kind == 'dcm': hh.append(Line2D([], [], color='0.45', lw=0.9, ls=(0, (1, 1.2)))); ll.append('NpT (b)')
-    if kind == 'aco': hh.insert(6, Line2D([], [], color=K, lw=0.8, ls=(0, (4, 1.5)))); ll.insert(6, 'Nagahama–Hirata')
+    if kind == 'aco': hh.insert(7, Line2D([], [], color=K, lw=0.8, ls=(0, (4, 1.5)))); ll.insert(7, 'Nagahama–Hirata')
     rh, rl = repeats_legend_handles(ROLE['ink2']); hh += rh; ll += ['replica', 'replica mean', r'$\pm$1 SD', r'$\pm$SE of mean', 'equilibration']
     if len(ll) % 2: hh.append(Patch(fc='none', ec='none', lw=0)); ll.append('')
     lg.set_axis_off()
