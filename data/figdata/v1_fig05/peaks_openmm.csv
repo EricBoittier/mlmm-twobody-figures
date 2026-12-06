@@ -1,0 +1,7 @@
+series,pair,r1_A,g1
+openmm_nvt,g_CC,5.1900,1.57474
+openmm_nvt,g_ClCl,3.7300,1.43758
+openmm_nvt,g_HCl,3.1167,1.00590
+openmm_npt,g_CC,5.2033,1.56066
+openmm_npt,g_ClCl,3.7433,1.34959
+openmm_npt,g_HCl,3.1633,0.94559

@@ -124,9 +124,12 @@ def panel_a(ax, c, ax2, axt):
 
 def panel_b(ax, c, kind):
     fd = c['fd']; R = load(fd, 'rdf.csv'); P = load(fd, 'peaks.csv'); REF = load(fd, 'rdf_ref.csv')
+    # CGenFF curves, maxima and labels are the OpenMM stock runs (rdf_openmm.csv / peaks_openmm.csv; the old CHARMM curves stay in rdf.csv / peaks.csv)
+    R = [r for r in R if not r['model'].startswith('cgenff')] + [dict(r, model=r['model'].replace('openmm', 'cgenff')) for r in load(fd, 'rdf_openmm.csv')]
+    P = [r for r in P if not r['series'].startswith('cgenff')] + [dict(r, series=r['series'].replace('openmm', 'cgenff')) for r in load(fd, 'peaks_openmm.csv')]
     pk = {(r['series'], r['pair']): (float(r['r1_A']) if r['r1_A'] != '' else None, float(r['g1']) if r['g1'] != '' else None) for r in P}
     for k, nm, o, rk in c['pairs']:
-        for mdl, cl, ls, lw in (('mlmm_nvt', ML, '-', 0.7), ('cgenff_nvt', MM, '--', 0.7)):
+        for mdl, cl, ls, lw in (('mlmm_nvt', ML, '-', 0.7), ('cgenff_nvt', MM, '-', 0.7)):
             sel = lambda x, mdl=mdl: x['model'] == mdl; r = col(R, 'r_A', sel); y = col(R, k, sel); e = col(R, 'se_' + k.replace('g_', ''), sel)
             ax.plot(r, y + o, color=cl, ls=ls, lw=lw); ax.fill_between(r, y + o - e, y + o + e, color=cl, alpha=0.25, lw=0)
             if kind != 'dcm':
@@ -203,9 +206,9 @@ def build(kind):
     panel_a(a, c, a2, at); panel_b(b, c, kind); panel_c(cc, c, kind); render_panel(d, fd, c['box']); d.set_anchor('W')
     for ax, s in zip((a, b, cc, d), 'abcd'): tag(ax, '(' + s + ')')
     refl = {'dcm': 'RMC fit (Pusztai 2010)', 'aco': 'EPSR fit (McLain 2006)'}[kind]
-    hh = [Line2D([], [], color=ML, lw=1.4), Line2D([], [], color=MM, lw=0.9, ls='--'), Line2D([], [], color=OM, lw=0.9, ls='-'), Line2D([], [], color=CH, lw=0.9, ls='--'), Line2D([], [], color=FS, lw=0.9, ls=(0, (4, 1, 1, 1))), Line2D([], [], color=K, lw=0.9),
+    hh = [Line2D([], [], color=ML, lw=1.4), Line2D([], [], color=OM, lw=1.2, ls='-'), Line2D([], [], color=MM, lw=0.9, ls='--'), Line2D([], [], color=CH, lw=0.9, ls='--'), Line2D([], [], color=FS, lw=0.9, ls=(0, (4, 1, 1, 1))), Line2D([], [], color=K, lw=0.9),
           Line2D([], [], color=K, lw=0.9, ls=(0, (1.5, 1.5))), Line2D([], [], color=ML, lw=0.9, ls=':')]
-    ll = ['ML/MM', 'CGenFF (b, c)', 'OpenMM (a)', 'CHARMM (a)', 'OpenMM force switch (a)', 'experiment', refl.replace(' (', '\n('), 'ML/MM + LJ tail']
+    ll = ['ML/MM', 'CGenFF (OpenMM)', r'CGenFF, $B_2$ (c)', 'CHARMM (a)', 'OpenMM force switch (a)', 'experiment', refl.replace(' (', '\n('), 'ML/MM + LJ tail']
     if kind == 'dcm': hh.append(Line2D([], [], color='0.45', lw=0.9, ls=(0, (1, 1.2)))); ll.append('NpT (b)')
     if kind == 'aco': hh.insert(7, Line2D([], [], color=K, lw=0.8, ls=(0, (4, 1.5)))); ll.insert(7, 'Nagahama–Hirata')
     rh, rl = repeats_legend_handles(ROLE['ink2']); hh += rh; ll += ['replica', 'replica mean', r'$\pm$1 SD', r'$\pm$SE of mean', 'equilibration']
