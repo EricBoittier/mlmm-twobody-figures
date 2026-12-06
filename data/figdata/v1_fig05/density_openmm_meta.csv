@@ -1,0 +1,4 @@
+key,value
+discard_ps,1000.0
+n_mol,308
+engine,"OpenMM 8 MC barostat, CGenFF"
