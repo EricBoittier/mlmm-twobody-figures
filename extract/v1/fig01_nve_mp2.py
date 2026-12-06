@@ -1,7 +1,8 @@
 """Fig. 1(d) v1: 1 ns NVE runs of the final RI-MP2 models (recreate rows F16-F19) -> data/figdata/v1_fig01/nve_mp2_<mol>_<prec>.csv
 in the format of figdata/pbc_charges_ir/pbc_c_nve_drift_rep_*.csv ([Etot(t)-Etot(0)]/n_mol in kcal/mol per molecule, t in ns).
 F16 (DCM, float32 ML) and F19 (DCM, float64 ML) start from the same F16 NVT state; F17/F18 likewise for acetone.
-F18 is partial (killed at the 30 h limit; continuation F18c pending) and is written with complete=0."""
+F18 was killed at the 30 h limit at 375 ps; its continuation F18c (6 x 105 ps, chained from the F18 t=375 ps frame) is stitched on
+(t_total = 375 ps + segment time) so F18 covers 1005 ps (complete=1)."""
 import h5py, numpy as np
 from pathlib import Path
 RC = Path('/mmhome/boittier/home/metatomic-runs/analysis/mp2_dataset_2026-12-02/recreate/runs')
@@ -13,6 +14,12 @@ for liq, mol, n, tag, prec, sub in (('DCM', 'dcm', 308, 'F16', 'f32', 'dcm_final
                                     ('acetone', 'aco', 266, 'F18', 'x64', 'aco_final_s0/F18_aco266/nve000')):
     h = h5py.File(RC / sub / 'pbc_nve_jaxmd_nve.h5', 'r')
     t = np.array(h['time_ps']); E = np.array(h['total_energy']); T = np.array(h['temperature'])
+    if tag == 'F18':   # stitch continuation segments F18c/nve000..005 (each restarts at t=0 from the previous last frame)
+        for i in range(6):
+            g = h5py.File(RC / f'aco_final_s0/F18c_aco266/nve{i:03d}/pbc_nve_jaxmd_nve.h5', 'r')
+            t = np.concatenate([t, t[-1] + np.array(g['time_ps'])]); E = np.concatenate([E, np.array(g['total_energy'])])
+            T = np.concatenate([T, np.array(g['temperature'])])
+        sub += ' + aco_final_s0/F18c_aco266/nve000-005'
     t = np.concatenate([[0.0], t]) if t[0] > 0 else t
     E = np.concatenate([[E[0]], E]) if len(E) < len(t) else E; T = np.concatenate([[T[0]], T]) if len(T) < len(t) else T
     y = (E - E[0]) * EVK / n; comp = int(t[-1] >= 999.0)

@@ -332,7 +332,7 @@ def fig2():
     hi64 = [(liq, r) for liq, r in allr if r.get('prec', 'ml') != 'f32']    # CHARMM/MLpot (first runs and repeats) and float64 ML
     f32 = [(liq, r) for liq, r in allr if r.get('prec') == 'f32']           # float32 ML fast path
     _panel(c, hi64); _panel(c3, f32)
-    c3.text(0.04, 0.96, '— DCM\n- - acetone\n··· partial', transform=c3.transAxes, ha='left', va='top', fontsize=6.0, color='0.3', linespacing=1.1)
+    c3.text(0.04, 0.96, '— DCM\n- - acetone' + ('\n··· partial' if partial else ''), transform=c3.transAxes, ha='left', va='top', fontsize=6.0, color='0.3', linespacing=1.1)
     c.set_title(f'1 ns, CHARMM and float64 ML (n = {len(hi64)})', fontsize=6.4, pad=2)
     c3.set_title(f'1 ns, float32 ML (n = {len(f32)})', fontsize=6.4, pad=2)
     print('  NVE 1 ns panel engines: ' + ', '.join(f"{liq} {r['rid']}:{r['engine']}:{r.get('prec', 'ml')}" for liq in RUNS for r in RUNS[liq]))
