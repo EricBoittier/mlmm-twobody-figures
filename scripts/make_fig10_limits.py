@@ -34,7 +34,7 @@ for zo, (key, lab, c) in enumerate(reversed(LV)):
     for liq, mk in LIQ.items():
         s = [q for q in T if q['liquid'] == liq]; x = np.array([float(q['ri_cp']) for q in s]); y = np.array([float(q[key]) for q in s]); g = np.isfinite(x) & np.isfinite(y)
         ax.plot(x[g], y[g], mk, ms=2.6, mfc='none', mec=c, mew=0.45, alpha=0.85, ls='none', zorder=3 + zo)
-lim = 0.37; ax.plot([-lim, lim], [-lim, lim], '-', color=ROLE['ink'], lw=0.6, zorder=2); ax.set_xlim(-lim, lim); ax.set_ylim(-lim, lim); ax.set_aspect('equal', adjustable='box')
+lim = 0.42; ax.plot([-lim, lim], [-lim, lim], '-', color=ROLE['ink'], lw=0.6, zorder=2); ax.set_xlim(-lim, lim); ax.set_ylim(-lim, lim); ax.set_aspect('equal', adjustable='box')
 ax.set_xticks([-0.3, 0, 0.3]); ax.set_yticks([-0.3, 0, 0.3])
 ax.set_xlabel(r'RI-MP2 CP $\Delta E_3$ (kcal mol$^{-1}$)', labelpad=1); ax.set_ylabel(r'$\Delta E_3$, other level (kcal mol$^{-1}$)', labelpad=1)
 ST_ = {}
