@@ -405,17 +405,14 @@ def fig2():
         S1 = [r_ for r_ in csv.DictReader(open(DATA + 'figdata/v1_fig01/scan_rimp2_min.csv')) if r_['molecule'] == mol]   # RI-MP2 scan, axis y, min over angle
         Ru = np.array([float(r_['R_com_A']) for r_ in S1]); Em = np.array([float(r_['E_int_min_kcal']) for r_ in S1]); nEg = int(S1[0]['n_points_axis_y'])
         d.plot(Ru, Em, color=REF, ls=ls, lw=1.2, zorder=5)
-        if key == 'dcm':   # ML pair term, CGenFF and switched hybrid on the RI-MP2 scan geometries (scan_ml_hybrid_v1.py, final 32/1/2 s2)
-            q_ = np.genfromtxt(DATA + 'figdata/v1_fig01/scan_ml_hybrid_dcm.csv', delimiter=',', names=True)
-            q_ = {'R': q_['R_com_A'], 'Emin_ml': q_['Emin_ml_kcal'], 'Emin_mm': q_['Emin_mm_kcal'], 'Emin_hy': q_['Emin_hy_kcal']}
-            d.plot(q_['R'], q_['Emin_mm'], color=MM, ls=ls, lw=1.0, zorder=2)
-            d.plot(q_['R'], q_['Emin_hy'], color=HY, ls=ls, lw=2.4, zorder=3, solid_capstyle='butt')
-            d.plot(q_['R'], q_['Emin_ml'], color=ML, ls=ls, lw=1.0, zorder=4)
-            for k_ in ('ml', 'mm', 'hy'):
-                print(f'  dimer DCM {k_}: min {q_["Emin_" + k_].min():.2f} at {q_["R"][np.argmin(q_["Emin_" + k_])]:.1f} A')
-        else:
-            rh = col(H, 'R_centroid_A', sel); oh = np.argsort(rh)
-            d.plot(rh[oh], col(H, 'E_CGenFF_min_over_angle', sel)[oh], color=MM, ls=ls, lw=1.0, zorder=2)
+        # ML pair term, CGenFF and switched hybrid on the RI-MP2 scan geometries (scan_ml_hybrid_v1.py; final 32/1/2 checkpoints s2 DCM, s0 acetone)
+        q_ = np.genfromtxt(DATA + f'figdata/v1_fig01/scan_ml_hybrid_{key}.csv', delimiter=',', names=True)
+        q_ = {'R': q_['R_com_A'], 'Emin_ml': q_['Emin_ml_kcal'], 'Emin_mm': q_['Emin_mm_kcal'], 'Emin_hy': q_['Emin_hy_kcal']}
+        d.plot(q_['R'], q_['Emin_mm'], color=MM, ls=ls, lw=1.0, zorder=2)
+        d.plot(q_['R'], q_['Emin_hy'], color=HY, ls=ls, lw=2.4, zorder=3, solid_capstyle='butt')
+        d.plot(q_['R'], q_['Emin_ml'], color=ML, ls=ls, lw=1.0, zorder=4)
+        for k_ in ('ml', 'mm', 'hy'):
+            print(f'  dimer {mol} {k_}: min {q_["Emin_" + k_].min():.2f} at {q_["R"][np.argmin(q_["Emin_" + k_])]:.1f} A')
         print(f'  dimer {mol}: RI-MP2 min {Em.min():.2f} at {Ru[np.argmin(Em)]:.1f} A (y axis, {nEg} points)')
     d.set_xlim(3.0, 8.0); d.set_ylim(-5, 3)
     d.set_xlabel(r'centroid distance $R_{AB}$ (Å)', labelpad=1); d.set_ylabel(r'$E_{\rm int}$ (kcal mol$^{-1}$)')
@@ -423,7 +420,6 @@ def fig2():
     leg = d.legend(h, ['RI-MP2', 'ML', 'CGenFF', 'hybrid'], ncol=2, loc='lower right', frameon=False,
                    handlelength=1.6, columnspacing=1.0, handletextpad=0.5, borderaxespad=0.2, fontsize=7)
     _colour_legend_text(leg, [REF, ML, MM, HY])
-    d.text(0.97, 0.95, '[TBD] acetone ML, hybrid', transform=d.transAxes, ha='right', va='top', fontsize=6.5, color='red')
     # molecule identity by line style, labelled directly on the curves
     fig.text(0.005, yh0, '(c)', ha='left', va='bottom', fontsize=8, fontweight='bold')
     finish(fig, 'fig01_pbc_validation_v1', None)

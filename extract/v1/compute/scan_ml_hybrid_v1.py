@@ -15,7 +15,8 @@ import potentials as P
 EV = 23.060548
 H = Path(os.environ["MLMM_ROOT"])
 mol = sys.argv[1] if len(sys.argv) > 1 else "dcm"
-CK = {"dcm": H / "training/acodcm_mp2_scaling/runs/prod_final_dcm_f32l1t2_s2_lr5e-4_600k/prod_final_dcm_f32l1t2_s2_lr5e-4_600k_best.json"}[mol]
+CK = {"dcm": H / "training/acodcm_mp2_scaling/runs/prod_final_dcm_f32l1t2_s2_lr5e-4_600k/prod_final_dcm_f32l1t2_s2_lr5e-4_600k_best.json",
+      "aco": H / "training/acodcm_mp2_scaling/runs/prod_final_aco_f32l1t2_s0_lr5e-4_600k/prod_final_aco_f32l1t2_s0_lr5e-4_600k_best.json"}[mol]
 WMM = {"dcm": 5.0, "aco": 4.5}[mol]
 z = np.load(H / f"analysis/mp2_dataset_2026-12-02/label/data/{mol}_scan.npz", allow_pickle=True)
 sel = (z["axis"] == "y") & (z["kind"] == 1)
@@ -26,7 +27,10 @@ m2 = load_physnet_energy(CK, Zd); m1 = load_physnet_energy(CK, Zm)
 E2, _ = call_batched(m2, X); EA, _ = call_batched(m1, X[:, :apm]); EB, _ = call_batched(m1, X[:, apm:])
 Eml = (E2 - EA - EB) * EV
 # CGenFF (PSF charges, par_all36_cgenff LJ, no cutoff) on the same geometries; DCM PSF order C,H,H,Cl,Cl == scan order
-types, q, m_psf = P.psf_atoms(mol); eps, rmin2 = P.lj_params(types)
+types, q, m_psf = P.psf_atoms(mol)
+if mol == "aco":  # PSF order O,CO,CH3,CH3,H6 -> scan order CO,CH3,CH3,O,H6 (carbonyl C = atom bonded to O at 1.22 A)
+    perm = [1, 2, 3, 0, 4, 5, 6, 7, 8, 9]; types = [types[i] for i in perm]; q = np.asarray(q)[perm]; m_psf = np.asarray(m_psf)[perm]
+eps, rmin2 = P.lj_params(types)
 assert list(P.z_of_mass(m_psf)) == list(Zm), (P.z_of_mass(m_psf), Zm)
 import jax, jax.numpy as jnp
 fmm = jax.jit(jax.vmap(P.cgenff_energy_fn(q, eps, rmin2, apm)))

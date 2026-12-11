@@ -7,8 +7,8 @@ All other panels of the figure read the v0 tables already in data/ (figdata/pbc_
   gate_nve_index.csv   <- the run list in the sorted-glob order used by the figure (group = DCM 32/1/2, DCM 32/2/2, acetone 32/1/2)
   scan_rimp2_min.csv   <- analysis/mp2_dataset_2026-12-02/label/data/{dcm,aco}_scan.npz: axis 'y' rows, E_int [eV] -> kcal/mol,
                           minimum over the rotation angle at each R_com grid point
-  scan_ml_hybrid_dcm.csv <- analysis/mp2_dataset_2026-12-02/v1_figs/data/scan_ml_hybrid_dcm.npz (keys R, Emin_ml, Emin_mm, Emin_hy;
-                          made by extract/v1/compute/scan_ml_hybrid_v1.py with the final DCM 32/1/2 s2 checkpoint)
+  scan_ml_hybrid_{dcm,aco}.csv <- analysis/mp2_dataset_2026-12-02/v1_figs/data/scan_ml_hybrid_{dcm,aco}.npz (keys R, Emin_ml, Emin_mm, Emin_hy;
+                          made by extract/v1/compute/scan_ml_hybrid_v1.py with the final DCM 32/1/2 s2 and acetone 32/1/2 s0 checkpoints)
 """
 import csv, glob, os
 from pathlib import Path
@@ -45,8 +45,9 @@ with open(D / "scan_rimp2_min.csv", "w", newline="") as fh:
         for r in np.unique(Rg):
             w.writerow([mol, repr(float(r)), repr(float(Eg[Rg == r].min())), int(s_.sum())])
 
-q = np.load(ROOT / "analysis/mp2_dataset_2026-12-02/v1_figs/data/scan_ml_hybrid_dcm.npz")
-with open(D / "scan_ml_hybrid_dcm.csv", "w", newline="") as fh:
-    w = csv.writer(fh); w.writerow(["R_com_A", "Emin_ml_kcal", "Emin_mm_kcal", "Emin_hy_kcal"])
-    for row in zip(q["R"], q["Emin_ml"], q["Emin_mm"], q["Emin_hy"]): w.writerow([repr(float(x)) for x in row])
+for key in ("dcm", "aco"):
+    q = np.load(ROOT / f"analysis/mp2_dataset_2026-12-02/v1_figs/data/scan_ml_hybrid_{key}.npz")
+    with open(D / f"scan_ml_hybrid_{key}.csv", "w", newline="") as fh:
+        w = csv.writer(fh); w.writerow(["R_com_A", "Emin_ml_kcal", "Emin_mm_kcal", "Emin_hy_kcal"])
+        for row in zip(q["R"], q["Emin_ml"], q["Emin_mm"], q["Emin_hy"]): w.writerow([repr(float(x)) for x in row])
 print("wrote", sorted(p.name for p in D.iterdir()))
