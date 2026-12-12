@@ -39,6 +39,10 @@ Every output is `out/<file>.pdf`. All data paths are relative to `data/`; `MANIF
 `reproduce_all.py` also redraws the earlier (v0) figures and the virial extras; their table is in `README_v0.md`, which also holds the original notes
 on data provenance and withdrawn data. The 21 v1 figures match the manuscript PDFs (0.000 % differing pixels at 100 dpi, grey-level threshold 16/255).
 
+## Trained models
+The models are at https://huggingface.co/EricBoi/mlmm-twobody-models. `python scripts/fetch_weights.py` downloads the final RI-MP2 models and checks
+their sha256 (`--all` for every model; needs `huggingface_hub`).
+
 ## Layout
 - `scripts/` figure scripts, `figstyle.py` plotting style, `data/` saved inputs (npz/csv/json, POV-Ray renders as PNG), `out/` outputs (created).
 - `extract/` how `data/` was cut from the cluster-side run directories. Provenance only: needs those directories (set `MLMM_ROOT`), not run by `reproduce_all.py`.
