@@ -1,0 +1,2 @@
+file,source path relative to $H,notes
+provenance.csv,analysis/mp2_dataset_2026-12-02/recreate/runs/*/*/info.txt and others (per-row column source_file),36 simulation families + 15 final checkpoints; written by hand-checked reads of run logs; "not logged" where absent

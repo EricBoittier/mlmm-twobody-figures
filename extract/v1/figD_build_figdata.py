@@ -1,6 +1,6 @@
 """Provenance only (NOT run by reproduce_all.py): inputs of the model-accuracy supplement figures D1-D3 of the FINAL RI-MP2 models
 (DCM prod_final_dcm_f32l1t2_s2, acetone prod_final_aco_f32l1t2_s0; best-validation checkpoints) -> data/figdata/v1_figD/.
-Run on CPU with  JAX_PLATFORMS=cpu MLMM_ROOT=/mmhome/boittier/home/metatomic-runs ~/karml-release-wt/feat_holescan/.venv/bin/python extract/v1/figD_build_figdata.py
+Run on CPU with  JAX_PLATFORMS=cpu MLMM_ROOT=<home>/metatomic-runs <karml venv>/bin/python extract/v1/figD_build_figdata.py
   D1 eint_parity.csv        E_int(ML) vs E_int(RI-MP2) of the 1,000 liquid-test dimers per molecule (stored eval_best_liquid.npz, float64)
   D2 force_hist2d.csv       2-D histogram counts of F_ML vs F_RI-MP2 (kcal/mol/A) of the liquid-test monomers (kind 0) and dimers (kind 1),
                             stored predictions F_pred of eval_best_liquid.npz vs F in label/data/{mol}_test.npz (x 23.060548); + stats

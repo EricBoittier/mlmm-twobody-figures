@@ -32,5 +32,5 @@ for i, x in enumerate(v): b.text(i, 0.45, f'{x:.2f}', ha='center', fontsize=8, c
 b.set_xticks(range(3)); b.set_xticklabels(names, fontsize=8); b.set_ylim(0, 1.25); b.set_ylabel('far-field scale (r $\\geq$ 6 Å)')
 b.set_title('(b)', loc='left', fontsize=8, fontweight='bold')
 f.tight_layout(); os.makedirs(REPO / 'out', exist_ok=True)
-f.savefig(REPO / 'out/figS_embedded_shell.pdf')
+f.savefig(REPO / 'out/figS_embedded_shell.pdf'); f.savefig(REPO / 'out/figS_embedded_shell_v1.pdf')   # _v1 = file name used by the v1 manuscript
 print({k: R[k] for k in keys}, 'emb/gas mean', ra.mean())

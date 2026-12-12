@@ -1,11 +1,16 @@
 {
  "DCM": {
-  "gas": {"file": "C75092_IR_0.jdx", "label": "exp. gas (NIST WebBook, EPA)"},
-  "liquid": {"file": "C75092_IR_2.jdx", "label": "exp. neat liquid (NIST WebBook, Coblentz)"}
+  "liquid": {
+   "file": "dcm_liquid_norm.csv",
+   "label": "exp. neat liquid (NIST WebBook, Coblentz)",
+   "source": "NIST Chemistry WebBook, Coblentz Society no. 4354, CAS 75-09-2"
+  }
  },
  "ACO": {
-  "gas": {"file": "C67641_IR_0.jdx", "label": "exp. gas (NIST WebBook, EPA)"},
-  "liquid": {"file": "C67641_IR_3.jdx", "label": "exp. 10% solution in CCl4/CS2 (NIST WebBook, Coblentz)",
-             "mask": [[1500, 1590]]}
+  "liquid": {
+   "file": "aco_liquid_norm.csv",
+   "label": "exp. 10% solution in CCl4/CS2 (NIST WebBook, Coblentz)",
+   "source": "NIST Chemistry WebBook, Coblentz Society no. 6189, CAS 67-64-1"
+  }
  }
 }

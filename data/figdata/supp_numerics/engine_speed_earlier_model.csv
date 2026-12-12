@@ -1,0 +1,25 @@
+mol,row,ms_step,ns_day,vs_charmm,n_runs
+dcm,"CHARMM+MLpot, NVE, float32 network + float64 state",28.72,1.504,1,"2 (28.73, 28.72)"
+dcm,"CHARMM+MLpot, NVE, float64",28.71,1.505,1.00,1 (28.71)
+dcm,"JAX-MD, NVE, float32 network + float64 state",18.53,2.331,1.55,"2 (18.74, 18.33)"
+dcm,"JAX-MD, NVE, float32",18.49,2.337,1.55,1 (18.49)
+dcm,"JAX-MD, NVE, float64",32.56,1.327,0.88,1 (32.56)
+dcm,"JAX-MD, NVT, float32",13.41,3.221,2.14,1 (13.41)
+dcm,"CHARMM+MLpot, NpT (CPT, strain virial), float32 network + float64 state",52.12,0.829,1,1 (52.12)
+dcm,"JAX-MD, NpT, float32 network + float64 state, fd64 virial",33.41,1.293,1.56,1 (33.41)
+dcm,"JAX-MD NVE hx64, fast hybrid path (opt-in flags)",1.35,32.017,21.29,1 (1.35)
+dcm,"JAX-MD NVE f64, fast hybrid path (opt-in flags)",6.59,6.56,4.36,1 (6.59)
+dcm,"JAX-MD NpT hx64 fd64, fast hybrid path (opt-in flags)",12.38,3.49,4.21,1 (12.38)
+dcm,"JAX-MD NpT hx64, fast path + analytic lattice virial (opt-in: MMML_NPT_VIRIAL=analytic MMML_ML_LATTICE_VIRIAL=1)",3.56,12.131,14.64,1 (3.56)
+aco,"CHARMM+MLpot, NVE, float32 network + float64 state",81.99,0.527,1,"2 (82.03, 81.96)"
+aco,"CHARMM+MLpot, NVE, float64",82.34,0.525,1.00,1 (82.34)
+aco,"JAX-MD, NVE, float32 network + float64 state",32.06,1.348,2.56,"2 (32.02, 32.10)"
+aco,"JAX-MD, NVE, float32",31.77,1.36,2.58,1 (31.77)
+aco,"JAX-MD, NVE, float64",68.63,0.629,1.20,1 (68.63)
+aco,"JAX-MD, NVT, float32",24.91,1.734,3.29,1 (24.91)
+aco,"CHARMM+MLpot, NpT (CPT, strain virial), float32 network + float64 state",153.05,0.282,1,1 (153.05)
+aco,"JAX-MD, NpT, float32 network + float64 state, fd64 virial",93.47,0.462,1.64,1 (93.47)
+aco,"JAX-MD NVE hx64, fast hybrid path (opt-in flags)",2.85,15.183,28.82,1 (2.85)
+aco,"JAX-MD NVE f64, fast hybrid path (opt-in flags)",13.17,3.28,6.25,1 (13.17)
+aco,"JAX-MD NpT hx64 fd64, fast hybrid path (opt-in flags)",25.95,1.665,5.90,1 (25.95)
+aco,"JAX-MD NpT hx64, fast path + analytic lattice virial (opt-in: MMML_NPT_VIRIAL=analytic MMML_ML_LATTICE_VIRIAL=1)",6.28,6.874,24.35,1 (6.28)

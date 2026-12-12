@@ -1,0 +1,153 @@
+% Fragment: numerical validation (stress, engine parity, NVE energy conservation, cost). Labels prefixed supp:.
+% Part I = final RI-MP2 models (deployed checkpoints prod_final_dcm_f32l1t2_s2, prod_final_aco_f32l1t2_s0); the last subsection is labelled as earlier-model material.
+
+\subsection*{Stress tensor against finite differences}
+\label{supp:sec:stress}
+The analytic configurational stress of the final models was compared with central finite differences of the energy in one stored NpT frame per liquid (439 DCM molecules in a 36.3166~\AA\ cell, 379 acetone molecules in a 35.5049~\AA\ cell). Figure~\ref{supp:fig:stress} shows the largest component of the difference as a function of the strain step. With float64 evaluation the residual falls by a factor of 100 per decade of the step, as expected for the truncation error of a central difference (1.3 and 0.73~atm at $10^{-3}$ for acetone and DCM). With float32 evaluation it grows below $10^{-3}$, where the energy difference approaches float32 round-off (5.7 and 1.9~atm at $10^{-3}$, 17 and 10~atm at $10^{-4}$, 271 and 142~atm at $10^{-5}$ for acetone and DCM).
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=0.6\linewidth]{figures/supp_numerics_stress.pdf}
+\caption{Maximum deviation $|\Delta\sigma|$ (atm) between the analytic configurational stress and central finite differences of the energy as a function of the strain step (both axes logarithmic), for the final DCM (dark brown) and acetone (light brown) models, float32 (solid) and float64 (dashed) ML evaluation.}
+\label{supp:fig:stress}
+\end{figure}
+
+\subsection*{CHARMM/MLpot against JAX-MD: forces, energies and pressure}
+\label{supp:sec:engines}
+Twenty frames per liquid (two from each 100~ps segment of the 308-molecule DCM and 266-molecule acetone NVT runs, wrapped into the 32~\AA\ cell) were evaluated with the final checkpoints in CHARMM/MLpot (float64) and in JAX-MD at three precisions: float64, a float32 network in a 64-bit state with matrix products in the highest precision, and the same float32 network with the default TensorFloat-32 products (the float32 path of the production runs). Figure~\ref{supp:fig:engines} and Table~\ref{supp:tab:engines} give the differences. CHARMM reports no pressure outside a live barostat segment, so its reference is the strain-corrected virial (VIRI); it agrees with the finite-difference strain derivative of the CHARMM/MLpot Hamiltonian to 1.2 (DCM) and 2.1~atm (acetone). The pressures of the frames lie between $-2813$ and $-523$~atm (DCM) and between $-4572$ and $-1867$~atm (acetone).
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth]{figures/supp_numerics_engines.pdf}
+\caption{Two engines, one checkpoint each (final DCM and acetone models), 20 identical frames per liquid. (a) Fraction of force components whose difference from CHARMM/MLpot (float64) exceeds the abscissa, for JAX-MD in float64, float32 with highest-precision matrix products and float32 with TF32 products; solid: DCM, dashed: acetone. (b) RMS (bars) and maximum (triangles) of the JAX-MD$-$CHARMM configurational pressure: float32 network with the float32 finite-difference strain derivative (fd) for TF32 and highest-precision products, and with the strain derivative evaluated in 64 bit (fd64, which is the float64 calculation).}
+\label{supp:fig:engines}
+\end{figure}
+
+\begin{table}[!htbp]\centering\small
+\caption{JAX-MD against CHARMM/MLpot (float64), maximum over 20 frames per liquid: energy per molecule (\kcal) and force components (\kcalA); MAE and RMS over all components. Pressure: RMS and maximum of the difference to the CHARMM virial (atm).}
+\label{supp:tab:engines}
+\begin{tabular}{llrrrrrr}\toprule
+Liquid & JAX-MD precision & max $|\Delta E|/N$ & MAE $|\Delta F|$ & RMS $\Delta F$ & max $|\Delta F|$ & RMS $\Delta P$ & max $|\Delta P|$\\\midrule
+DCM & float64 & $2.8\times10^{-8}$ & $9.2\times10^{-8}$ & $1.2\times10^{-7}$ & $8.9\times10^{-7}$ & 1.6 & 4.1\\
+ & float32, highest & $2.6\times10^{-6}$ & $4.6\times10^{-5}$ & $1.9\times10^{-4}$ & $5.9\times10^{-3}$ & 1.8 & 2.1\\
+ & float32, TF32 & $6.5\times10^{-4}$ & $2.2\times10^{-3}$ & $6.8\times10^{-3}$ & 0.56 & 87 & 144\\
+\midrule
+Acetone & float64 & $2.4\times10^{-9}$ & $1.1\times10^{-7}$ & $1.5\times10^{-7}$ & $9.7\times10^{-7}$ & 3.5 & 7.7\\
+ & float32, highest & $3.1\times10^{-6}$ & $4.8\times10^{-5}$ & $2.0\times10^{-4}$ & $7.9\times10^{-3}$ & 2.9 & 3.6\\
+ & float32, TF32 & $3.2\times10^{-3}$ & $3.0\times10^{-3}$ & $5.9\times10^{-3}$ & 0.30 & 284 & 752\\\bottomrule
+\end{tabular}
+\end{table}
+For the float32 rows the pressure is the float32 finite-difference derivative (h = $10^{-3}$); the float64 row is the 64-bit derivative (h = $10^{-5}$). The float64 differences in pressure (mean 1.2 and 2.9~atm) are of the size of the finite-difference truncation of the JAX-MD side ($|P(h{=}10^{-3})-P(h{=}10^{-5})|$ up to 6 atm (DCM) and 10 atm (acetone)); a difference of up to 8 atm between the engines remains. For 64 monomer geometries of acetone, CHARMM/MLpot and JAX-MD (float64) differ by at most $9.7\times10^{-8}$~\kcal.
+
+\subsection*{Energy conservation in NVE}
+\label{supp:sec:nve}
+All runs use a time step of 0.5~fs, 32~\AA\ cubic boxes with 308 DCM or 266 acetone molecules and the final checkpoints, with JAX-MD. The slope is an ordinary least-squares fit of $[E_{\rm tot}(t)-E_{\rm tot}(0)]$ for $t\ge50$~ps, with the SE from a moving-block bootstrap (45~ps blocks, 1000 resamples); for runs of 40--50~ps the first 10\% is discarded and the blocks are 4~ps long. The fluctuation is the SD of $E_{\rm tot}$ about its linear trend, per molecule, and the last column is its ratio to the SD of the kinetic energy. The 1~ns runs start from the same NVT state for both precisions (DCM: Packmol seed 161, 100~ps NVT at 290~K; acetone: seed 162, 100~ps NVT at 282~K, each after a 20~ps preparation); the acetone float64 run (1005~ps) continues a run of 375~ps in six segments of 105~ps. The short float64 replicas (DCM: four of 50~ps; acetone: three of 40~ps) start from independently packed boxes (seeds 191--197) after a 20~ps preparation and 20 (DCM) or 15~ps (acetone) of NVT at 300~K; the seven acetone replicas of 0.5~ns start from independently packed boxes and different velocity seeds after 20~ps NVT. The kinetic temperature of the NVE runs is 277--296~K for acetone and 288--313~K for DCM, because the runs are not thermostatted after NVT.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth]{figures/supp_numerics_nve.pdf}
+\caption{Total-energy change of NVE runs of the final models. (a,b) Change of $E_{\rm tot}$ per molecule in 1~ns runs of DCM (a) and acetone (b), float32 (orange) and float64 (green) ML evaluation from the same starting state. (c) Seven float64 replicas of 0.5~ns (5~ps means). (d) Slope of $E_{\rm tot}$ per box with bootstrap SE for every run of Table~\ref{supp:tab:nve}; the vertical axis is linear within $\pm0.1$ and logarithmic outside.}
+\label{supp:fig:nve}
+\end{figure}
+
+\begin{table}[!htbp]\centering\small
+\caption{NVE energy conservation of the final models (JAX-MD, 0.5~fs). Slope of the total energy of the box (\kcal\,ns$^{-1}$; 308 DCM or 266 acetone molecules) with bootstrap SE; SD of the detrended total energy per molecule ($10^{-3}$~\kcal) and its ratio to the SD of the kinetic energy.}
+\label{supp:tab:nve}
+\begin{tabular}{llrcrr}\toprule
+Liquid & Run & ML precision & Slope & SD $E_{\rm tot}$ & Ratio\\\midrule
+DCM & 1 ns & float64 & $-0.085\pm0.023$ & 0.55 & 0.0088\\
+DCM & 1 ns & float32 & $+3.14\pm0.17$ & 0.91 & 0.0148\\
+DCM & 50 ps, replica 1 & float64 & $+0.15\pm0.75$ & 0.50 & 0.0075\\
+DCM & 50 ps, replica 2 & float64 & $-0.30\pm0.83$ & 0.48 & 0.0076\\
+DCM & 50 ps, replica 3 & float64 & $+1.87\pm0.49$ & 0.54 & 0.0082\\
+DCM & 50 ps, replica 4 & float64 & $-1.11\pm0.62$ & 0.52 & 0.0080\\
+\midrule
+Acetone & 1 ns & float64 & $+0.010\pm0.038$ & 1.00 & 0.0105\\
+Acetone & 1 ns & float32 & $-0.38\pm0.23$ & 1.59 & 0.0167\\
+Acetone & 40 ps, replica 1 & float64 & $+3.6\pm2.3$ & 1.04 & 0.0106\\
+Acetone & 40 ps, replica 2 & float64 & $-2.9\pm3.0$ & 1.02 & 0.0102\\
+Acetone & 40 ps, replica 3 & float64 & $+2.6\pm1.3$ & 1.05 & 0.0106\\
+Acetone & 0.5 ns, replica 1 & float64 & $+0.10\pm0.12$ & 1.01 & 0.0107\\
+Acetone & 0.5 ns, replica 2 & float64 & $-0.08\pm0.10$ & 1.00 & 0.0108\\
+Acetone & 0.5 ns, replica 3 & float64 & $-0.03\pm0.11$ & 1.00 & 0.0103\\
+Acetone & 0.5 ns, replica 4 & float64 & $-0.21\pm0.15$ & 0.99 & 0.0106\\
+Acetone & 0.5 ns, replica 5 & float64 & $-0.03\pm0.09$ & 1.00 & 0.0104\\
+Acetone & 0.5 ns, replica 6 & float64 & $+0.11\pm0.08$ & 1.01 & 0.0104\\
+Acetone & 0.5 ns, replica 7 & float64 & $+0.03\pm0.10$ & 0.99 & 0.0101\\
+\bottomrule
+\end{tabular}
+\end{table}
+The mean over the seven 500~ps acetone replicas is $-0.015\pm0.042$~\kcal\,ns$^{-1}$ per box (SEM; SD between replicas 0.11). The slopes of the 40--50~ps runs have only 10 blocks of 4~ps, so their bootstrap SEs are not reliable; the slope of the third DCM replica is $3.8$ times its SE. The slopes of the four DCM replicas are $+0.5$, $-1.0$, $+6.1$ and $-3.6$ in units of $10^{-3}$~\kcal\,ns$^{-1}$ per molecule.
+
+\subsection*{Cost of the ML cutoff and speed of the engines (earlier model)}
+\label{supp:sec:cost}
+The timings of Tables~\ref{supp:tab:cutoffgrid} and~\ref{supp:tab:engine} were measured with the earlier student networks of the PET-OMol-L labels ({\tt dcm\_omol\_l\_A\_v2\_best}, {\tt aco\_omol\_l\_A\_v2\_best}), not with the final RI-MP2 checkpoints. The networks have the same architecture as the final ones (32 features, maximum degree 1, two message-passing iterations, three residual blocks, cutoff 6.0~\AA), so that the cost per step is expected to be the same, but the energy differences $|\Delta E|/N$ of Table~\ref{supp:tab:cutoffgrid} belong to the earlier weights.
+
+\begin{table}[!htbp]\centering\small
+\caption{Cutoff grid, earlier model: CHARMM+MLpot NVE on an RTX~5090 (36~\AA\ NpT boxes, 0.5~fs). Cost relative to $r_{\rm h}=6$~\AA, same MM endpoint; $|\Delta E|/N$ against $r_{\rm h}=8$~\AA, float64.}
+\label{supp:tab:cutoffgrid}
+\begin{tabular}{llrrrr}\toprule
+System & $r_{\rm h}$ (\AA) & MM end (\AA) & ns\,day$^{-1}$ & cost vs $r_{\rm h}=6$ & $|\Delta E|/N$ (\kcal)\\\midrule
+DCM (439) & 6 & 11 & 1.11 & 1.00 & 0.57\\
+ & 7 & 11 & 0.99 & 1.12 & 0.29\\
+ & 8 & 11 & 0.87 & 1.27 & ---\\
+\midrule
+Acetone (379) & 6 & 10.5 & 0.39 & 1.00 & 0.84\\
+ & 7 & 10.5 & 0.35 & 1.11 & 0.44\\
+ & 8 & 10.5 & 0.31 & 1.26 & ---\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]\centering\small
+\caption{MD-loop speed of the engines, earlier model, on one RTX~5090 (32~\AA\ boxes, 0.5~fs time step, highest matrix-product precision, setup and compilation excluded). Float32+x64 denotes a float32 network with a 64-bit state. The last column is the CHARMM step time divided by the step time of the row in the same ensemble and precision. The last two rows of each system use the opt-in fast path.}
+\label{supp:tab:engine}
+\resizebox{\linewidth}{!}{\begin{tabular}{llrr}\toprule
+System & Engine, ensemble, precision & ns\,day$^{-1}$ & vs CHARMM\\\midrule
+DCM (308, 1,540 atoms) & CHARMM+ML, NVE & 1.50 & 1\\
+ & JAX-MD, NVE, float32+x64 state & 2.33 & 1.55\\
+ & JAX-MD, NVE, float64 (vs CHARMM float64) & 1.33 & 0.88\\
+ & JAX-MD, NVT, float32 & 3.22 & 2.14\\
+ & CHARMM+ML, NpT & 0.83 & 1\\
+ & JAX-MD, NpT, float32+x64 state, \texttt{fd64} virial & 1.29 & 1.56\\
+ & JAX-MD, NVE, fast hybrid path (opt-in) & 32.0 & 21.3\\
+ & JAX-MD, NpT, fast path + analytic lattice virial (opt-in) & 12.1 & 14.6\\
+\midrule
+Acetone (266, 2,660 atoms) & CHARMM+ML, NVE & 0.53 & 1\\
+ & JAX-MD, NVE, float32+x64 state & 1.35 & 2.56\\
+ & JAX-MD, NVE, float64 (vs CHARMM float64) & 0.63 & 1.20\\
+ & JAX-MD, NVT, float32 & 1.73 & 3.29\\
+ & CHARMM+ML, NpT & 0.28 & 1\\
+ & JAX-MD, NpT, float32+x64 state, \texttt{fd64} virial & 0.46 & 1.64\\
+ & JAX-MD, NVE, fast hybrid path (opt-in) & 15.2 & 28.8\\
+ & JAX-MD, NpT, fast path + analytic lattice virial (opt-in) & 6.87 & 24.4\\\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection*{Time-step control and 64-bit replicas of both engines (earlier model)}
+\label{supp:sec:earlier-nve}
+Tables~\ref{supp:tab:timestep} and~\ref{supp:tab:conserv64} are carried over unchanged from the earlier data supplement and belong to the earlier student networks.
+
+\begin{table}[!htbp]\centering\small
+\caption{NVE time-step controls, earlier model (float64, one stored 32~\AA\ frame per liquid, about 2~ps per step size, pair lists rebuilt every 2.5~fs). Drift in \kcal\,ps$^{-1}$ per molecule.}
+\label{supp:tab:timestep}
+\begin{tabular}{lrrr}\toprule
+Liquid & $\Delta t$ (fs) & $\sigma(E_{\rm tot})/\sigma(E_{\rm kin})$ & Drift\\\midrule
+DCM & 0.25 & 0.00231 & $+1.5\times10^{-6}$\\
+DCM & 0.50 & 0.00785 & $-4.7\times10^{-5}$\\
+DCM & 1.00 & 0.0365 & $+8.1\times10^{-5}$\\
+DCM & 1.50 & 0.0904 & $-9.5\times10^{-5}$\\
+Acetone & 0.25 & 0.00286 & $-1.9\times10^{-5}$\\
+Acetone & 0.50 & 0.0118 & $-7.3\times10^{-5}$\\
+Acetone & 1.00 & 0.0452 & $+8.9\times10^{-5}$\\
+Acetone & 1.50 & 0.109 & $+1.8\times10^{-3}$\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]\centering\small
+\caption{64-bit NVE replicas of both engines, earlier model (0.5~fs): total-energy slope per molecule (\kcal\,ns$^{-1}$) and residual SD about the linear fit (\kcal); mean $\pm$ SD between the $n$ replicas.}
+\label{supp:tab:conserv64}
+\begin{tabular}{llrrcc}\toprule
+Liquid & Engine & $n$ & Length (ps) & Slope ($10^{-3}$) & Residual SD ($10^{-4}$)\\\midrule
+DCM & CHARMM/MLpot & 4 & 50 & $-2.4\pm6.4$ & $5.9\pm0.2$\\
+DCM & JAX-MD & 4 & 50 & $-4.4\pm6.1$ & $4.65\pm0.30$\\
+Acetone & CHARMM/MLpot & 3 & 40 & $+1.8\pm2.3$ & $10.0\pm0.8$\\
+Acetone & JAX-MD & 3 & 40 & $-17.4\pm6.2$ & $10.3\pm0.5$\\\bottomrule
+\end{tabular}
+\end{table}

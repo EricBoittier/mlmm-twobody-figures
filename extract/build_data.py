@@ -4,7 +4,7 @@ Usage (author's machine only):  MR=<analysis root> MS=<manuscript repo> python e
 It copies small files unchanged and writes npz files containing only the arrays that the figure scripts read
 (np.savez_compressed; float64 kept, no downsampling). Everything under data/ is the output of this script.
 """
-import os, re, sys, shutil, numpy as np
+import getpass, os, re, sys, shutil, numpy as np
 # source (relative to $MR = analysis root, or $MS = manuscript repo), destination under data/, npz keys kept (None = copy file unchanged)
 FILEMAP = [
     ('$MS/figdata/dcm_aco/aco_a_density.csv', 'data/figdata/dcm_aco/aco_a_density.csv', None),
@@ -13,7 +13,6 @@ FILEMAP = [
     ('$MS/figdata/dcm_aco/dcm_b_rdf.csv', 'data/figdata/dcm_aco/dcm_b_rdf.csv', None),
     ('$MS/figdata/dcm_aco/dcm_c_B2.csv', 'data/figdata/dcm_aco/dcm_c_B2.csv', None),
     ('$MS/figdata/mwo_kow_lj/kowlj_ab_chains_frame0.csv', 'data/figdata/mwo_kow_lj/kowlj_ab_chains_frame0.csv', None),
-    ('$MS/figdata/mwo_kow_lj/kowlj_ab_chains_frames1to4_dummy.csv', 'data/figdata/mwo_kow_lj/kowlj_ab_chains_frames1to4_dummy.csv', None),
     ('$MS/figdata/mwo_kow_lj/kowlj_ab_classical_replicas.csv', 'data/figdata/mwo_kow_lj/kowlj_ab_classical_replicas.csv', None),
     ('$MS/figdata/mwo_kow_lj/kowlj_c_logKow.csv', 'data/figdata/mwo_kow_lj/kowlj_c_logKow.csv', None),
     ('$MS/figdata/mwo_kow_lj/kowlj_d_dcm_dHvap_T.csv', 'data/figdata/mwo_kow_lj/kowlj_d_dcm_dHvap_T.csv', None),
@@ -39,8 +38,6 @@ FILEMAP = [
     ('$MR/analysis/acodcm_figs/data/scan_aco_dimer_z.npz', 'data/analysis/acodcm_figs/data/scan_aco_dimer_z.npz', ['E_pet_omol_l', 'E_student', 'min_intermolecular_distance']),
     ('$MR/analysis/acodcm_figs/data/scan_dcm_dimer_y.npz', 'data/analysis/acodcm_figs/data/scan_dcm_dimer_y.npz', ['E_pet_omol_l', 'E_student', 'R_com', 'angle_deg', 'min_intermolecular_distance']),
     ('$MR/analysis/acodcm_figs/data/scan_dcm_dimer_z.npz', 'data/analysis/acodcm_figs/data/scan_dcm_dimer_z.npz', ['E_pet_omol_l', 'E_student', 'min_intermolecular_distance']),
-    ('$MR/analysis/acodcm_store/exp_ir/C67641_IR_3.jdx', 'data/analysis/acodcm_store/exp_ir/C67641_IR_3.jdx', None),
-    ('$MR/analysis/acodcm_store/exp_ir/C75092_IR_2.jdx', 'data/analysis/acodcm_store/exp_ir/C75092_IR_2.jdx', None),
     ('$MR/analysis/acodcm_store/exp_ir/selection.json', 'data/analysis/acodcm_store/exp_ir/selection.json', None),
     ('$MR/analysis/acodcm_store/manifest.json', 'data/analysis/acodcm_store/manifest.json', None),
     ('$MR/analysis/acodcm_store/results/results.json', 'data/analysis/acodcm_store/results/results.json', None),
@@ -117,11 +114,11 @@ FILEMAP = [
 ]
 
 def scrub(t):
-    t = re.sub(r"/mmhome/boittier/home/(metatomic-runs/)?", "<home>/", t)
+    t = re.sub(r"/[\w.-]+(/[\w.-]+)*?/home/(metatomic-runs/)?", "<home>/", t)
     t = re.sub(r"~/metatomic-runs/", "<home>/", t)
     t = re.sub(r"(?<![\w])metatomic-runs/", "<home>/", t)
     t = re.sub(r"/tmp/claude-[^\s\"',]*", "<tmp>", t)
-    return t.replace("boittier", "user")
+    return t.replace(os.environ.get("SCRUB_USER", getpass.getuser()), "user")
 
 def scrub_arr(a):
     if a.dtype.kind in "OUS":

@@ -28,7 +28,7 @@ def _first(*c):
 
 
 ap.add_argument('--bundle', default=os.environ.get('IR_BUNDLE', _first(REPO / 'data' / 'figdata' / 'ir_redesign', REPO / 'figdata' / 'ir_redesign')))
-ap.add_argument('--out', default=str(REPO / 'figures' / 'main') if (REPO / 'figures' / 'main').is_dir() else str(REPO / 'out'))
+ap.add_argument('--out', default=str(REPO / 'out'))   # always out/ (figures/main in the repo only holds the POV-Ray overlay renders)
 ap.add_argument('--shifts', default=os.environ.get('IR_SHIFTS_CSV', _first(REPO / 'data' / 'figdata' / 'pbc_charges_ir' / 'ir_b_shifts.csv', REPO / 'figdata' / 'pbc_charges_ir' / 'ir_b_shifts.csv')))
 ap.add_argument('--ir-only', dest='ir_only', default='main,si,budget')
 args, _ = ap.parse_known_args()

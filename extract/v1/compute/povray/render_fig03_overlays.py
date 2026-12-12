@@ -17,12 +17,12 @@ import numpy as np
 from ase import Atoms
 from ase.io import read, write
 
-H = Path("/mmhome/boittier/home/metatomic-runs/analysis")
+H = Path(os.environ["MLMM_ROOT"]) / "analysis"   # raw-run directory (cluster side; provenance only)
 HS = H / "holescan_2026-12-02"
 REPO = Path(__file__).resolve().parents[4]
 OUT = REPO / "figures/main/fig03_overlays"
 OUT.mkdir(parents=True, exist_ok=True)
-os.environ["PATH"] = "/mmhome/boittier/home/micromamba/envs/povray/bin:" + os.environ["PATH"]
+if os.environ.get("POVRAY_BIN"): os.environ["PATH"] = os.environ["POVRAY_BIN"] + os.pathsep + os.environ["PATH"]   # optional: directory holding the povray binary
 assert shutil.which("povray"), "povray not on PATH"
 
 # muted CPK in the figure palette family (no blue): C graphite, H warm white, Cl olive, O rust

@@ -2,11 +2,13 @@
 """CI-free smoke test. Builds a clean venv, installs requirements.txt, runs reproduce_all.py inside it and checks that every figure
 file exists. An audit hook (injected through sitecustomize) records every file opened by the figure scripts and FAILS the test if
 anything outside the repository, the venv and the Python/system libraries is read, or if anything outside the repo is written.
-Also greps the repository for machine-specific strings.   Usage:  python tests/smoke_test.py [--keep]"""
+Also greps the repository for machine-specific strings.
+Usage:  python tests/smoke_test.py [--keep] [--worktree]   (default: clone of the COMMITTED state; --worktree: copy of the tracked files as they are on disk, i.e. including uncommitted edits)
+It does NOT compare the figures with the manuscript (see tests/compare_to_manuscript.py)."""
 import os, re, subprocess, sys, tempfile, shutil, venv
 from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
-FORBIDDEN = ["/mmhome", "/tmp/claude", "metatomic-runs", "boittier", "scicore", "/scratch", "/home/"]
+FORBIDDEN = ["/mmhome", "/tmp/claude", "boittier", "/scratch", "/home/"]   # absolute paths / user name; relative "<home>/metatomic-runs/..." provenance strings are allowed
 HOOK = '''
 import sys, os
 _log = open(os.environ["SMOKE_LOG"], "a")
@@ -28,7 +30,10 @@ def main():
     tmp = Path(tempfile.mkdtemp(prefix="figsmoke_")).resolve()
     try:
         clone = tmp / "clone"                                  # fresh copy of the tracked files only
-        subprocess.check_call(["git", "clone", "-q", "--no-hardlinks", str(REPO), str(clone)]) if (REPO / ".git").exists() \
+        if "--worktree" in sys.argv:
+            for f in subprocess.check_output(["git", "ls-files"], cwd=REPO, text=True).splitlines():
+                if (REPO / f).is_file(): (clone / f).parent.mkdir(parents=True, exist_ok=True); shutil.copy2(REPO / f, clone / f)
+        else: subprocess.check_call(["git", "clone", "-q", "--no-hardlinks", str(REPO), str(clone)]) if (REPO / ".git").exists() \
             else shutil.copytree(REPO, clone, ignore=shutil.ignore_patterns("out", ".git", "__pycache__"))
         v = tmp / "venv"; venv.create(v, with_pip=True, symlinks=True)
         py = str(v / "bin" / "python")

@@ -5,7 +5,8 @@ F18 was killed at the 30 h limit at 375 ps; its continuation F18c (6 x 105 ps, c
 (t_total = 375 ps + segment time) so F18 covers 1005 ps (complete=1)."""
 import h5py, numpy as np
 from pathlib import Path
-RC = Path('/mmhome/boittier/home/metatomic-runs/analysis/mp2_dataset_2026-12-02/recreate/runs')
+import os
+RC = Path(os.environ['MLMM_ROOT']) / 'analysis/mp2_dataset_2026-12-02/recreate/runs'   # MLMM_ROOT = directory holding the raw runs (cluster side; provenance only)
 OUT = Path(__file__).resolve().parents[2] / 'data/figdata/v1_fig01'
 EVK = 23.060548
 for liq, mol, n, tag, prec, sub in (('DCM', 'dcm', 308, 'F16', 'f32', 'dcm_final_s2/F16_dcm308/nve001'),

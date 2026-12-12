@@ -5,11 +5,11 @@
  "canvas_width": 1400,
  "renderer": "ASE->POV-Ray orthographic, PSF bonds, jmol colours, transparent bg",
  "rotation": "-70x, 10y, 0z",
- "source_trajectory": "/mmhome/boittier/home/metatomic-runs/analysis/mp2_dataset_2026-12-02/recreate/runs/aco_final_s0/F04_aco/npt004",
+ "source_trajectory": "<home>/metatomic-runs/analysis/mp2_dataset_2026-12-02/recreate/runs/aco_final_s0/F04_aco/npt004",
  "frame_index": 999,
  "density_g_cm3": 0.8365122675895691,
  "box_length_A": 35.22201521212047,
  "n_molecules": 379,
  "box_length_note": "from frame density, cubic",
- "psf": "/mmhome/boittier/home/metatomic-runs/boxes_scaling/aco379_36A/model.psf"
+ "psf": "<home>/metatomic-runs/boxes_scaling/aco379_36A/model.psf"
 }

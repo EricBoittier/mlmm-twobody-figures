@@ -1,0 +1,57 @@
+% Optional fragment of Part II (earlier models, manuscript v0): water, methanol, octanol and K_ow.
+% It belongs to a separate, unpublished paper; delete this file (and the files in v0_wmo_files.txt) to leave it out. Nothing else in Part II refers to it.
+\clearpage
+\subsection*{Water, methanol and octanol (earlier models, manuscript v0)}
+The models of this subsection are the PET-OMol-L-trained student ML/MM models of water, methanol and octanol (water/methanol epoch 59; $K_{\rm ow}$ student epoch 200) with a TIP3P/CGenFF tail. Stock ML/MM overbinds water in the NpT liquid (Table~\ref{supp:v0:tab:solv}), and the $\log K_{\rm ow}$ of the (ML/MM)/MM chains carries a forward/reverse uncertainty from wet octanol (Table~\ref{supp:v0:tab:kow}); these are results of manuscript v0, not of the final models.
+
+\begin{table}[!htbp]\centering\small
+\caption{Earlier models (manuscript v0): water, methanol and their mixture at 300~K (experiment, 298.15~K) from the PET-OMol-L-trained student ML/MM and TIP3P/CGenFF. $\Delta G_{\rm solv}$ is the self-solvation free energy; $\Delta H_{\rm vap}$ of ML/MM is evaluated at the experimental density and $\rho$ in NpT at 1~atm.}
+\label{supp:v0:tab:solv}
+\begin{tabular}{lrrr}\toprule
+Property & ML/MM & TIP3P/CGenFF & Exp.\\\midrule
+$\Delta H_{\rm vap}$, water (\kcal) & $10.59\pm0.04$ & $10.395\pm0.001$ & 10.51\\
+$\Delta H_{\rm vap}$, methanol (\kcal) & $8.19\pm0.06$ & $8.81\pm0.04$ & 8.95\\
+$\Delta G_{\rm solv}$, water (\kcal) & $-8.66\pm0.17$ & $-6.30\pm0.03$ & $-6.33$\\
+$\Delta G_{\rm solv}$, methanol (\kcal) & $-4.77\pm0.22$ & $-4.47\pm0.02$ & $-4.85$\\
+$\rho$, water (g\,cm$^{-3}$) & $1.1588\pm0.0006$ & $1.0098\pm0.0001$ & 0.997\\
+$\rho$, $x_{\rm MeOH}=0.5$ (g\,cm$^{-3}$) & $0.9495\pm0.0014$ & $0.8534\pm0.0001$ & 0.881\\\bottomrule
+\end{tabular}
+\end{table}
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\linewidth]{figures/v0_fig06_water_methanol_octanol.pdf}
+\caption{Earlier models (manuscript v0): mixed liquids and octanol--water partitioning with the PET-OMol-L-trained student ML/MM. (a) Self-solvation free energies of water and methanol. (b) Mixing of a water and a methanol slab, measured by the order parameter $A(t)$: single runs (thin), mean (bold) and bands of $\pm$1~SD and $\pm$SE; dotted and dashed orange lines, earlier ML/MM models; grey line, ideal random mixture. The snapshots show one run of the $K_{\rm ow}$ model (water red, methanol grey). (c) Methanol in wet octanol with the ML region (orange), the switching shell (grey) and the classical solvent; labels, centroid distances of neighbours. (d) Solvation free energy of methanol in water and wet octanol from (ML/MM)/MM (orange; mean $\pm$ SE, with forward and reverse chains for each starting frame) and TIP3P/CGenFF (blue-green). (e) $\log K_{\rm ow}$ with the SE (thick bars) and the total uncertainty including the forward/reverse difference (thin bars); circles, individual frames; line, experiment.}
+\label{supp:v0:fig:mwo}
+\end{figure}
+\clearpage
+\begin{table}[!htbp]\centering\small
+\caption{Earlier models (manuscript v0): solvation free energy of methanol (\kcal) in water and wet octanol and $\log K_{\rm ow}$ at 292.15~K from the PET-OMol-L-trained student ML/MM; mean $\pm$ SE over five frames (classical: replicas); the uncertainty of the (ML/MM)/MM $\log K_{\rm ow}$ includes the forward/reverse difference.}
+\label{supp:v0:tab:kow}
+\begin{tabular}{lrrr}\toprule
+ & (ML/MM)/MM & Classical & Exp.\\\midrule
+$\Delta G_w$ & $-5.90\pm0.03$ & $-4.59\pm0.01$ & $-5.10$\\
+$\Delta G_o$ & $-4.24\pm0.08$ & $-3.61\pm0.09$ & \\
+$\Delta G_w-\Delta G_o$ & $-1.66\pm0.09$ & $-0.98\pm0.09$ & $-1.10$\\
+$\log K_{\rm ow}$ & $-1.24\pm0.48$ & $-0.73\pm0.07$ & $-0.77$, $-0.82$\\\bottomrule
+\end{tabular}
+\end{table}
+\paragraph{Provenance.} Logged code hashes of the water/methanol runs: \texttt{c31f79f38}, \texttt{11cb630e1}, \texttt{37f8f2a10}, \texttt{93466e43f}, \texttt{f75310ec9}, \texttt{d472b5ddd}; of the K$_{\rm ow}$ chains: \texttt{35419a2ff}, \texttt{0133c8b9b}, \texttt{141d32d24} (frame 0 chains) and \texttt{0396f82e6} (later frames and the elec.\ schedule runs, which used an uncommitted edit of this tree); all contain \texttt{f75310ec9}. Checkpoints: water/methanol ep.\ 59 \texttt{9f259acc} (slab mixing: ep.\ 53 \texttt{56642b5b}, ep.\ 58 \texttt{e276d607}); K$_{\rm ow}$ student ep.\ 200 \texttt{33658b7d}. Abbreviations and code trees as in the provenance table of Part II.
+
+{\scriptsize
+\setlength{\tabcolsep}{1.8pt}
+\begin{landscape}
+\begin{longtable}{@{}p{0.025\linewidth}>{\raggedright\arraybackslash}p{0.15\linewidth}>{\raggedright\arraybackslash}p{0.125\linewidth}>{\raggedright\arraybackslash}p{0.15\linewidth}>{\raggedright\arraybackslash}p{0.13\linewidth}>{\raggedright\arraybackslash}p{0.12\linewidth}>{\raggedright\arraybackslash}p{0.11\linewidth}>{\raggedright\arraybackslash}p{0.15\linewidth}@{}}
+\caption{Earlier models (manuscript v0): provenance of the water, methanol and octanol runs (rows continue the numbering of the main provenance table).}
+\label{supp:v0:tab:provenance-wmo}\\
+\toprule
+ & Family & System & Engine, precision & Code tree & Checkpoint & Seeds & Length $\times$ $n$; hardware\\\midrule
+\endfirsthead
+\toprule
+ & Family & System & Engine, precision & Code tree & Checkpoint & Seeds & Length $\times$ $n$; hardware\\\midrule
+\endhead
+\bottomrule
+\endfoot
+13 & Water/methanol (Table~\ref{supp:v0:tab:solv}, Fig.~\ref{supp:v0:fig:mwo}a,b) & 900/399 mol; NpT 38~\AA; slab 589 mol & JAX-MD NVT, NHC NpT; standard path & P1-lineage (hashes in text) & ep.\ 59 (slab 53, 58, 200) & per run (manifests) & 100 ps $\times$ 64, 2, 5; slab 10 runs (ep.\ 53, 58; 2080~Ti--5090) and 1.5~ns $\times$ 3 (ep.\ 200, seeds 11--13; H200)\\
+14 & K$_{\rm ow}$ chains (Table~\ref{supp:v0:tab:kow}, Fig.~\ref{supp:v0:fig:mwo}d,e) & 2131 H$_2$O + MeOH; wet octanol; 5 frames, fwd/rev & JAX-MD alchemical NVT, 292.15~K; standard path & P1-lineage (hashes in text); uncommitted schedule edit & ep.\ 200 & 10000 + window & 100 ps per window (400 ps for the ML-to-MM and $\lambda_{\rm elec}=0.9$--0.5 windows of wet octanol), 5 frames $\times$ fwd/rev; 4090, 3090~Ti, 3080, 2080~Ti; extension: 3080 (electrostatics), sciCORE (ML-to-MM)\\
+\end{longtable}
+\end{landscape}
+}

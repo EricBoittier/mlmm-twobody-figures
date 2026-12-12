@@ -71,6 +71,3 @@ traces the continuous (HS) stroke, removes it and keeps the dashed (RMC/NX) stro
 Calibration, per-point flags ('sep' = dashed stroke resolved, 'merged' = the two strokes coincide) and the error estimate are in
 the JSON; `source/pothoczki2010_fig4_overlay.png` shows the traced points on the image. Error: about 1 px, i.e. 0.085 A (C-C) or
 0.05 A (H-Cl, Cl-Cl) in r and 0.013-0.015 in g; more on steep edges. Check: C-C coordination number to 7.0 A = 12.86 (paper 12.9).
-
-The 18 Nov files (script lost) are kept in `superseded_18Nov/`. They are partly traced on the solid HS stroke (Cl-Cl first
-maximum 3.43 A / 1.39 is the HS contact peak at the 3.2 A cut-off; RMC/NX gives 3.65 A / 1.53) and should not be used.

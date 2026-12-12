@@ -1,0 +1,8 @@
+file,source (relative to metatomic-runs),notes
+dcm_h2_path.csv,analysis/tbd_fill_2026-12-11/dmc/h2path_eval.json (dcm_path),stored float64 predictions of six final DCM ckpts on the 23-point RI-MP2 H2-elimination path (transfer scan; RI-MP2 labels training/acodcm_mp2/hole_tl/data/dcm_hole_test.npz); liqw models omitted
+dcm_h2_path_summary.csv,analysis/tbd_fill_2026-12-11/dmc/h2path_eval.json,max |dE| etc per checkpoint
+aco_scans_six.csv,training/acodcm_mp2/hole_tl/aco_labels/aco_scan_labels.npz + six final aco ckpts,evaluated here on CPU float64 with scripts/eval_acetone_scans_supp.py (deployed ckpt reproduces stored h2path_eval.json aco: 1.125 kcal/mol max where ref<100)
+dmc_runs.csv,analysis/mp2_dataset_2026-12-02/recreate/runs/dcm_final_s2/O01_dcm/dmc/runs/*/result.json; analysis/analysis_small_results_2026-12-06/data/*/as_dmc_*.out; analysis/tbd_fill_2026-12-11/dmc/raw/*/result_dimer_100000_s*.json,every final-model DMC run; D0 recomputed; wall_h of DCM dimer_100k_s1 covers only the resumed part
+checkpoint_accuracy.csv,training/acodcm_mp2_scaling/runs/prod_final_{dcm|aco}_f32l{1|2}t2_s{0-2}_lr5e-4_600k/eval_best_liquid.json,monomer/dimer MAE RMSE on liquid test set; pooled columns = count-weighted
+aco_dimer_scan_min.csv,analysis/mp2_dataset_2026-12-02/v1_figs/data/scan_ml_hybrid_aco.npz; analysis/aco_dimer_min_2026-12-12/scores_prod_final_aco_*.npz,rotational minimum of E_int vs COM distance
+aco_train_bias_deployed.csv,training/acodcm_mp2_scaling/subsets/final/aco_train.npz; analysis/aco_dimer_min_2026-12-12/scores_prod_final_aco_f32l1t2_s0_lr5e-4_600k.npz,binned ML-MP2 on training dimers
