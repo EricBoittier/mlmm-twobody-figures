@@ -15,6 +15,7 @@ from figstyle import ROLE, apply_palette
 apply_palette()
 ML, MM, HY, FT4 = ROLE['mlmm'], ROLE['q_fixed'], ROLE['q_ft3'], ROLE['q_ft4']
 NPZ = DATA + 'analysis/dcmnet_rescore/data/esp_points_farfield.npz'
+MARK = {}   # optional per-model marker kwargs (greyscale encoding), filled in by the v1 figure; default: filled circles
 STYLE = {'fixed': ('CGenFF fixed', MM, '-'), 'n3_cgenff': ('fine-tuned n=3', HY, '-'), 'n4_qm': ('fine-tuned n=4', FT4, '-')}
 
 
@@ -41,7 +42,7 @@ def farfield_panel(ax, P=None, show_guides=True):
     r, y = rms_by_r(P, 'V_qm'); ax.plot(r, y, color='k', lw=1.1, ls=(0, (3, 1.5)), label='QM ESP (rms)')
     for key, m in models:
         nm, c, ls_ = STYLE.get(m, (m, ROLE['jaxmd'], '-')); r, y, lo, hi, rep = rms_by_r_boot(P, key)
-        ax.plot(r, y, color=c, ls=ls_, lw=1.1, marker='o', ms=2.4, label=nm); ax.fill_between(r, lo, hi, color=c, alpha=0.25, lw=0)
+        ax.plot(r, y, color=c, ls=ls_, lw=1.1, label=nm, **MARK.get(m, dict(marker='o', ms=2.4))); ax.fill_between(r, lo, hi, color=c, alpha=0.25, lw=0)
         ok = r >= 4.5; slopes[nm] = np.polyfit(np.log(r[ok]), np.log(y[ok]), 1)[0]
         sb = np.array([np.polyfit(np.log(r[ok]), np.log(q[ok]), 1)[0] for q in rep]); slopes[nm + ' [95% CI]'] = tuple(np.percentile(sb, [2.5, 97.5]))
     if show_guides:

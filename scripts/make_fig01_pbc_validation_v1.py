@@ -408,17 +408,17 @@ def fig2():
         # ML pair term, CGenFF and switched hybrid on the RI-MP2 scan geometries (scan_ml_hybrid_v1.py; final 32/1/2 checkpoints s2 DCM, s0 acetone)
         q_ = np.genfromtxt(DATA + f'figdata/v1_fig01/scan_ml_hybrid_{key}.csv', delimiter=',', names=True)
         q_ = {'R': q_['R_com_A'], 'Emin_ml': q_['Emin_ml_kcal'], 'Emin_mm': q_['Emin_mm_kcal'], 'Emin_hy': q_['Emin_hy_kcal']}
-        d.plot(q_['R'], q_['Emin_mm'], color=MM, ls=ls, lw=1.0, zorder=2)
+        d.plot(q_['R'], q_['Emin_mm'], color=MM, ls=ls, lw=1.0, zorder=2, **_fst.role_mk('cgenff', 0.14, 0.07, 2.4))   # greyscale: marker shape per method
         d.plot(q_['R'], q_['Emin_hy'], color=HY, ls=ls, lw=2.4, zorder=3, solid_capstyle='butt')
-        d.plot(q_['R'], q_['Emin_ml'], color=ML, ls=ls, lw=1.0, zorder=4)
+        d.plot(q_['R'], q_['Emin_ml'], color=ML, ls=ls, lw=1.0, zorder=4, **_fst.role_mk('mlmm', 0.14, 0.0, 2.4))
         for k_ in ('ml', 'mm', 'hy'):
             print(f'  dimer {mol} {k_}: min {q_["Emin_" + k_].min():.2f} at {q_["R"][np.argmin(q_["Emin_" + k_])]:.1f} A')
         print(f'  dimer {mol}: RI-MP2 min {Em.min():.2f} at {Ru[np.argmin(Em)]:.1f} A (y axis, {nEg} points)')
     d.set_xlim(3.0, 8.0); d.set_ylim(-5, 3)
     d.set_xlabel(r'centroid distance $R_{AB}$ (Å)', labelpad=1); d.set_ylabel(r'$E_{\rm int}$ (kcal mol$^{-1}$)')
-    h = [Line2D([], [], color=REF, lw=1.2), Line2D([], [], color=ML, lw=1.0), Line2D([], [], color=MM, lw=1.0), Line2D([], [], color=HY, lw=2.4)]
+    h = [Line2D([], [], color=REF, lw=1.2), Line2D([], [], color=ML, lw=1.0, **_fst.role_mk('mlmm', None, ms=2.8)), Line2D([], [], color=MM, lw=1.0, **_fst.role_mk('cgenff', None, ms=2.8)), Line2D([], [], color=HY, lw=2.4)]
     leg = d.legend(h, ['RI-MP2', 'ML', 'CGenFF', 'hybrid'], ncol=2, loc='lower right', frameon=False,
-                   handlelength=1.6, columnspacing=1.0, handletextpad=0.5, borderaxespad=0.2, fontsize=7)
+                   handlelength=2.2, columnspacing=1.0, handletextpad=0.5, borderaxespad=0.2, fontsize=7)
     _colour_legend_text(leg, [REF, ML, MM, HY])
     # molecule identity by line style, labelled directly on the curves
     fig.text(0.005, yh0, '(c)', ha='left', va='bottom', fontsize=8, fontweight='bold')

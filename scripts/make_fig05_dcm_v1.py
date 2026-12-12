@@ -15,7 +15,7 @@ from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
-from figstyle import apply_plot_style, find_overlapping_text, ROLE, apply_palette, repeats_band, equil_span, repeats_legend_handles
+from figstyle import apply_plot_style, find_overlapping_text, ROLE, apply_palette, repeats_band, equil_span, repeats_legend_handles, role_mk
 import figstyle as _fst
 apply_plot_style("nature"); apply_palette()
 plt.rcParams.update({'font.size': 7, 'axes.labelsize': 7.5, 'xtick.labelsize': 6.6, 'ytick.labelsize': 6.6, 'legend.fontsize': 6.8,
@@ -25,6 +25,17 @@ ML, MM, LAM, K = ROLE['mlmm'], ROLE['cgenff'], ROLE['lam'], ROLE['ref']
 OM, CH, FS = ROLE['cgenff'], ROLE['q_ft3'], ROLE['lam']   # panel (a): OpenMM (primary) = CGenFF teal, CHARMM = plum, OpenMM + CHARMM force switch = amber
 OUT = str(REPO / 'out') + '/'; os.makedirs(OUT, exist_ok=True)
 FS_BLK = 6.8
+# greyscale: every series keeps its colour and line style and also carries a marker shape (ML/MM filled circle, CGenFF open square, force switch open triangle, CHARMM filled diamond)
+MK = lambda role, every=0.22, phase=0.0, ms=2.4: role_mk(role, every, phase, ms)
+
+
+def mark(ax, x, y, role, color, every=0.3, phase=0.1, ms=3.4, n=None):
+    """Markers alone, above the noisy density traces of panel (a): about 1/every of them, evenly spaced in x (the traces are too noisy for
+    spacing along the path); all shapes get a dark rim."""
+    x = np.asarray(x); k = n or max(2, int(round(1 / every))); xs = x[0] + (x[-1] - x[0]) * (phase + np.arange(k)) / k
+    idx = sorted(set(int(np.argmin(np.abs(x - v))) for v in xs)); kw = role_mk(role, None, ms=ms)
+    kw.update(mec='0.1', mew=0.6)   # dark rim: the pale force-switch trace would otherwise lose its marker in grey
+    ax.plot(x[idx], np.asarray(y)[idx], color=color, ls='none', zorder=9, **kw)
 
 
 def load(fd, name):
@@ -74,7 +85,8 @@ def panel_a(ax, c, ax2, axt):
         t = col(R, 't_ps', sel); y = col(R, 'rho_g_cm3', sel); o = np.argsort(t); t, y = t[o], y[o]
         ser.append((t, smooth_full(y, max(3, int(round(0.025 * t[-1])) | 1)))); means.append(y[t > disc].mean())
     tmax = min(t[-1] for t, _ in ser)
-    repeats_band(ax, ser, ML, label=None, smooth=1)
+    rb = repeats_band(ax, ser, ML, label=None, smooth=1)
+    mark(ax, rb['grid'], rb['mean'], 'mlmm', ML, 0.2, 0.08)
     equil_span(ax, 0, disc)
     G = load(fd, 'density_cgenff.csv'); t = col(G, 't_ps'); y = col(G, 'rho_g_cm3'); sy = smooth_full(y, 15)   # CHARMM, one replica
     om_meta = {r['key']: r['value'] for r in load(fd, 'density_openmm_meta.csv')}; odisc = float(om_meta['discard_ps'])
@@ -87,11 +99,13 @@ def panel_a(ax, c, ax2, axt):
         return out
     oser = traces('density_cgenff_openmm.csv'); fser = traces('density_cgenff_openmm_fswitch.csv') if (fd / 'density_cgenff_openmm_fswitch.csv').exists() else []
     wmain = max(3, int(round(0.025 * tmax)) | 1)
-    ax.plot(t, sy, color=CH, ls='--', lw=0.8, zorder=4)
-    for to, yo in oser:
+    ax.plot(t, sy, color=CH, ls='--', lw=0.8, zorder=4); mark(ax, t, sy, 'charmm', CH, 0.3, 0.2)
+    for i, (to, yo) in enumerate(oser):
         k = to <= tmax; ax.plot(to[k], smooth_full(yo, wmain)[k], color=OM, ls='-', lw=0.7, alpha=0.85, zorder=3)
-    for tf, yf in fser:
+        if i == 0: mark(ax, to[k], smooth_full(yo, wmain)[k], 'cgenff', OM, 0.3, 0.05)
+    for i, (tf, yf) in enumerate(fser):
         k = tf <= tmax; ax.plot(tf[k], smooth_full(yf, wmain)[k], color=FS, ls=(0, (4, 1, 1, 1)), lw=0.7, alpha=0.9, zorder=2)
+        if i == 0: mark(ax, tf[k], smooth_full(yf, wmain)[k], 'lam', FS, 0.3, 0.15)
     ax.axhline(exp, color=K, lw=0.8)
     d = lambda v: 100 * (v - exp) / exp
     m = np.mean(means); se = np.std(means, ddof=1) / np.sqrt(len(means))
@@ -106,16 +120,21 @@ def panel_a(ax, c, ax2, axt):
     # strip: full OpenMM length, zoomed to the CGenFF band (ML/MM and experiment are in the upper axes)
     tend = max(to[-1] for to, _ in oser); w2 = max(3, int(round(0.0125 * tend)) | 1)
     equil_span(ax2, 0, odisc)
-    ax2.plot(t, sy, color=CH, ls='--', lw=0.8, zorder=2)
-    for tf, yf in fser: ax2.plot(tf, smooth_full(yf, w2), color=FS, ls=(0, (4, 1, 1, 1)), lw=0.7, alpha=0.95)
-    for to, yo in oser: ax2.plot(to, smooth_full(yo, w2), color=OM, ls='-', lw=0.7, alpha=0.95, zorder=3)
+    ax2.plot(t, sy, color=CH, ls='--', lw=0.8, zorder=2); mark(ax2, t, sy, 'charmm', CH, phase=0.5, n=1)
+    for i, (tf, yf) in enumerate(fser):
+        ax2.plot(tf, smooth_full(yf, w2), color=FS, ls=(0, (4, 1, 1, 1)), lw=0.7, alpha=0.95)
+        if i == 0: mark(ax2, tf, smooth_full(yf, w2), 'lam', FS, 0.3, 0.2)
+    for i, (to, yo) in enumerate(oser):
+        ax2.plot(to, smooth_full(yo, w2), color=OM, ls='-', lw=0.7, alpha=0.95, zorder=3)
+        if i == 0: mark(ax2, to, smooth_full(yo, w2), 'cgenff', OM, 0.3, 0.1)
     vals = np.concatenate([smooth_full(yy, w2) for _, yy in oser + fser] + [sy]); ax2.set_xlim(0, tend); pad = 0.12 * (np.percentile(vals, 99.5) - np.percentile(vals, 0.5))
     ax2.set_ylim(np.percentile(vals, 0.5) - pad, np.percentile(vals, 99.5) + pad)
     ax2.set_xlabel('t (ps)'); ax2.set_ylabel(r'$\rho$ (g cm$^{-3}$)'); grid(ax2)
     # text column
-    axt.set_axis_off(); ent = [('ML/MM', ML, m, se, meta.get('label_mlmm_dev')), ('CGenFF OpenMM', OM, mo, so, None)]
-    if fser: ent.append(('OpenMM force sw.', FS, np.mean(fmeans), np.std(fmeans, ddof=1) / np.sqrt(len(fmeans)), None))
-    ent.append(('CGenFF CHARMM', CH, mc, sc, None))
+    # the marker of each trace precedes its name (greyscale: the labels are tied to the traces by shape, not only by colour)
+    axt.set_axis_off(); ent = [('\u25cf ML/MM', ML, m, se, meta.get('label_mlmm_dev')), ('\u25a1 CGenFF OpenMM', OM, mo, so, None)]
+    if fser: ent.append(('\u25b3 OpenMM force sw.', FS, np.mean(fmeans), np.std(fmeans, ddof=1) / np.sqrt(len(fmeans)), None))
+    ent.append(('\u25c6 CGenFF CHARMM', CH, mc, sc, None))
     y0 = 0.97
     for nm, cl, v, e, dv in ent:
         axt.text(0.0, y0, nm, color=cl, fontsize=6.3, va='top', transform=axt.transAxes); axt.text(0.0, y0 - 0.085, f'{v:.4f} $\\pm$ {e:.4f} ({(d(v) if dv is None else dv):+.1f}%)', color=cl, fontsize=6.0, va='top', transform=axt.transAxes); y0 -= 0.2
@@ -130,9 +149,9 @@ def panel_b(ax, c, kind):
     P = [r for r in P if not r['series'].startswith('cgenff')] + [dict(r, series=r['series'].replace('openmm', 'cgenff')) for r in load(fd, 'peaks_openmm.csv')]
     pk = {(r['series'], r['pair']): (float(r['r1_A']) if r['r1_A'] != '' else None, float(r['g1']) if r['g1'] != '' else None) for r in P}
     for k, nm, o, rk in c['pairs']:
-        for mdl, cl, ls, lw in (('mlmm_nvt', ML, '-', 0.7), ('cgenff_nvt', MM, '-', 0.7)):
+        for mdl, cl, ls, lw, mk in (('mlmm_nvt', ML, '-', 0.7, MK('mlmm', 0.16, 0.02, 2.0)), ('cgenff_nvt', MM, '-', 0.7, MK('cgenff', 0.16, 0.10, 2.0))):
             sel = lambda x, mdl=mdl: x['model'] == mdl; r = col(R, 'r_A', sel); y = col(R, k, sel); e = col(R, 'se_' + k.replace('g_', ''), sel)
-            ax.plot(r, y + o, color=cl, ls=ls, lw=lw); ax.fill_between(r, y + o - e, y + o + e, color=cl, alpha=0.25, lw=0)
+            ax.plot(r, y + o, color=cl, ls=ls, lw=lw, **mk); ax.fill_between(r, y + o - e, y + o + e, color=cl, alpha=0.25, lw=0)
             if kind != 'dcm':
                 p = pk[(mdl, k)]; ax.plot([p[0]], [p[1] + o], 'v', color=cl, ms=2.5, mew=0)
         if kind == 'dcm':
@@ -165,7 +184,7 @@ def panel_c(ax, c, kind):
     ylo, yhi = np.inf, -np.inf; vals = {}
     for s, cl, ls, lab in st:
         sel = lambda r, s=s: r['series'] == s; T = col(R, 'T_K', sel); y = col(R, 'B2_cm3mol', sel); e = col(R, 'B2_se', sel); o = np.argsort(T)
-        ax.plot(T[o], y[o], color=cl, ls=ls); ax.fill_between(T[o], (y - e)[o], (y + e)[o], color=cl, alpha=0.25, lw=0)
+        ax.plot(T[o], y[o], color=cl, ls=ls, **({} if s == 'mlmm_untrunc' else MK(s, 0.2, 0.05 if s == 'mlmm' else 0.12))); ax.fill_between(T[o], (y - e)[o], (y + e)[o], color=cl, alpha=0.25, lw=0)
         ylo, yhi = min(ylo, np.nanmin(y - e)), max(yhi, np.nanmax(y + e)); vals[s] = y[T == 300][0]
     ex = [('exp_NagahamaHirata1970_corr', '-')] if kind == 'dcm' else [('exp_LemmonSpan2006_EOS', '-'), ('exp_NagahamaHirata1970_corr', (0, (4, 1.5)))]
     for s, ls in ex:
@@ -207,7 +226,8 @@ def build(kind):
     panel_a(a, c, a2, at); panel_b(b, c, kind); panel_c(cc, c, kind); render_panel(d, fd, c['box']); d.set_anchor('W')
     for ax, s in zip((a, b, cc, d), 'abcd'): tag(ax, '(' + s + ')')
     refl = {'dcm': 'RMC fit (Pusztai 2010)', 'aco': 'EPSR fit (McLain 2006)'}[kind]
-    hh = [Line2D([], [], color=ML, lw=1.4), Line2D([], [], color=OM, lw=1.2, ls='-'), Line2D([], [], color=MM, lw=0.9, ls='--'), Line2D([], [], color=CH, lw=0.9, ls='--'), Line2D([], [], color=FS, lw=0.9, ls=(0, (4, 1, 1, 1))), Line2D([], [], color=K, lw=0.9),
+    hm = lambda role: MK(role, None, ms=3.0)
+    hh = [Line2D([], [], color=ML, lw=1.4, **hm('mlmm')), Line2D([], [], color=OM, lw=1.2, ls='-', **hm('cgenff')), Line2D([], [], color=MM, lw=0.9, ls='--', **hm('cgenff')), Line2D([], [], color=CH, lw=0.9, ls='--', **hm('charmm')), Line2D([], [], color=FS, lw=0.9, ls=(0, (4, 1, 1, 1)), mec='0.1', **hm('lam')), Line2D([], [], color=K, lw=0.9),
           Line2D([], [], color=K, lw=0.9, ls=(0, (1.5, 1.5))), Line2D([], [], color=ML, lw=0.9, ls=':')]
     ll = ['ML/MM', 'CGenFF (OpenMM)', r'CGenFF, $B_2$ (c)', 'CHARMM (a)', 'OpenMM force switch (a)', 'experiment', refl.replace(' (', '\n('), 'ML/MM + LJ tail']
     if kind == 'dcm': hh.append(Line2D([], [], color='0.45', lw=0.9, ls=(0, (1, 1.2)))); ll.append('NpT (b)')
@@ -215,7 +235,7 @@ def build(kind):
     rh, rl = repeats_legend_handles(ROLE['ink2']); hh += rh; ll += ['replica', 'replica mean', r'$\pm$1 SD', r'$\pm$SE of mean', 'equilibration']
     if len(ll) % 2: hh.append(Patch(fc='none', ec='none', lw=0)); ll.append('')
     lg.set_axis_off()
-    leg = lg.legend(hh, ll, loc='center', ncol=2, frameon=False, handlelength=1.8, columnspacing=0.8, handletextpad=0.5, labelspacing=0.55, borderaxespad=0.0, fontsize=7.0)
+    leg = lg.legend(hh, ll, loc='center', ncol=2, frameon=False, handlelength=2.6, columnspacing=0.8, handletextpad=0.5, labelspacing=0.55, borderaxespad=0.0, fontsize=7.0)
     for hd, tx in zip(leg.legend_handles, leg.get_texts()):
         try: cl = hd.get_color() if hasattr(hd, 'get_color') else hd.get_facecolor()
         except Exception: cl = K

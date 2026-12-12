@@ -51,6 +51,7 @@ __all__ = [
     "apply_palette",
     "apply_scientific",
     "role_ls",
+    "role_mk",
 ]
 
 
@@ -1324,6 +1325,19 @@ DIV_CMAP = _oklab_cmap("teal_caramel", [(0, "#0A5A62"), (0.25, "#4FA3A5"), (0.5,
 def role_ls(role):
     """Secondary (greyscale-safe) encoding: linestyle that always accompanies the role colour."""
     return {"mlmm": "-", "cgenff": "--", "lam": "-.", "hybrid": "-.", "jaxmd": "-", "charmm": "--", "ref": "-", "ipi": ":"}.get(role, "-")
+
+
+def role_mk(role, every=0.2, phase=0.0, ms=2.6):
+    """Secondary (greyscale-safe) encoding for lines that keep their line style: sparse markers, one shape per role.
+    every/phase are fractions of the axes diagonal (matplotlib float markevery), so the spacing is even on screen.
+    Returns plot kwargs; with every=None only the marker itself (for legend handles and marker-only artists)."""
+    shape, filled = {"mlmm": ("o", True), "cgenff": ("s", False), "lam": ("^", False), "hybrid": ("^", False), "charmm": ("D", True),
+                     "jaxmd": ("v", False), "ref": ("", True)}.get(role, ("", True))
+    if not shape: return {}
+    kw = dict(marker=shape, ms=ms, mew=0.6, mfc=None if filled else "white")
+    if filled: kw.pop("mfc")
+    if every is not None: kw["markevery"] = (phase, every)
+    return kw
 
 
 def apply_palette():

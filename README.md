@@ -10,7 +10,7 @@ python reproduce_all.py             # about 2 min on one CPU core -> out/*.pdf
 python tests/smoke_test.py          # clean venv + fresh clone + audit of every file the scripts open
 python tests/compare_to_manuscript.py <manuscript_dir>   # optional, needs Ghostscript: pixel comparison with the manuscript PDFs
 ```
-Tested with Python 3.13.1, numpy 2.5.3, matplotlib 3.11.2, pillow 12.3.0, Ghostscript 9.55 (minimum versions in `requirements.txt`).
+Tested with Python 3.13.1, numpy 2.5.3, matplotlib 3.11.2, pillow 12.3.0, Ghostscript 9.55; `requirements.txt` pins these versions, because other matplotlib versions shift text and layout (3.10 does not reproduce the figures pixel for pixel).
 `reproduce_all.py` exits with status 1 if an expected figure is missing. Run a single figure with `python scripts/<script>.py`.
 
 ## Manuscript v1 figures

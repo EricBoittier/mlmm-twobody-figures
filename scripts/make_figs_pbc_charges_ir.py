@@ -575,6 +575,8 @@ def fig4():
     VQ = P['V_qm']
     keys = [('V_fixed', 'CGenFF fixed', MM, '-'), ('V_ft3', 'DCMnet $n$=3', HY, '-'), ('V_ft4', 'DCMnet $n$=4', C_FT4, '-')]
     gs2 = GridSpec(1, 3, figure=fig, left=0.075, right=0.985, top=0.445, bottom=0.095, wspace=0.42)
+    # greyscale: in (e), (f) each charge model also has a marker shape, repeated before its direct label in (e)
+    MKS = {'V_fixed': (dict(marker='s', ms=2.7, mfc='white', mew=0.7), '\u25a1 '), 'V_ft3': (dict(marker='o', ms=2.5), '\u25cf '), 'V_ft4': (dict(marker='D', ms=2.4), '\u25c6 ')}
     # (d) histogram of signed point errors
     d_ = fig.add_subplot(gs2[0]); ed = np.linspace(-14, 14, 113)
     for k, nm, c, ls_ in keys:
@@ -600,12 +602,12 @@ def fig4():
     for k, nm, c, ls_ in keys:
         est, lo, hi, _ = binned_rms_boot(P['conf'], ix, P[k] - VQ, len(ctr))
         est[~okb] = np.nan; lo[~okb] = np.nan; hi[~okb] = np.nan
-        e_.plot(ctr, est, color=c, ls=ls_, lw=1.1, marker='o', ms=2.5); e_.fill_between(ctr, lo, hi, color=c, alpha=0.25, lw=0)
+        e_.plot(ctr, est, color=c, ls=ls_, lw=1.1, **MKS[k][0]); e_.fill_between(ctr, lo, hi, color=c, alpha=0.25, lw=0)
         print(f'  (e) {nm}: 95% conformer-bootstrap half-width / rms by bin: ' + ' '.join(f'{(h-l)/2/m:.2f}' for m, l, h in zip(est, lo, hi) if np.isfinite(m)))
     e_.set_yscale('log'); e_.set_xlabel(r'distance to nearest atom (Å)', labelpad=1); e_.set_ylabel(r'RMS error (kcal mol$^{-1}$ e$^{-1}$)')
     e_.set_ylim(0.1, 300); e_.set_yticks([1, 10, 100])
     for n_, (k, nm, c, _) in enumerate(keys):
-        _ctext(e_, 0.97, 0.97 - 0.1 * n_, nm, c, transform=e_.transAxes, ha='right', va='top', fontsize=6.8)
+        _ctext(e_, 0.97, 0.97 - 0.1 * n_, MKS[k][1] + nm, c, transform=e_.transAxes, ha='right', va='top', fontsize=6.8)
     e_.texts[0].set_y(0.97 - 0.1 * len(keys))
     lab(e_, '(e)', dx=-0.12)
     print('  rms by d_atom: ' + '; '.join(f'{c:.2f}: ' + ' '.join(f'{nm.split()[0]}{binrms(P[k]-VQ)[n]:.2f}' for k, nm, _, _ in keys) for n, c in enumerate(ctr)))
@@ -613,6 +615,7 @@ def fig4():
     sys.path.insert(0, ROOT)
     from make_fig09_farfield import farfield_panel
     import make_fig09_farfield as _ff; _ff.STYLE.update({'fixed': ('CGenFF fixed', MM, '-'), 'n3_cgenff': ('DCMnet $n$=3', HY, '-'), 'n4_qm': ('DCMnet $n$=4', C_FT4, '-')})
+    _ff.MARK.update({'fixed': MKS['V_fixed'][0], 'n3_cgenff': MKS['V_ft3'][0], 'n4_qm': MKS['V_ft4'][0]})
     f_ = fig.add_subplot(gs2[2]); farfield_panel(f_); f_.set_ylabel(r'RMS error (kcal mol$^{-1}$ e$^{-1}$)'); f_.set_xlabel(r'distance from centre of mass (Å)', labelpad=1)
     for t_ in f_.texts:
         t_.set_fontsize(max(t_.get_fontsize(), 6.8))
