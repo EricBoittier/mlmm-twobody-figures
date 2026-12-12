@@ -388,8 +388,8 @@ def fig2():
         if j:
             ax.tick_params(labelleft=False)
     axr[0].set_ylim(-1.25, 2.0); axr[0].set_yticks([-1, 0, 1])
-    axr[0].text(0.50, 0.95, '32/1/2', transform=axr[0].transAxes, ha='left', va='top', fontsize=6.2, color=C112)
-    axr[0].text(0.74, 0.95, '32/2/2', transform=axr[0].transAxes, ha='left', va='top', fontsize=6.2, color=C122)
+    axr[0].text(0.44, 0.95, 'smaller', transform=axr[0].transAxes, ha='left', va='top', fontsize=6.2, color=C112)
+    axr[0].text(0.76, 0.95, 'larger', transform=axr[0].transAxes, ha='left', va='top', fontsize=6.2, color=C122)
     axg = axr
     y0_, y1_ = axr[0].get_position().y0, c.get_position().y1
     fig.text(c.get_position().x0 - 0.052, 0.5 * (y0_ + y1_), r'$\Delta E/N$ ($10^{-3}$ kcal mol$^{-1}$)', rotation=90, ha='center', va='center', fontsize=7.5)

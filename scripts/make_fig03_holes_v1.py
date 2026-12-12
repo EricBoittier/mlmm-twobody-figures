@@ -112,7 +112,7 @@ b.axhline(0, color='0.75', lw=0.5, zorder=0)
 b.set_xlim(28, 112); b.set_ylim(-22, 100)
 b.set_xlabel(r'H–C–H angle (°)', labelpad=1); b.set_ylabel(r'$\Delta E$ (kcal mol$^{-1}$)')
 h = [Line2D([], [], color=OLD, lw=0.9), Line2D([], [], color=OLD, lw=0.9, ls='--')]
-leg = b.legend(h, ['normal-mode models, 32/1/2', 'normal-mode models, 32/2/2'], loc='upper right', frameon=False, handlelength=1.5,
+leg = b.legend(h, ['normal-mode models, smaller', 'normal-mode models, larger'], loc='upper right', frameon=False, handlelength=1.5,
                borderaxespad=0.2, labelspacing=0.25)
 for t_, c_ in zip(leg.get_texts(), [OLD, OLD]):
     t_.set_color(c_)

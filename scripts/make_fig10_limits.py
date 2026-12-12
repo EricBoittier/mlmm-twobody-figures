@@ -28,7 +28,7 @@ for k, (nm, t, c) in enumerate((('dcm439_36A_box', 'DCM, 439 in 36 Å', ROLE['in
 # (b) per-trimer three-body energy: parity of DLPNO-MP2 (counterpoise, uncorrected) and PET-OMol-L against RI-MP2 counterpoise (8 liquid 20-mers per liquid, all trimers < 8 A)
 ax = fig.add_axes([0.432, 0.16, 0.222, 0.222 * 7.0 / 2.75]); letter(0.385, 0.985, '(b)')
 T = load(FD / 'v1_threebody/trimers_all.csv'); LIQ = {'DCM': 'o', 'Acetone': '^'}
-LV = [('dlpno_cp', 'DLPNO-MP2 CP', ROLE['mp2']), ('dlpno_unc', 'DLPNO-MP2 uncorr.', ROLE['cgenff']), ('pet', 'PET-OMol-L', ROLE['mlmm'])]
+LV = [('dlpno_cp', 'DLPNO-MP2 CP', ROLE['mp2']), ('dlpno_unc', 'DLPNO-MP2 uncorr.', ROLE['cgenff']), ('pet', 'large oracle', ROLE['mlmm'])]
 x_all = np.array([float(q['ri_cp']) for q in T])
 for zo, (key, lab, c) in enumerate(reversed(LV)):
     for liq, mk in LIQ.items():
